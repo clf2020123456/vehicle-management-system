@@ -1,17 +1,7 @@
 import React, { useState } from "react";
-import AddUserModal from "./components/AddUserModal";
 
 const UserManagement = () => {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "" });
-  const handleAddUser = () => {
-    const now = new Date();
-    const formattedTime = now.toISOString().slice(0, 19).replace("T", " ");
-    setUsers([{ ...form, time: formattedTime }, ...users]);
-    setModalOpen(false);
-  };
-
-  const [users] = useState([
+  const [users, setUsers] = useState([
     { name: "齐", phone: "18601204061", time: "2021-11-07 08:57:18" },
     { name: "丛日旭", phone: "18611349995", time: "2021-11-24 09:08:16" },
     { name: "何堂均", phone: "13811944844", time: "2021-11-07 08:57:04" },
@@ -21,12 +11,25 @@ const UserManagement = () => {
     { name: "龚", phone: "13567907887", time: "" },
   ]);
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", phone: "" });
+
+  const handleAddUser = () => {
+    const now = new Date();
+    const formattedTime = now.toISOString().slice(0, 19).replace("T", " ");
+    setUsers([{ ...form, time: formattedTime }, ...users]);
+    setModalOpen(false);
+  };
+
   return (
     <div className="p-6">
       <h1 className="text-xl font-bold mb-4">平台用户</h1>
 
       <div className="flex justify-end mb-4">
-        <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        <button
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          onClick={() => setModalOpen(true)}
+        >
           添加
         </button>
       </div>
@@ -66,13 +69,56 @@ const UserManagement = () => {
         </button>
         <button className="px-2 border rounded">&gt;</button>
       </div>
-      <AddUserModal
-        isOpen={modalOpen}
-        form={form}
-        setForm={setForm}
-        onClose={() => setModalOpen(false)}
-        onSave={handleAddUser}
-      />
+
+      {/* 添加用户 Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+          <div className="bg-white p-6 rounded shadow-md w-[400px]">
+            <h2 className="text-lg font-bold mb-4">添加用户</h2>
+
+            <div className="mb-4">
+              <label className="block text-sm mb-1">
+                <span className="text-red-500">*</span> 手机号：
+              </label>
+              <input
+                type="text"
+                className="w-full border px-3 py-2 rounded"
+                placeholder="请输入手机号"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-sm mb-1">
+                <span className="text-red-500">*</span> 姓名：
+              </label>
+              <input
+                type="text"
+                className="w-full border px-3 py-2 rounded"
+                placeholder="请输入姓名"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+
+            <div className="flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 border rounded"
+                onClick={() => setModalOpen(false)}
+              >
+                取消
+              </button>
+              <button
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                onClick={handleAddUser}
+                disabled={!form.name || !form.phone}
+              >
+                确定
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
