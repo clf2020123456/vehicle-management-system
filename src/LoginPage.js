@@ -14,7 +14,8 @@ const LoginPage = () => {
       setLoginSuccess(true);
       setErrorMsg("");
 
-      // 模拟延迟跳转到首页
+      localStorage.setItem("loginUser", username); // 保存用户名
+
       setTimeout(() => {
         navigate("/dashboard");
       }, 1000);
