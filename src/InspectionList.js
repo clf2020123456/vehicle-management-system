@@ -1,15 +1,10 @@
 import React, { useState } from "react";
-import InspectionDetailModal from "./components/InspectionDetailModal"; // 确保路径正确
+import InspectionDetailModal from "./components/InspectionDetailModal";
 
 const InspectionList = () => {
   const [plateNumber, setPlateNumber] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
-
-  const handleSearch = () => {
-    console.log("搜索车牌号：", plateNumber);
-  };
-
-  const data = [
+  const [orders, setOrders] = useState([
     {
       orderId: "1745237852417447",
       plate: "新N1948C",
@@ -43,13 +38,67 @@ const InspectionList = () => {
       mileage: "82000",
       energy: "2",
     },
-  ];
+  ]);
+
+  const [form, setForm] = useState({
+    orderId: "",
+    plate: "",
+    vin: "",
+    engine: "",
+    model: "",
+    year: "",
+    status: "",
+    mileage: "",
+    energy: "",
+  });
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
+
+  const handleSearch = () => {
+    console.log("搜索车牌号：", plateNumber);
+  };
+
+  const handleDelete = (index) => {
+    const updated = [...orders];
+    updated.splice(index, 1);
+    setOrders(updated);
+  };
+
+  const handleEdit = (index) => {
+    setForm(orders[index]);
+    setEditingIndex(index);
+    setModalOpen(true);
+  };
+
+  const handleSave = () => {
+    if (editingIndex !== null) {
+      const updated = [...orders];
+      updated[editingIndex] = form;
+      setOrders(updated);
+    } else {
+      setOrders([form, ...orders]);
+    }
+    setModalOpen(false);
+    setForm({
+      orderId: "",
+      plate: "",
+      vin: "",
+      engine: "",
+      model: "",
+      year: "",
+      status: "",
+      mileage: "",
+      energy: "",
+    });
+    setEditingIndex(null);
+  };
 
   return (
     <div className="p-6">
       <h1 className="text-xl font-bold mb-4">订单列表</h1>
 
-      {/* 搜索栏 */}
+      {/* 搜索栏 + 添加 */}
       <div className="flex items-center gap-4 mb-4">
         <input
           value={plateNumber}
@@ -62,6 +111,26 @@ const InspectionList = () => {
           onClick={handleSearch}
         >
           查询
+        </button>
+        <button
+          className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+          onClick={() => {
+            setForm({
+              orderId: Date.now().toString(),
+              plate: "",
+              vin: "",
+              engine: "",
+              model: "",
+              year: "",
+              status: "",
+              mileage: "",
+              energy: "",
+            });
+            setEditingIndex(null);
+            setModalOpen(true);
+          }}
+        >
+          添加订单
         </button>
       </div>
 
@@ -81,8 +150,8 @@ const InspectionList = () => {
             </tr>
           </thead>
           <tbody>
-            {data.map((row, index) => (
-              <tr key={index} className="border-b">
+            {orders.map((row, index) => (
+              <tr key={row.orderId} className="border-b">
                 <td className="p-2">{row.orderId}</td>
                 <td className="p-2">{row.plate}</td>
                 <td className="p-2">{row.vin}</td>
@@ -90,12 +159,24 @@ const InspectionList = () => {
                 <td className="p-2">{row.model}</td>
                 <td className="p-2">{row.year}</td>
                 <td className="p-2">{row.status}</td>
-                <td className="p-2">
+                <td className="p-2 space-x-2">
                   <button
-                    className="px-2 py-1 text-blue-600 hover:underline"
+                    className="text-blue-600 hover:underline"
                     onClick={() => setSelectedOrder(row)}
                   >
                     详情
+                  </button>
+                  <button
+                    className="text-yellow-600 hover:underline"
+                    onClick={() => handleEdit(index)}
+                  >
+                    编辑
+                  </button>
+                  <button
+                    className="text-red-600 hover:underline"
+                    onClick={() => handleDelete(index)}
+                  >
+                    删除
                   </button>
                 </td>
               </tr>
@@ -121,6 +202,57 @@ const InspectionList = () => {
         data={selectedOrder}
         onClose={() => setSelectedOrder(null)}
       />
+
+      {/* 添加/编辑 Modal（简化表单） */}
+      {modalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded shadow-md w-[500px]">
+            <h2 className="text-lg font-bold mb-4">
+              {editingIndex !== null ? "编辑订单" : "新增订单"}
+            </h2>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { label: "车牌号", name: "plate" },
+                { label: "车架号", name: "vin" },
+                { label: "发动机号", name: "engine" },
+                { label: "车型", name: "model" },
+                { label: "年份", name: "year" },
+                { label: "状态", name: "status" },
+              ].map((field) => (
+                <div key={field.name}>
+                  <label className="block text-sm font-medium mb-1">
+                    {field.label}
+                  </label>
+                  <input
+                    className="w-full border px-3 py-2 rounded"
+                    value={form[field.name]}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        [field.name]: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end mt-6 space-x-3">
+              <button
+                className="px-4 py-2 border rounded"
+                onClick={() => setModalOpen(false)}
+              >
+                取消
+              </button>
+              <button
+                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                onClick={handleSave}
+              >
+                保存
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
