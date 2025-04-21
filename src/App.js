@@ -1,14 +1,31 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import LoginPage from "./LoginPage";
+import Layout from "./Layout";
 import Dashboard from "./Dashboard";
+import InspectionList from "./InspectionList";
+import StoreManagement from "./StoreManagement";
+import DeviceManagement from "./DeviceManagement";
+import ReportManagement from "./ReportManagement";
+import AiDiagnosis from "./AiDiagnosis";
+import UserManagement from "./UserManagement";
+import OtherPlatform from "./OtherPlatform";
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/" element={<Layout />}>
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="inspection" element={<InspectionList />} />
+          <Route path="store" element={<StoreManagement />} />
+          <Route path="device" element={<DeviceManagement />} />
+          <Route path="report" element={<ReportManagement />} />
+          <Route path="ai" element={<AiDiagnosis />} />
+          <Route path="users" element={<UserManagement />} />
+          <Route path="platform" element={<OtherPlatform />} />
+        </Route>
       </Routes>
     </Router>
   );
