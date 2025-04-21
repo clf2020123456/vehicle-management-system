@@ -28,7 +28,7 @@ const Layout = () => {
             to="/inspection"
             className="block hover:bg-blue-800 px-3 py-2 rounded"
           >
-            检测单管理
+            检测单
           </Link>
           <Link
             to="/store"
