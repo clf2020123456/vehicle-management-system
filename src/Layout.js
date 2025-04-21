@@ -25,12 +25,6 @@ const Layout = () => {
         <h2 className="text-2xl font-bold mb-6">汽车管理系统</h2>
         <nav className="space-y-4">
           <Link
-            to="/dashboard"
-            className="block hover:bg-blue-800 px-3 py-2 rounded"
-          >
-            首页
-          </Link>
-          <Link
             to="/inspection"
             className="block hover:bg-blue-800 px-3 py-2 rounded"
           >
