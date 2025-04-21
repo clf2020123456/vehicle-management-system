@@ -1,6 +1,29 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [loginSuccess, setLoginSuccess] = useState(false);
+
+  const navigate = useNavigate();
+
+  const handleLogin = () => {
+    if (username === "1234" && password === "1234") {
+      setLoginSuccess(true);
+      setErrorMsg("");
+
+      // 模拟延迟跳转到首页
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1000);
+    } else {
+      setErrorMsg("用户名或密码错误");
+      setLoginSuccess(false);
+    }
+  };
+
   return (
     <div className="flex flex-col h-screen bg-gray-100">
       {/* 顶部蓝色背景 */}
@@ -29,13 +52,15 @@ const LoginPage = () => {
             </span>
             <input
               type="text"
-              placeholder="请输入手机号"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="请输入用户名"
               className="w-full p-2 focus:outline-none"
             />
           </div>
 
           {/* 密码 */}
-          <div className="flex items-center border rounded mb-6">
+          <div className="flex items-center border rounded mb-4">
             <span className="px-3 text-gray-500">
               <svg
                 className="w-4 h-4"
@@ -49,13 +74,30 @@ const LoginPage = () => {
             </span>
             <input
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="请输入密码"
               className="w-full p-2 focus:outline-none"
             />
           </div>
 
+          {/* 提示信息 */}
+          {errorMsg && (
+            <div className="text-red-500 text-sm mb-2 text-center">
+              {errorMsg}
+            </div>
+          )}
+          {loginSuccess && (
+            <div className="text-green-600 text-sm mb-2 text-center">
+              登录成功，正在跳转...
+            </div>
+          )}
+
           {/* 登录按钮 */}
-          <button className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition">
+          <button
+            onClick={handleLogin}
+            className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+          >
             登录系统
           </button>
         </div>
