@@ -57,12 +57,6 @@ const Layout = () => {
           >
             平台用户
           </Link>
-          <Link
-            to="/platform"
-            className="block hover:bg-blue-800 px-3 py-2 rounded"
-          >
-            接入平台
-          </Link>
         </nav>
       </aside>
 
