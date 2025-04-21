@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import AddStoreModal from "./components/AddStoreModal"; // 确保路径正确
+import StoreDetailModal from "./components/StoreDetailModal";
 
 const StoreManagement = () => {
   const [name, setName] = useState("");
@@ -7,6 +8,13 @@ const StoreManagement = () => {
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedStore, setSelectedStore] = useState(null);
+
+  const handleViewDetail = (store) => {
+    setSelectedStore(store);
+    setDetailOpen(true);
+  };
 
   const stores = [
     {
@@ -136,9 +144,13 @@ const StoreManagement = () => {
                 <td className="p-2">{store.status}</td>
                 <td className="p-2">{store.registerTime}</td>
                 <td className="p-2 space-x-2">
-                  <button className="px-2 py-1 text-blue-600 hover:underline">
+                  <button
+                    className="px-2 py-1 text-blue-600 hover:underline"
+                    onClick={() => handleViewDetail(store)}
+                  >
                     详情
                   </button>
+
                   <button className="px-2 py-1 text-red-500 hover:underline">
                     删除
                   </button>
@@ -165,6 +177,11 @@ const StoreManagement = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
+      />
+      <StoreDetailModal
+        isOpen={detailOpen}
+        store={selectedStore}
+        onClose={() => setDetailOpen(false)}
       />
     </div>
   );
