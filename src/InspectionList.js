@@ -1,11 +1,12 @@
 import React, { useState } from "react";
+import InspectionDetailModal from "./components/InspectionDetailModal"; // 确保路径正确
 
 const InspectionList = () => {
   const [plateNumber, setPlateNumber] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const handleSearch = () => {
     console.log("搜索车牌号：", plateNumber);
-    // 可以加后端请求
   };
 
   const data = [
@@ -17,6 +18,8 @@ const InspectionList = () => {
       model: "轿车",
       year: "2011",
       status: "10",
+      mileage: "172305",
+      energy: "3",
     },
     {
       orderId: "17452379954245981",
@@ -26,6 +29,8 @@ const InspectionList = () => {
       model: "轿车",
       year: "2011",
       status: "10",
+      mileage: "150000",
+      energy: "3",
     },
     {
       orderId: "17452340932540956",
@@ -35,6 +40,8 @@ const InspectionList = () => {
       model: "福田",
       year: "2019",
       status: "30",
+      mileage: "82000",
+      energy: "2",
     },
   ];
 
@@ -84,7 +91,10 @@ const InspectionList = () => {
                 <td className="p-2">{row.year}</td>
                 <td className="p-2">{row.status}</td>
                 <td className="p-2">
-                  <button className="px-2 py-1 text-blue-600 hover:underline">
+                  <button
+                    className="px-2 py-1 text-blue-600 hover:underline"
+                    onClick={() => setSelectedOrder(row)}
+                  >
                     详情
                   </button>
                 </td>
@@ -104,6 +114,13 @@ const InspectionList = () => {
         <span className="cursor-pointer px-2 py-1 border rounded">...</span>
         <span className="cursor-pointer px-2 py-1 border rounded">17360</span>
       </div>
+
+      {/* 弹出详情模态框 */}
+      <InspectionDetailModal
+        isOpen={!!selectedOrder}
+        data={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+      />
     </div>
   );
 };
