@@ -68,7 +68,7 @@ const UserHomePage = () => {
               React.createElement("img", {
                 key: "img",
                 src: "/illustrations/diagnosis.png",
-                alt: "尾气诊断",
+                alt: "尾气AI诊断",
                 className: "w-16 h-16 object-contain rounded-md",
               }),
               React.createElement(
@@ -78,7 +78,7 @@ const UserHomePage = () => {
                   className:
                     "text-base font-medium text-black whitespace-nowrap",
                 },
-                "尾气诊断"
+                "尾气AI诊断"
               ),
             ]
           ),
@@ -173,7 +173,7 @@ const UserHomePage = () => {
               React.createElement("img", {
                 key: "img",
                 src: "/illustrations/diagnosis.png",
-                alt: "尾气诊断",
+                alt: "尾气AI诊断",
                 className: "w-16 h-16 object-contain rounded-md",
               }),
               React.createElement(
@@ -183,7 +183,7 @@ const UserHomePage = () => {
                   className:
                     "text-base font-medium text-black whitespace-nowrap",
                 },
-                "尾气诊断"
+                "尾气AI诊断"
               ),
             ]
           ),

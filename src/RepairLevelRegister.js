@@ -30,7 +30,6 @@ function RepairLevelRegister(props) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    // 这里可以添加保存逻辑
     alert("保存成功");
   }
 
@@ -42,270 +41,190 @@ function RepairLevelRegister(props) {
     }
   }
 
-  return React.createElement(
-    "div",
-    { className: "p-6 max-w-xl mx-auto bg-white rounded shadow" },
-    React.createElement(
-      "h2",
-      { className: "text-xl font-bold mb-4" },
-      "维修等级登记"
-    ),
-    React.createElement(
-      "form",
-      { onSubmit: handleSubmit },
-      // 同步IM订单
-      React.createElement(
-        "div",
-        { className: "mb-4 flex items-center" },
-        React.createElement("input", {
-          type: "checkbox",
-          name: "syncIM",
-          checked: form.syncIM,
-          onChange: handleChange,
-          id: "syncIM",
-          className: "mr-2",
-        }),
-        React.createElement("label", { htmlFor: "syncIM" }, "同步创建IM订单")
-      ),
-      // 车牌号
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "车牌号"),
-        React.createElement("input", {
-          type: "text",
-          name: "plate",
-          value: form.plate,
-          onChange: handleChange,
-          placeholder: "请输入车牌号",
-          className: "border p-2 w-full",
-        })
-      ),
-      // 车辆识别码
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "车辆识别码"),
-        React.createElement("input", {
-          type: "text",
-          name: "vin",
-          value: form.vin,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 发动机号
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "发动机号"),
-        React.createElement("input", {
-          type: "text",
-          name: "engineNo",
-          value: form.engineNo,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 车型
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "车型"),
-        React.createElement("input", {
-          type: "text",
-          name: "model",
-          value: form.model,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 品牌
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "品牌"),
-        React.createElement("input", {
-          type: "text",
-          name: "brand",
-          value: form.brand,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 车辆出厂日期
-      React.createElement(
-        "div",
-        { className: "mb-4" },
+  // 字段渲染函数
+  function renderInput(
+    label,
+    name,
+    type = "text",
+    placeholder = "",
+    extraProps = {}
+  ) {
+    return React.createElement(
+      "div",
+      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-4" },
+      [
         React.createElement(
           "label",
-          { className: "block mb-1" },
-          "车辆出厂日期"
+          {
+            key: "label",
+            className: "w-28 text-gray-600 text-base",
+            htmlFor: name,
+          },
+          label
         ),
         React.createElement("input", {
-          type: "date",
-          name: "factoryDate",
-          value: form.factoryDate,
+          key: "input",
+          type,
+          name,
+          id: name,
+          value: form[name],
           onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 使用性质
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "使用性质"),
-        React.createElement("input", {
-          type: "text",
-          name: "usage",
-          value: form.usage,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 环检报告号
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "环检报告号"),
-        React.createElement("input", {
-          type: "text",
-          name: "inspectionNo",
-          value: form.inspectionNo,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 年份
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "年份"),
-        React.createElement("input", {
-          type: "text",
-          name: "year",
-          value: form.year,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 里程
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "里程"),
-        React.createElement("input", {
-          type: "text",
-          name: "mileage",
-          value: form.mileage,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 能源类型
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "能源类型"),
+          placeholder,
+          className:
+            "w-full px-4 py-2 text-gray-700 focus:outline-none bg-transparent",
+          ...extraProps,
+        }),
+      ]
+    );
+  }
+
+  // 能源类型单选
+  function renderEnergyType() {
+    return React.createElement(
+      "div",
+      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-4" },
+      [
+        React.createElement(
+          "label",
+          {
+            key: "label",
+            className: "w-28 text-gray-600 text-base",
+          },
+          "能源类型"
+        ),
         React.createElement(
           "div",
-          { className: "flex gap-4" },
+          { key: "radios", className: "flex gap-4" },
           ["汽油车", "柴油车", "天然气"].map((type) =>
             React.createElement(
               "label",
-              { key: type, className: "flex items-center" },
-              React.createElement("input", {
-                type: "radio",
-                name: "energyType",
-                value: type,
-                checked: form.energyType === type,
-                onChange: handleChange,
-                className: "mr-1",
-              }),
-              type
+              { key: type, className: "flex items-center text-gray-700" },
+              [
+                React.createElement("input", {
+                  key: "radio",
+                  type: "radio",
+                  name: "energyType",
+                  value: type,
+                  checked: form.energyType === type,
+                  onChange: handleChange,
+                  className: "mr-1",
+                }),
+                type,
+              ]
             )
           )
+        ),
+      ]
+    );
+  }
+
+  return React.createElement(
+    "div",
+    { className: "flex flex-col h-screen bg-gray-50" },
+    [
+      // 顶部渐变背景
+      React.createElement("div", {
+        key: "topbg",
+        className: "bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full",
+      }),
+      // 居中卡片
+      React.createElement(
+        "div",
+        {
+          key: "center",
+          className:
+            "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2",
+        },
+        React.createElement(
+          "form",
+          {
+            onSubmit: handleSubmit,
+            className: "bg-white shadow-md rounded-lg p-10 w-[380px]",
+          },
+          [
+            React.createElement(
+              "h2",
+              {
+                key: "title",
+                className: "text-center text-3xl font-bold text-gray-900 mb-8",
+              },
+              "维修等级登记"
+            ),
+            // 同步IM订单
+            React.createElement(
+              "div",
+              {
+                key: "syncIM",
+                className: "flex items-center mb-4",
+              },
+              [
+                React.createElement("input", {
+                  key: "input",
+                  type: "checkbox",
+                  name: "syncIM",
+                  checked: form.syncIM,
+                  onChange: handleChange,
+                  id: "syncIM",
+                  className: "mr-2",
+                }),
+                React.createElement(
+                  "label",
+                  {
+                    key: "label",
+                    htmlFor: "syncIM",
+                    className: "text-gray-700",
+                  },
+                  "同步创建IM订单"
+                ),
+              ]
+            ),
+            renderInput("车牌号", "plate", "text", "请输入车牌号"),
+            renderInput("车辆识别码", "vin"),
+            renderInput("发动机号", "engineNo"),
+            renderInput("车型", "model"),
+            renderInput("品牌", "brand"),
+            renderInput("车辆出厂日期", "factoryDate", "date"),
+            renderInput("使用性质", "usage"),
+            renderInput("环检报告号", "inspectionNo"),
+            renderInput("年份", "year"),
+            renderInput("里程", "mileage"),
+            renderEnergyType(),
+            renderInput("驱动类型", "driveType"),
+            renderInput("最大总质量", "maxWeight"),
+            renderInput("初次登记日期", "firstRegisterDate", "date"),
+            renderInput("发动机排量", "engineDisplacement"),
+            // 按钮区
+            React.createElement(
+              "div",
+              { key: "btns", className: "flex justify-between mt-8 gap-4" },
+              [
+                React.createElement(
+                  "button",
+                  {
+                    key: "back",
+                    type: "button",
+                    onClick: handleBack,
+                    className:
+                      "w-1/2 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-all duration-300",
+                  },
+                  "返回"
+                ),
+                React.createElement(
+                  "button",
+                  {
+                    key: "save",
+                    type: "submit",
+                    className:
+                      "w-1/2 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300",
+                  },
+                  "保存"
+                ),
+              ]
+            ),
+          ]
         )
       ),
-      // 驱动类型
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "驱动类型"),
-        React.createElement("input", {
-          type: "text",
-          name: "driveType",
-          value: form.driveType,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 最大总质量
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "最大总质量"),
-        React.createElement("input", {
-          type: "text",
-          name: "maxWeight",
-          value: form.maxWeight,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 初次登记日期
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement(
-          "label",
-          { className: "block mb-1" },
-          "初次登记日期"
-        ),
-        React.createElement("input", {
-          type: "date",
-          name: "firstRegisterDate",
-          value: form.firstRegisterDate,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 发动机排量
-      React.createElement(
-        "div",
-        { className: "mb-4" },
-        React.createElement("label", { className: "block mb-1" }, "发动机排量"),
-        React.createElement("input", {
-          type: "text",
-          name: "engineDisplacement",
-          value: form.engineDisplacement,
-          onChange: handleChange,
-          className: "border p-2 w-full",
-        })
-      ),
-      // 按钮
-      React.createElement(
-        "div",
-        { className: "flex justify-between mt-6" },
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: handleBack,
-            className: "bg-gray-300 px-4 py-2 rounded",
-          },
-          "返回"
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "submit",
-            className: "bg-blue-500 text-white px-4 py-2 rounded",
-          },
-          "保存"
-        )
-      )
-    )
+    ]
   );
 }
 
