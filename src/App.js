@@ -10,6 +10,7 @@ import StoreManagement from "./StoreManagement";
 import DeviceManagement from "./DeviceManagement";
 import ReportManagement from "./ReportManagement";
 import AiDiagnosis from "./AiDiagnosis";
+import AiChatDiagnosis from "./AiChatDiagnosis";
 import UserManagement from "./UserManagement";
 import OtherPlatform from "./OtherPlatform";
 import UserHomePage from "./UserHomePage";
@@ -33,7 +34,7 @@ function App() {
           <Route path="store" element={<StoreManagement />} />
           <Route path="device" element={<DeviceManagement />} />
           <Route path="report" element={<ReportManagement />} />
-          <Route path="ai" element={<AiDiagnosis />} />
+          <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="platform" element={<OtherPlatform />} />
         </Route>
