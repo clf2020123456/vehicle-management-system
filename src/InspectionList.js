@@ -19,11 +19,63 @@ const defaultFields = {
   drive: "",
 };
 
+const dieselSteps = [
+  { code: "1", stage: "提示吹拂重踩油门三次", tip: "🔊「请重复踩油门三次」" },
+  { code: "2", stage: "插入采样探头", tip: "🔊「请插入采样探头并确认」" },
+  {
+    code: "3",
+    stage: "采样探头确认后倒计时",
+    tip: "🔊「采样探头确认成功，准备中，请稍候」",
+  },
+  {
+    code: "4",
+    stage: "第一次检测开始",
+    tip: "🔊「第一次检测开始，请深踩油门至最低，保持 3 秒」",
+  },
+  { code: "5", stage: "第一次检测松油门", tip: "🔊「请松开油门」" },
+  {
+    code: "6",
+    stage: "第一次检测结束倒计时",
+    tip: "🔊「数据生成中，请等待十秒」",
+  },
+  {
+    code: "7",
+    stage: "第二次检测开始",
+    tip: "🔊「第二次检测开始，请深踩油门至最低，保持 3 秒」",
+  },
+  { code: "8", stage: "第二次检测松油门", tip: "🔊「请松开油门」" },
+  {
+    code: "9",
+    stage: "第二次检测结束倒计时",
+    tip: "🔊「数据生成中，请等待十秒」",
+  },
+  {
+    code: "10",
+    stage: "第三次检测开始",
+    tip: "🔊「第三次检测开始，请深踩油门至最低，保持 3 秒」",
+  },
+  { code: "11", stage: "第三次检测松油门", tip: "🔊「请松开油门」" },
+  {
+    code: "12",
+    stage: "第三次检测结束倒计时",
+    tip: "🔊「数据生成中，请等待十秒」",
+  },
+  {
+    code: "13",
+    stage: "检测结果播报",
+    tip: "🔊「柴油车检测完成，排放数据已生成，请查看报告」",
+  },
+];
+
 const InspectionList = () => {
   const [selectedTab, setSelectedTab] = useState("before");
   const [selectedPlate, setSelectedPlate] = useState("");
   const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
+
+  // modal 状态
+  const [showModal, setShowModal] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
 
   const handleTabChange = (tab) => setSelectedTab(tab);
 
@@ -211,7 +263,16 @@ const InspectionList = () => {
             </button>
             <button
               onClick={() => {
-                /* 这里可添加检测逻辑 */
+                if (
+                  (selectedTab === "before" &&
+                    fieldsBefore.energy === "柴油车") ||
+                  (selectedTab === "after" && fieldsAfter.energy === "柴油车")
+                ) {
+                  setShowModal(true);
+                  setCurrentStep(0);
+                } else {
+                  // 其他能源类型可在此扩展
+                }
               }}
               className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200"
             >
@@ -220,6 +281,61 @@ const InspectionList = () => {
           </div>
         </div>
       </div>
+      {/* 检测步骤 Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative">
+            <h3 className="text-xl font-bold mb-4 text-center">
+              柴油车检测步骤
+            </h3>
+            <table className="w-full mb-6 border">
+              <thead>
+                <tr>
+                  <th className="border px-2 py-1">步骤编号</th>
+                  <th className="border px-2 py-1">操作阶段</th>
+                  <th className="border px-2 py-1">语音提示内容</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="border px-2 py-1 text-center">
+                    {dieselSteps[currentStep].code}
+                  </td>
+                  <td className="border px-2 py-1">
+                    {dieselSteps[currentStep].stage}
+                  </td>
+                  <td className="border px-2 py-1">
+                    {dieselSteps[currentStep].tip}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="flex justify-between">
+              <button
+                onClick={() => setShowModal(false)}
+                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+              >
+                关闭
+              </button>
+              {currentStep < dieselSteps.length - 1 ? (
+                <button
+                  onClick={() => setCurrentStep((prev) => prev + 1)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  下一步
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                >
+                  完成
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
