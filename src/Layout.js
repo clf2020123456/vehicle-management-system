@@ -63,7 +63,19 @@ const Layout = () => {
       {/* 顶部+内容 */}
       <div className="flex-1 flex flex-col">
         {/* 顶部栏 */}
-        <header className="flex justify-end items-center bg-blue-500 px-6 py-4 relative">
+        <header className="flex justify-end items-center bg-gradient-to-r from-blue-500 to-teal-500 px-6 py-4 relative">
+          {React.createElement(
+            "button",
+            {
+              className:
+                "absolute left-6 top-1/2 -translate-y-1/2 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition-all duration-300",
+              onClick: function () {
+                navigate("/user-home");
+              },
+              style: { zIndex: 20 },
+            },
+            "← 返回"
+          )}
           <div className="relative">
             <div
               className="flex items-center space-x-2 cursor-pointer"
