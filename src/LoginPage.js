@@ -19,7 +19,7 @@ const LoginPage = () => {
       localStorage.setItem("loginUser", username); // 保存用户名
 
       setTimeout(() => {
-        navigate("/dashboard");
+        navigate("/user-home");
       }, 1000);
     } else {
       setErrorMsg("用户名或密码错误");
