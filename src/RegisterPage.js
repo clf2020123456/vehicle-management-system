@@ -77,7 +77,7 @@ const RegisterPage = () => {
               placeholder="请输入验证码"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
-            <button className="ml-2 bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600 transition-all duration-300">
+            <button className="ml-2 bg-blue-500 text-white px-3 h-10 text-sm rounded whitespace-nowrap hover:bg-blue-600 transition-all duration-300">
               发送验证码
             </button>
           </div>
