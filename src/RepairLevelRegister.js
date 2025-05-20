@@ -51,7 +51,7 @@ function RepairLevelRegister(props) {
   ) {
     return React.createElement(
       "div",
-      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-4" },
       [
         React.createElement(
           "label",
@@ -139,7 +139,7 @@ function RepairLevelRegister(props) {
           "form",
           {
             onSubmit: handleSubmit,
-            className: "bg-white shadow-md rounded-lg p-10 w-[800px]",
+            className: "bg-white shadow-md rounded-lg p-10 w-[380px]",
           },
           [
             React.createElement(
@@ -148,7 +148,7 @@ function RepairLevelRegister(props) {
                 key: "title",
                 className: "text-center text-3xl font-bold text-gray-900 mb-8",
               },
-              "维修登记"
+              "维修等级登记"
             ),
             // 同步IM订单
             React.createElement(
@@ -178,30 +178,21 @@ function RepairLevelRegister(props) {
                 ),
               ]
             ),
-            React.createElement(
-              "div",
-              {
-                key: "formGrid",
-                className: "grid grid-cols-2 gap-x-4",
-              },
-              [
-                renderInput("车牌号", "plate", "text", "请输入车牌号"),
-                renderInput("车辆识别码", "vin"),
-                renderInput("发动机号", "engineNo"),
-                renderInput("车型", "model"),
-                renderInput("品牌", "brand"),
-                renderInput("车辆出厂日期", "factoryDate", "date"),
-                renderInput("使用性质", "usage"),
-                renderInput("环检报告号", "inspectionNo"),
-                renderInput("年份", "year"),
-                renderInput("里程", "mileage"),
-                renderInput("驱动类型", "driveType"),
-                renderInput("最大总质量", "maxWeight"),
-                renderInput("初次登记日期", "firstRegisterDate", "date"),
-                renderInput("发动机排量", "engineDisplacement"),
-              ]
-            ),
+            renderInput("车牌号", "plate", "text", "请输入车牌号"),
+            renderInput("车辆识别码", "vin"),
+            renderInput("发动机号", "engineNo"),
+            renderInput("车型", "model"),
+            renderInput("品牌", "brand"),
+            renderInput("车辆出厂日期", "factoryDate", "date"),
+            renderInput("使用性质", "usage"),
+            renderInput("环检报告号", "inspectionNo"),
+            renderInput("年份", "year"),
+            renderInput("里程", "mileage"),
             renderEnergyType(),
+            renderInput("驱动类型", "driveType"),
+            renderInput("最大总质量", "maxWeight"),
+            renderInput("初次登记日期", "firstRegisterDate", "date"),
+            renderInput("发动机排量", "engineDisplacement"),
             // 按钮区
             React.createElement(
               "div",
