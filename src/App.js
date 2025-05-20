@@ -29,15 +29,16 @@ function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/" element={<Layout />}>
-          <Route path="dashboard" element={<Dashboard />} />
           <Route path="inspection" element={<InspectionList />} />
           <Route path="store" element={<StoreManagement />} />
           <Route path="device" element={<DeviceManagement />} />
           <Route path="report" element={<ReportManagement />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="platform" element={<OtherPlatform />} />
+          <Route path="ai" element={<AiDiagnosis />} />
         </Route>
         <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
+
         <Route path="/inspection-list" element={<InspectionList />} />
       </Routes>
     </Router>
