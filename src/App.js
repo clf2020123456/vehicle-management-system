@@ -34,10 +34,10 @@ function App() {
           <Route path="store" element={<StoreManagement />} />
           <Route path="device" element={<DeviceManagement />} />
           <Route path="report" element={<ReportManagement />} />
-          <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="platform" element={<OtherPlatform />} />
         </Route>
+        <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
       </Routes>
     </Router>
   );
