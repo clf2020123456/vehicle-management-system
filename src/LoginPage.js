@@ -101,6 +101,22 @@ const LoginPage = () => {
           >
             登录系统
           </button>
+
+          {/* 切换注册页面按钮 */}
+          <button
+            onClick={() => navigate("/register")}
+            className="w-full bg-gray-500 text-white py-2 rounded mt-2 hover:bg-gray-600 transition"
+          >
+            注册
+          </button>
+
+          {/* 切换忘记密码页面按钮 */}
+          <button
+            onClick={() => navigate("/forgot-password")}
+            className="w-full bg-gray-500 text-white py-2 rounded mt-2 hover:bg-gray-600 transition"
+          >
+            忘记密码
+          </button>
         </div>
       </div>
     </div>
