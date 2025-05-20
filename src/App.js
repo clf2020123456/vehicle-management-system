@@ -5,6 +5,7 @@ import Layout from "./Layout";
 import RegisterPage from "./RegisterPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import Dashboard from "./Dashboard";
+import Inspection from "./Inspection";
 import InspectionList from "./InspectionList";
 import StoreManagement from "./StoreManagement";
 import DeviceManagement from "./DeviceManagement";
@@ -29,7 +30,7 @@ function App() {
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/" element={<Layout />}>
-          <Route path="inspection" element={<InspectionList />} />
+          <Route path="inspection" element={<Inspection />} />
           <Route path="store" element={<StoreManagement />} />
           <Route path="device" element={<DeviceManagement />} />
           <Route path="report" element={<ReportManagement />} />
