@@ -63,19 +63,7 @@ const Layout = () => {
       {/* 顶部+内容 */}
       <div className="flex-1 flex flex-col">
         {/* 顶部栏 */}
-        <header className="flex justify-end items-center bg-gradient-to-r from-blue-500 to-teal-500 px-6 py-4 relative">
-          {React.createElement(
-            "button",
-            {
-              className:
-                "absolute left-6 top-1/2 -translate-y-1/2 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition-all duration-300",
-              onClick: function () {
-                navigate("/user-home");
-              },
-              style: { zIndex: 20 },
-            },
-            "← 返回"
-          )}
+        <header className="flex justify-end items-center bg-gradient-to-r from-blue-500 to-teal-500 px-6 py-4">
           <div className="relative">
             <div
               className="flex items-center space-x-2 cursor-pointer"
@@ -90,21 +78,34 @@ const Layout = () => {
             </div>
 
             {/* 下拉菜单 */}
-            {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-32 bg-white shadow rounded z-10">
-                <Link
-                  to="/profile"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  👤 个人中心
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  ⏻ 退出登录
-                </button>
-              </div>
+            {/*         {dropdownOpen && (
+                <div className="absolute right-0 mt-2 w-32 bg-white shadow rounded z-10">
+                  <Link
+                    to="/profile"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    👤 个人中心
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    ⏻ 退出登录
+                  </button>
+                </div>
+              )} */}
+          </div>
+          <div className="flex items-center space-x-4">
+            {React.createElement(
+              "button",
+              {
+                className:
+                  "ml-6 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition-all duration-300",
+                onClick: function () {
+                  navigate("/user-home");
+                },
+              },
+              "返回"
             )}
           </div>
         </header>
