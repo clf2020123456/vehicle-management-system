@@ -26,22 +26,22 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
-      {/* 顶部蓝色背景 */}
-      <div className="bg-blue-500 h-[40%] w-full"></div>
+    <div className="flex flex-col h-screen bg-gray-50">
+      {/* 顶部背景 */}
+      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
 
       {/* 登陆框 */}
-      <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-white shadow-lg rounded-md p-8 w-[350px]">
-          <h2 className="text-center text-lg font-semibold text-gray-800 mb-6">
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
+          <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
             汽车管理系统
           </h2>
 
           {/* 用户名 */}
-          <div className="flex items-center border rounded mb-4">
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
             <span className="px-3 text-gray-500">
               <svg
-                className="w-4 h-4"
+                className="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -56,15 +56,15 @@ const LoginPage = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="请输入用户名"
-              className="w-full p-2 focus:outline-none"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
           {/* 密码 */}
-          <div className="flex items-center border rounded mb-4">
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-6">
             <span className="px-3 text-gray-500">
               <svg
-                className="w-4 h-4"
+                className="w-5 h-5"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -78,18 +78,18 @@ const LoginPage = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full p-2 focus:outline-none"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
           {/* 提示信息 */}
           {errorMsg && (
-            <div className="text-red-500 text-sm mb-2 text-center">
+            <div className="text-red-500 text-sm mb-4 text-center">
               {errorMsg}
             </div>
           )}
           {loginSuccess && (
-            <div className="text-green-600 text-sm mb-2 text-center">
+            <div className="text-green-600 text-sm mb-4 text-center">
               登录成功，正在跳转...
             </div>
           )}
@@ -97,15 +97,15 @@ const LoginPage = () => {
           {/* 登录按钮 */}
           <button
             onClick={handleLogin}
-            className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300"
           >
-            登录系统
+            登录
           </button>
 
           {/* 切换注册页面按钮 */}
           <button
             onClick={() => navigate("/register")}
-            className="w-full bg-gray-500 text-white py-2 rounded mt-2 hover:bg-gray-600 transition"
+            className="w-full bg-teal-500 text-white py-3 rounded-lg mt-4 hover:bg-teal-600 transition-all duration-300"
           >
             注册
           </button>
@@ -113,7 +113,7 @@ const LoginPage = () => {
           {/* 切换忘记密码页面按钮 */}
           <button
             onClick={() => navigate("/forgot-password")}
-            className="w-full bg-gray-500 text-white py-2 rounded mt-2 hover:bg-gray-600 transition"
+            className="w-full bg-teal-500 text-white py-3 rounded-lg mt-4 hover:bg-teal-600 transition-all duration-300"
           >
             忘记密码
           </button>
