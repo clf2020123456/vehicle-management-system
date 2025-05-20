@@ -172,10 +172,11 @@ function App() {
             </p>
           </header>
           {/* 车牌选择模块 */}
-          <div className="mb-4 flex flex-col items-center">
+          <div className="mb-4 flex flex-row items-center justify-center space-x-4">
             <label
-              className="block text-gray-700 text-base font-medium mb-1"
+              className="text-gray-700 text-base font-medium"
               htmlFor="plate-select"
+              style={{ whiteSpace: "nowrap" }}
             >
               选择车牌
             </label>
