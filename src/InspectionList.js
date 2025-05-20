@@ -144,6 +144,9 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 声音开关，默认开启
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
   // 语音播报
   const [voiceList, setVoiceList] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
@@ -188,6 +191,7 @@ const InspectionList = () => {
 
   useEffect(() => {
     if (!showModal) return;
+    if (!soundEnabled) return;
     // 获取当前 tip 内容
     const energy =
       selectedTab === "before" ? fieldsBefore.energy : fieldsAfter.energy;
@@ -230,6 +234,7 @@ const InspectionList = () => {
     fieldsBefore.energy,
     fieldsAfter.energy,
     selectedVoice,
+    soundEnabled,
   ]);
 
   const handleTabChange = (tab) => setSelectedTab(tab);
@@ -447,6 +452,22 @@ const InspectionList = () => {
                 ? "汽油车检测步骤"
                 : "柴油车检测步骤"}
             </h3>
+            {/* 声音开关 */}
+            <div className="flex items-center mb-4">
+              <input
+                type="checkbox"
+                id="sound-switch"
+                checked={soundEnabled}
+                onChange={() => setSoundEnabled((prev) => !prev)}
+                className="form-checkbox h-4 w-4 text-blue-600"
+              />
+              <label
+                htmlFor="sound-switch"
+                className="ml-2 text-gray-700 select-none"
+              >
+                朗读声音 {soundEnabled ? "开" : "关"}
+              </label>
+            </div>
             <table className="w-full mb-6 border">
               <thead>
                 <tr>
