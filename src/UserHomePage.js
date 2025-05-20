@@ -112,10 +112,10 @@ const UserHomePage = () => {
           React.createElement(
             "button",
             {
-              key: "maintenance",
+              key: "repair-level-register",
               className:
                 "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
-              onClick: () => navigate("/maintenance-register"),
+              onClick: () => navigate("/repair-level-register"),
             },
             [
               React.createElement("img", {

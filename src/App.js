@@ -13,6 +13,7 @@ import AiDiagnosis from "./AiDiagnosis";
 import UserManagement from "./UserManagement";
 import OtherPlatform from "./OtherPlatform";
 import UserHomePage from "./UserHomePage";
+import RepairLevelRegister from "./RepairLevelRegister";
 
 function App() {
   return (
@@ -20,6 +21,10 @@ function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/user-home" element={React.createElement(UserHomePage)} />
+        <Route
+          path="/repair-level-register"
+          element={React.createElement(RepairLevelRegister)}
+        />
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/" element={<Layout />}>
