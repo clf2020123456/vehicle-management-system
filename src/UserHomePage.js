@@ -50,24 +50,37 @@ const UserHomePage = () => {
     { className: "flex flex-col gap-6" },
     [
       React.createElement(
-        "button",
+        "div",
         {
-          key: "diagnosis",
-          className:
-            "w-full flex flex-col items-center gap-2 bg-sky-100 text-white py-4 rounded-lg hover:bg-sky-200 transition-all duration-300",
-          onClick: () => navigate("/ai-diagnosis"),
+          key: "grid",
+          className: "grid grid-cols-2 gap-6",
         },
         [
-          React.createElement("img", {
-            key: "img",
-            src: "/illustrations/diagnosis.png",
-            alt: "尾气诊断",
-            className: "w-[80px]",
-          }),
           React.createElement(
-            "span",
-            { key: "text", className: "text-sm font-medium text-black" },
-            "尾气诊断"
+            "button",
+            {
+              key: "diagnosis",
+              className:
+                "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
+              onClick: () => navigate("/ai-diagnosis"),
+            },
+            [
+              React.createElement("img", {
+                key: "img",
+                src: "/illustrations/diagnosis.png",
+                alt: "尾气诊断",
+                className: "w-16 h-16 object-contain rounded-md",
+              }),
+              React.createElement(
+                "span",
+                {
+                  key: "text",
+                  className:
+                    "text-base font-medium text-black whitespace-nowrap",
+                },
+                "尾气诊断"
+              ),
+            ]
           ),
         ]
       ),
@@ -76,7 +89,7 @@ const UserHomePage = () => {
         {
           key: "logout",
           className:
-            "w-full bg-sky-500 text-white py-3 rounded-lg hover:bg-sky-600 transition-all duration-300",
+            "w-full bg-sky-500 text-white py-3 rounded-lg hover:bg-sky-600 transition-all duration-300 mt-2",
           onClick: handleLogout,
         },
         "退出登录"
@@ -90,68 +103,89 @@ const UserHomePage = () => {
     { className: "flex flex-col gap-6" },
     [
       React.createElement(
-        "button",
+        "div",
         {
-          key: "maintenance",
-          className:
-            "w-full flex flex-col items-center gap-2 bg-sky-100 text-white py-4 rounded-lg hover:bg-sky-200 transition-all duration-300",
-          onClick: () => navigate("/maintenance-register"),
+          key: "grid",
+          className: "grid grid-cols-2 gap-6",
         },
         [
-          React.createElement("img", {
-            key: "img",
-            src: "/illustrations/maintenance.png",
-            alt: "维修登记",
-            className: "w-[80px]",
-          }),
           React.createElement(
-            "span",
-            { key: "text", className: "text-sm font-medium text-black" },
-            "维修登记"
+            "button",
+            {
+              key: "maintenance",
+              className:
+                "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
+              onClick: () => navigate("/maintenance-register"),
+            },
+            [
+              React.createElement("img", {
+                key: "img",
+                src: "/illustrations/maintenance.png",
+                alt: "维修登记",
+                className: "w-16 h-16 object-contain rounded-md",
+              }),
+              React.createElement(
+                "span",
+                {
+                  key: "text",
+                  className:
+                    "text-base font-medium text-black whitespace-nowrap",
+                },
+                "维修登记"
+              ),
+            ]
           ),
-        ]
-      ),
-      React.createElement(
-        "button",
-        {
-          key: "inspection",
-          className:
-            "w-full flex flex-col items-center gap-2 bg-sky-100 text-white py-4 rounded-lg hover:bg-sky-200 transition-all duration-300",
-          onClick: () => navigate("/inspection-list"),
-        },
-        [
-          React.createElement("img", {
-            key: "img",
-            src: "/illustrations/inspection.png",
-            alt: "尾气检测",
-            className: "w-[80px]",
-          }),
           React.createElement(
-            "span",
-            { key: "text", className: "text-sm font-medium text-black" },
-            "尾气检测"
+            "button",
+            {
+              key: "inspection",
+              className:
+                "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
+              onClick: () => navigate("/inspection-list"),
+            },
+            [
+              React.createElement("img", {
+                key: "img",
+                src: "/illustrations/inspection.png",
+                alt: "尾气检测",
+                className: "w-16 h-16 object-contain rounded-md",
+              }),
+              React.createElement(
+                "span",
+                {
+                  key: "text",
+                  className:
+                    "text-base font-medium text-black whitespace-nowrap",
+                },
+                "尾气检测"
+              ),
+            ]
           ),
-        ]
-      ),
-      React.createElement(
-        "button",
-        {
-          key: "diagnosis",
-          className:
-            "w-full flex flex-col items-center gap-2 bg-sky-100 text-white py-4 rounded-lg hover:bg-sky-200 transition-all duration-300",
-          onClick: () => navigate("/ai-diagnosis"),
-        },
-        [
-          React.createElement("img", {
-            key: "img",
-            src: "/illustrations/diagnosis.png",
-            alt: "尾气诊断",
-            className: "w-[80px]",
-          }),
           React.createElement(
-            "span",
-            { key: "text", className: "text-sm font-medium text-black" },
-            "尾气诊断"
+            "button",
+            {
+              key: "diagnosis",
+              className:
+                "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
+              onClick: () => navigate("/ai-diagnosis"),
+            },
+            [
+              React.createElement("img", {
+                key: "img",
+                src: "/illustrations/diagnosis.png",
+                alt: "尾气诊断",
+                className: "w-16 h-16 object-contain rounded-md",
+              }),
+              React.createElement(
+                "span",
+                {
+                  key: "text",
+                  className:
+                    "text-base font-medium text-black whitespace-nowrap",
+                },
+                "尾气诊断"
+              ),
+            ]
           ),
         ]
       ),
@@ -160,7 +194,7 @@ const UserHomePage = () => {
         {
           key: "logout",
           className:
-            "w-full bg-sky-500 text-white py-3 rounded-lg hover:bg-sky-600 transition-all duration-300",
+            "w-full bg-sky-500 text-white py-3 rounded-lg hover:bg-sky-600 transition-all duration-300 mt-2",
           onClick: handleLogout,
         },
         "退出登录"
@@ -173,7 +207,7 @@ const UserHomePage = () => {
     "div",
     {
       className:
-        "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white shadow-md rounded-lg p-10 w-[380px]",
+        "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white shadow-lg rounded-2xl p-12 w-[420px] max-w-full",
     },
     [
       React.createElement(
