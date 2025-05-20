@@ -10,6 +10,40 @@ const UserHomePage = () => {
     navigate("/login");
   };
 
+  // tab按钮
+  const tabButtons = React.createElement(
+    "div",
+    { className: "flex border-b mb-8" },
+    [
+      React.createElement(
+        "button",
+        {
+          key: "personal",
+          className:
+            "flex-1 py-2 text-lg font-semibold " +
+            (activeTab === "personal"
+              ? "border-b-2 border-blue-600 text-blue-600"
+              : "text-gray-500"),
+          onClick: () => setActiveTab("personal"),
+        },
+        "个人用户"
+      ),
+      React.createElement(
+        "button",
+        {
+          key: "enterprise",
+          className:
+            "flex-1 py-2 text-lg font-semibold " +
+            (activeTab === "enterprise"
+              ? "border-b-2 border-blue-600 text-blue-600"
+              : "text-gray-500"),
+          onClick: () => setActiveTab("enterprise"),
+        },
+        "企业管理"
+      ),
+    ]
+  );
+
   // 个人用户tab内容
   const personalTabContent = React.createElement(
     "div",
@@ -86,52 +120,37 @@ const UserHomePage = () => {
     ]
   );
 
-  // tab按钮
-  const tabButtons = React.createElement(
+  // 主体内容卡片
+  const card = React.createElement(
     "div",
-    { className: "flex border-b mb-8" },
+    {
+      className:
+        "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white shadow-md rounded-lg p-10 w-[380px]",
+    },
     [
       React.createElement(
-        "button",
+        "h2",
         {
-          key: "personal",
-          className:
-            "flex-1 py-2 text-lg font-semibold " +
-            (activeTab === "personal"
-              ? "border-b-2 border-blue-600 text-blue-600"
-              : "text-gray-500"),
-          onClick: () => setActiveTab("personal"),
+          key: "title",
+          className: "text-center text-3xl font-bold text-gray-900 mb-8",
         },
-        "个人用户"
+        "用户主页"
       ),
-      React.createElement(
-        "button",
-        {
-          key: "enterprise",
-          className:
-            "flex-1 py-2 text-lg font-semibold " +
-            (activeTab === "enterprise"
-              ? "border-b-2 border-blue-600 text-blue-600"
-              : "text-gray-500"),
-          onClick: () => setActiveTab("enterprise"),
-        },
-        "企业管理"
-      ),
+      tabButtons,
+      activeTab === "personal" ? personalTabContent : enterpriseTabContent,
     ]
   );
 
-  // 主体内容
+  // 顶部渐变背景
+  const topBg = React.createElement("div", {
+    className: "bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full",
+  });
+
+  // 页面整体
   return React.createElement(
     "div",
-    { className: "flex flex-col items-center min-h-screen bg-gray-50" },
-    React.createElement(
-      "div",
-      { className: "w-full max-w-md mt-20 bg-white rounded-lg shadow-md p-8" },
-      [
-        tabButtons,
-        activeTab === "personal" ? personalTabContent : enterpriseTabContent,
-      ]
-    )
+    { className: "flex flex-col h-screen bg-gray-50" },
+    [topBg, card]
   );
 };
 
