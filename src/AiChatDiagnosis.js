@@ -1,80 +1,135 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 
-function AiChatDiagnosis() {
-  const [messages, setMessages] = useState([
-    { from: "ai", text: "您好，我是AI诊断助手，请输入您的问题。" },
-  ]);
-  const [input, setInput] = useState("");
-  const messagesEndRef = useRef(null);
+function App() {
+  const [highInputs, setHighInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+  const [lowInputs, setLowInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+  const [result, setResult] = useState("");
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  const descriptions = {
+    CO: "一氧化碳浓度 (% v/v)",
+    HC: "碳氢化合物浓度 (ppm)",
+    NO: "氮氧化物浓度 (ppm)",
+    CO2: "二氧化碳浓度 (% v/v)",
+    O2: "氧气浓度 (% v/v)",
+    λ: "空燃比（1 = 理论空燃比）",
+  };
 
-  function handleSend() {
-    if (!input.trim()) return;
-    setMessages([
-      ...messages,
-      { from: "user", text: input },
-      { from: "ai", text: "（AI回复示例）您的问题已收到，正在分析..." },
-    ]);
-    setInput("");
-  }
+  const handleInputChange = (prefix) => (e) => {
+    const { name, value } = e.target;
+    if (prefix === "high")
+      setHighInputs((prev) => ({ ...prev, [name]: value }));
+    else setLowInputs((prev) => ({ ...prev, [name]: value }));
+  };
 
-  function handleKeyDown(e) {
-    if (e.key === "Enter") {
-      handleSend();
+  const handleSubmit = async () => {
+    try {
+      const response = await fetch("http://localhost:8888/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          highSpeedInputs: highInputs,
+          lowSpeedInputs: lowInputs,
+        }),
+      });
+      const data = await response.json();
+
+      // ✅ 使用 aiExplanation 优先展示模型的诊断说明
+      if (data.aiExplanation) {
+        setResult(data.aiExplanation.replace(/\*/g, "")); // ✅ 只去掉 *
+      } else if (data.results?.length) {
+        setResult(data.results[0].fault.replace(/^\d+\./, ""));
+      } else if (data.message) {
+        setResult(data.message);
+      } else {
+        setResult("网络信号📶不好，请换个环境再试试");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      setResult("Failed to communicate with server.");
     }
-  }
+  };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
-      {/* 顶部背景 */}
-      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
-
-      {/* 聊天检测卡片 */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
-          <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
-            AI 聊天检测
-          </h2>
-          {/* 聊天消息区 */}
-          <div className="h-64 overflow-y-auto border rounded mb-6 bg-gray-50 p-3">
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
-                className={
-                  msg.from === "user"
-                    ? "text-right mb-2"
-                    : "text-left mb-2 text-blue-600"
-                }
-              >
-                <span>{msg.text}</span>
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
-          {/* 输入区 */}
-          <div className="flex">
-            <input
-              className="flex-1 border rounded-l px-3 py-2 focus:outline-none"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="请输入您的问题..."
-            />
-            <button
-              className="bg-blue-600 text-white px-4 py-2 rounded-r hover:bg-blue-700 transition-all duration-300"
-              onClick={handleSend}
+    <div className="min-h-screen flex bg-neutral-900 text-neutral-100">
+      <main className="flex-1 flex flex-col items-center justify-center px-4">
+        <header className="text-center mb-10">
+          <h1 className="text-3xl font-semibold">你好，我是AI车检专家。</h1>
+          <p className="text-neutral-400">
+            请输入车辆尾气检测数据，AI将为你诊断结果。
+          </p>
+        </header>
+        <div className="w-full max-w-2xl space-y-6">
+          {[
+            {
+              title: "高怠速输入",
+              description:
+                "高怠速指发动机在相对较高怠速（约2000 RPM）状态下的尾气排放数据，用于检测燃烧效率。",
+              inputs: highInputs,
+              prefix: "high",
+            },
+            {
+              title: "低怠速输入",
+              description:
+                "低怠速指发动机在低怠速（约800 RPM）状态下的尾气排放数据，用于检测怠速运行状态下的排放表现。",
+              inputs: lowInputs,
+              prefix: "low",
+            },
+          ].map((section) => (
+            <section
+              key={section.prefix}
+              className="bg-neutral-800 rounded-lg p-6 shadow"
             >
-              发送
-            </button>
+              <h2 className="text-xl font-semibold mb-2">{section.title}</h2>
+              <p className="text-neutral-400 text-sm mb-4">
+                {section.description}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {Object.keys(section.inputs).map((key) => (
+                  <input
+                    key={`${section.prefix}-${key}`}
+                    name={key}
+                    value={section.inputs[key]}
+                    onChange={handleInputChange(section.prefix)}
+                    placeholder={`${key} (${descriptions[key]})`}
+                    className="bg-neutral-700 text-white p-3 rounded focus:outline-none focus:ring-2 focus:ring-neutral-500"
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+          <button
+            onClick={handleSubmit}
+            className="w-full bg-neutral-600 hover:bg-neutral-500 text-white py-3 rounded-xl shadow"
+          >
+            发送
+          </button>
+          <div
+            className={`bg-neutral-800 rounded-xl p-4 ${
+              result ? "text-neutral-100" : "text-neutral-500"
+            }`}
+          >
+            <pre className="whitespace-pre-wrap text-lg font-medium">
+              🧠 AI 诊断结果：{result || "——"}
+            </pre>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
-export default AiChatDiagnosis;
+export default App;
