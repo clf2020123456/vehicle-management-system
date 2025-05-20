@@ -19,6 +19,7 @@ function App() {
   });
   const [result, setResult] = useState("");
   const [selectedPlate, setSelectedPlate] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   const plateOptions = [
     { label: "请选择车牌", value: "" },
@@ -76,25 +77,104 @@ function App() {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    setDownloading(true);
+    try {
+      let jsPDF;
+      try {
+        jsPDF = (await import("jspdf")).jsPDF;
+      } catch (e) {
+        alert("未检测到 jsPDF 依赖，请先安装：npm install jspdf");
+        setDownloading(false);
+        return;
+      }
+      const doc = new jsPDF();
+
+      let y = 10;
+      doc.setFontSize(18);
+      doc.text("AI 车辆诊断报告", 10, y);
+      y += 12;
+
+      doc.setFontSize(12);
+      doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+      y += 8;
+
+      doc.text("高怠速输入：", 10, y);
+      y += 8;
+      Object.keys(highInputs).forEach((key) => {
+        doc.text(
+          `${key} (${descriptions[key]}): ${highInputs[key] || "—"}`,
+          14,
+          y
+        );
+        y += 7;
+      });
+
+      doc.text("低怠速输入：", 10, y);
+      y += 8;
+      Object.keys(lowInputs).forEach((key) => {
+        doc.text(
+          `${key} (${descriptions[key]}): ${lowInputs[key] || "—"}`,
+          14,
+          y
+        );
+        y += 7;
+      });
+
+      y += 4;
+      doc.setFontSize(14);
+      doc.text("AI 诊断结果：", 10, y);
+      y += 8;
+      doc.setFontSize(12);
+      const lines = doc.splitTextToSize(result || "——", 180);
+      doc.text(lines, 14, y);
+
+      doc.save(
+        `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
+          .toLocaleDateString()
+          .replace(/\//g, "-")}.pdf`
+      );
+    } catch (err) {
+      alert("PDF 生成失败，请重试");
+    }
+    setDownloading(false);
+  };
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = "/";
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       {/* 顶部渐变背景 */}
       <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[32vh] w-full"></div>
       {/* 主体内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl">
-        <div className="bg-white shadow-md rounded-lg p-10">
-          <header className="text-center mb-10">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <div className="bg-white shadow-md rounded-lg p-8">
+          {/* 返回按钮 */}
+          <button
+            onClick={handleBack}
+            className="mb-3 px-5 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
+            style={{ alignSelf: "flex-start" }}
+          >
+            返回
+          </button>
+          <header className="text-center mb-4">
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">
               你好，我是AI车检专家。
             </h1>
-            <p className="text-gray-500">
+            <p className="text-gray-500 text-base mb-2">
               请输入车辆尾气检测数据，AI将为你诊断结果。
             </p>
           </header>
           {/* 车牌选择模块 */}
-          <div className="mb-8 flex flex-col items-center">
+          <div className="mb-4 flex flex-col items-center">
             <label
-              className="block text-gray-700 text-lg font-medium mb-2"
+              className="block text-gray-700 text-base font-medium mb-1"
               htmlFor="plate-select"
             >
               选择车牌
@@ -103,7 +183,7 @@ function App() {
               id="plate-select"
               value={selectedPlate}
               onChange={handlePlateChange}
-              className="w-60 px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
             >
               {plateOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -158,6 +238,13 @@ function App() {
               className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 font-semibold text-lg shadow"
             >
               发送
+            </button>
+            <button
+              onClick={handleDownloadPDF}
+              className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300 font-semibold text-lg shadow"
+              disabled={!result || downloading}
+            >
+              {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
             </button>
             <div
               className={`bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2 ${
