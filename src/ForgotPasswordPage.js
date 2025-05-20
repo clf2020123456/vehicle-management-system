@@ -1,4 +1,12 @@
 import React, { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faUser,
+  faLock,
+  faPhone,
+  faKey,
+} from "@fortawesome/free-solid-svg-icons";
+import { useNavigate } from "react-router-dom";
 
 const ForgotPasswordPage = () => {
   const [phone, setPhone] = useState("");
@@ -6,78 +14,142 @@ const ForgotPasswordPage = () => {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [resetSuccess, setResetSuccess] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleResetPassword = () => {
     // 重置密码逻辑
+    if (!phone || !verificationCode || !name || !password || !confirmPassword) {
+      setErrorMsg("请填写所有字段");
+      setResetSuccess(false);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMsg("两次输入的密码不一致");
+      setResetSuccess(false);
+      return;
+    }
+    setResetSuccess(true);
+    setErrorMsg("");
+    // 这里可以添加实际重置逻辑
+    setTimeout(() => {
+      navigate("/login");
+    }, 1000);
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
-      <div className="bg-blue-500 h-[40%] w-full"></div>
-      <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-white shadow-lg rounded-md p-8 w-[350px]">
-          <h2 className="text-center text-lg font-semibold text-gray-800 mb-6">
+    <div className="flex flex-col h-screen bg-gray-50">
+      {/* 顶部背景 */}
+      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
+
+      {/* 重置密码框 */}
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
+          <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
             忘记密码
           </h2>
 
-          <div className="flex items-center border rounded mb-4">
+          {/* 手机号 */}
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
+            <span className="px-3 text-gray-500">
+              <FontAwesomeIcon icon={faPhone} className="w-5 h-5" />
+            </span>
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="请输入手机号"
-              className="w-full p-2 focus:outline-none"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center border rounded mb-4">
+          {/* 验证码 */}
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
+            <span className="px-3 text-gray-500">
+              <FontAwesomeIcon icon={faKey} className="w-5 h-5" />
+            </span>
             <input
               type="text"
               value={verificationCode}
               onChange={(e) => setVerificationCode(e.target.value)}
               placeholder="请输入验证码"
-              className="w-full p-2 focus:outline-none"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
-            <button className="ml-2 bg-blue-500 text-white py-1 px-2 rounded">
+            <button className="ml-2 bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600 transition-all duration-300">
               发送验证码
             </button>
           </div>
 
-          <div className="flex items-center border rounded mb-4">
+          {/* 真实姓名 */}
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
+            <span className="px-3 text-gray-500">
+              <FontAwesomeIcon icon={faUser} className="w-5 h-5" />
+            </span>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="请输入真实姓名"
-              className="w-full p-2 focus:outline-none"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center border rounded mb-4">
+          {/* 新密码 */}
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
+            <span className="px-3 text-gray-500">
+              <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
+            </span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="请输入密码"
-              className="w-full p-2 focus:outline-none"
+              placeholder="请输入新密码"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center border rounded mb-4">
+          {/* 确认新密码 */}
+          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-6">
+            <span className="px-3 text-gray-500">
+              <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
+            </span>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="请再次输入密码"
-              className="w-full p-2 focus:outline-none"
+              placeholder="请再次输入新密码"
+              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
 
+          {/* 提示信息 */}
+          {errorMsg && (
+            <div className="text-red-500 text-sm mb-4 text-center">
+              {errorMsg}
+            </div>
+          )}
+          {resetSuccess && (
+            <div className="text-green-600 text-sm mb-4 text-center">
+              重置成功，正在跳转...
+            </div>
+          )}
+
+          {/* 重置密码按钮 */}
           <button
             onClick={handleResetPassword}
-            className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition"
+            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300"
           >
             重置密码
+          </button>
+
+          {/* 返回登录按钮 */}
+          <button
+            onClick={() => navigate("/login")}
+            className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300"
+          >
+            返回登录
           </button>
         </div>
       </div>
