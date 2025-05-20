@@ -1,4 +1,11 @@
 import React, { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faUser,
+  faLock,
+  faPhone,
+  faKey,
+} from "@fortawesome/free-solid-svg-icons";
 
 const RegisterPage = () => {
   const [phone, setPhone] = useState("");

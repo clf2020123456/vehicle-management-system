@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser, faLock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
@@ -40,16 +42,7 @@ const LoginPage = () => {
           {/* 用户名 */}
           <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
             <span className="px-3 text-gray-500">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path d="M16 14a4 4 0 0 0-8 0" />
-                <circle cx="12" cy="8" r="4" />
-              </svg>
+              <FontAwesomeIcon icon={faUser} className="w-5 h-5" />
             </span>
             <input
               type="text"
@@ -63,15 +56,7 @@ const LoginPage = () => {
           {/* 密码 */}
           <div className="flex items-center border-b-2 border-gray-200 py-2 mb-6">
             <span className="px-3 text-gray-500">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 15v2m0-6v2m6 4V9a6 6 0 1 0-12 0v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2z" />
-              </svg>
+              <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
               type="password"
