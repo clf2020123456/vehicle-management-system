@@ -38,6 +38,7 @@ function App() {
           <Route path="platform" element={<OtherPlatform />} />
         </Route>
         <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
+        <Route path="/inspection-list" element={<InspectionList />} />
       </Routes>
     </Router>
   );

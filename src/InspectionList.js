@@ -1,258 +1,207 @@
 import React, { useState } from "react";
-import InspectionDetailModal from "./components/InspectionDetailModal";
+
+const plateOptions = [
+  { label: "请选择车牌", value: "" },
+  { label: "粤A12345", value: "粤A12345" },
+  { label: "沪B67890", value: "沪B67890" },
+  { label: "京C88888", value: "京C88888" },
+  { label: "浙D00001", value: "浙D00001" },
+];
+
+const defaultFields = {
+  plate: "",
+  vin: "",
+  engine: "",
+  model: "",
+  year: "",
+  mileage: "",
+  energy: "",
+  drive: "",
+};
 
 const InspectionList = () => {
-  const [plateNumber, setPlateNumber] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [orders, setOrders] = useState([
-    {
-      orderId: "1745237852417447",
-      plate: "新N1948C",
-      vin: "LBEJMBKB4BX253266",
-      engine: "BB151143",
-      model: "轿车",
-      year: "2011",
-      status: "10",
-      mileage: "172305",
-      energy: "3",
-    },
-    {
-      orderId: "17452379954245981",
-      plate: "新N198C",
-      vin: "LBEJMBKB4BX253266",
-      engine: "BB151143",
-      model: "轿车",
-      year: "2011",
-      status: "10",
-      mileage: "150000",
-      energy: "3",
-    },
-    {
-      orderId: "17452340932540956",
-      plate: "新PN665",
-      vin: "LVBV3JWB6K014862",
-      engine: "K01308",
-      model: "福田",
-      year: "2019",
-      status: "30",
-      mileage: "82000",
-      energy: "2",
-    },
-  ]);
+  const [selectedTab, setSelectedTab] = useState("before");
+  const [selectedPlate, setSelectedPlate] = useState("");
+  const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
+  const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
 
-  const [form, setForm] = useState({
-    orderId: "",
-    plate: "",
-    vin: "",
-    engine: "",
-    model: "",
-    year: "",
-    status: "",
-    mileage: "",
-    energy: "",
-  });
+  const handleTabChange = (tab) => setSelectedTab(tab);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingIndex, setEditingIndex] = useState(null);
-
-  const handleSearch = () => {
-    console.log("搜索车牌号：", plateNumber);
+  const handlePlateChange = (e) => {
+    setSelectedPlate(e.target.value);
+    setFieldsBefore((prev) => ({ ...prev, plate: e.target.value }));
+    setFieldsAfter((prev) => ({ ...prev, plate: e.target.value }));
   };
 
-  const handleDelete = (index) => {
-    const updated = [...orders];
-    updated.splice(index, 1);
-    setOrders(updated);
-  };
-
-  const handleEdit = (index) => {
-    setForm(orders[index]);
-    setEditingIndex(index);
-    setModalOpen(true);
-  };
-
-  const handleSave = () => {
-    if (editingIndex !== null) {
-      const updated = [...orders];
-      updated[editingIndex] = form;
-      setOrders(updated);
+  const handleFieldChange = (tab, field, value) => {
+    if (tab === "before") {
+      setFieldsBefore((prev) => ({ ...prev, [field]: value }));
     } else {
-      setOrders([form, ...orders]);
+      setFieldsAfter((prev) => ({ ...prev, [field]: value }));
     }
-    setModalOpen(false);
-    setForm({
-      orderId: "",
-      plate: "",
-      vin: "",
-      engine: "",
-      model: "",
-      year: "",
-      status: "",
-      mileage: "",
-      energy: "",
-    });
-    setEditingIndex(null);
   };
+
+  const renderFields = (fields, tab) => (
+    <div className="space-y-4">
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">车牌号：</label>
+        <input
+          type="text"
+          value={fields.plate}
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">VIN：</label>
+        <input
+          type="text"
+          value={fields.vin}
+          onChange={(e) => handleFieldChange(tab, "vin", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">发动机号：</label>
+        <input
+          type="text"
+          value={fields.engine}
+          onChange={(e) => handleFieldChange(tab, "engine", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">车型：</label>
+        <input
+          type="text"
+          value={fields.model}
+          onChange={(e) => handleFieldChange(tab, "model", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">年份：</label>
+        <input
+          type="text"
+          value={fields.year}
+          onChange={(e) => handleFieldChange(tab, "year", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">行驶里程：</label>
+        <input
+          type="text"
+          value={fields.mileage}
+          onChange={(e) => handleFieldChange(tab, "mileage", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">能源类型：</label>
+        <input
+          type="text"
+          value={fields.energy}
+          onChange={(e) => handleFieldChange(tab, "energy", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+      <div className="flex items-center">
+        <label className="w-24 text-gray-700 font-medium">驱动类型：</label>
+        <input
+          type="text"
+          value={fields.drive}
+          onChange={(e) => handleFieldChange(tab, "drive", e.target.value)}
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+        />
+      </div>
+    </div>
+  );
 
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-bold mb-4">订单列表</h1>
-
-      {/* 搜索栏 + 添加 */}
-      <div className="flex items-center gap-4 mb-4">
-        <input
-          value={plateNumber}
-          onChange={(e) => setPlateNumber(e.target.value)}
-          placeholder="如：浙A88888"
-          className="border px-3 py-2 rounded w-64"
-        />
-        <button
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-          onClick={handleSearch}
-        >
-          查询
-        </button>
-        <button
-          className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-          onClick={() => {
-            setForm({
-              orderId: Date.now().toString(),
-              plate: "",
-              vin: "",
-              engine: "",
-              model: "",
-              year: "",
-              status: "",
-              mileage: "",
-              energy: "",
-            });
-            setEditingIndex(null);
-            setModalOpen(true);
-          }}
-        >
-          添加订单
-        </button>
-      </div>
-
-      {/* 表格 */}
-      <div className="bg-white shadow rounded p-4 overflow-x-auto">
-        <table className="w-full text-sm text-left text-gray-700">
-          <thead>
-            <tr className="bg-gray-100 text-gray-800 font-semibold">
-              <th className="p-2">订单号</th>
-              <th className="p-2">车牌号</th>
-              <th className="p-2">车架号</th>
-              <th className="p-2">发动机号</th>
-              <th className="p-2">车型</th>
-              <th className="p-2">年份</th>
-              <th className="p-2">状态</th>
-              <th className="p-2">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((row, index) => (
-              <tr key={row.orderId} className="border-b">
-                <td className="p-2">{row.orderId}</td>
-                <td className="p-2">{row.plate}</td>
-                <td className="p-2">{row.vin}</td>
-                <td className="p-2">{row.engine}</td>
-                <td className="p-2">{row.model}</td>
-                <td className="p-2">{row.year}</td>
-                <td className="p-2">{row.status}</td>
-                <td className="p-2 space-x-2">
-                  <button
-                    className="text-blue-600 hover:underline"
-                    onClick={() => setSelectedOrder(row)}
-                  >
-                    详情
-                  </button>
-                  <button
-                    className="text-yellow-600 hover:underline"
-                    onClick={() => handleEdit(index)}
-                  >
-                    编辑
-                  </button>
-                  <button
-                    className="text-red-600 hover:underline"
-                    onClick={() => handleDelete(index)}
-                  >
-                    删除
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 分页 */}
-      <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
-        <span className="cursor-pointer px-2 py-1 border rounded bg-blue-100 text-blue-700">
-          1
-        </span>
-        <span className="cursor-pointer px-2 py-1 border rounded">2</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">3</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">...</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">17360</span>
-      </div>
-
-      {/* 弹出详情模态框 */}
-      <InspectionDetailModal
-        isOpen={!!selectedOrder}
-        data={selectedOrder}
-        onClose={() => setSelectedOrder(null)}
-      />
-
-      {/* 添加/编辑 Modal（简化表单） */}
-      {modalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded shadow-md w-[500px]">
-            <h2 className="text-lg font-bold mb-4">
-              {editingIndex !== null ? "编辑订单" : "新增订单"}
-            </h2>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { label: "车牌号", name: "plate" },
-                { label: "车架号", name: "vin" },
-                { label: "发动机号", name: "engine" },
-                { label: "车型", name: "model" },
-                { label: "年份", name: "year" },
-                { label: "状态", name: "status" },
-              ].map((field) => (
-                <div key={field.name}>
-                  <label className="block text-sm font-medium mb-1">
-                    {field.label}
-                  </label>
-                  <input
-                    className="w-full border px-3 py-2 rounded"
-                    value={form[field.name]}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        [field.name]: e.target.value,
-                      }))
-                    }
-                  />
-                </div>
+    <div className="flex flex-col h-screen bg-gray-50">
+      {/* 顶部背景 */}
+      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
+      {/* 内容卡片 */}
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="bg-white shadow-md rounded-lg p-10 w-[480px]">
+          <h2 className="text-center text-2xl font-bold text-gray-900 mb-8">
+            检测信息
+          </h2>
+          {/* 选择车牌 */}
+          <div className="mb-6 flex flex-row items-center justify-center space-x-4">
+            <label
+              className="text-gray-700 text-base font-medium"
+              htmlFor="plate-select"
+              style={{ whiteSpace: "nowrap" }}
+            >
+              选择车牌
+            </label>
+            <select
+              id="plate-select"
+              value={selectedPlate}
+              onChange={handlePlateChange}
+              className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            >
+              {plateOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
-            </div>
-            <div className="flex justify-end mt-6 space-x-3">
-              <button
-                className="px-4 py-2 border rounded"
-                onClick={() => setModalOpen(false)}
-              >
-                取消
-              </button>
-              <button
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                onClick={handleSave}
-              >
-                保存
-              </button>
-            </div>
+            </select>
+          </div>
+          {/* tab 切换 */}
+          <div className="flex justify-center mb-6">
+            <button
+              className={`px-6 py-2 rounded-t-lg font-semibold text-base ${
+                selectedTab === "before"
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 text-gray-700"
+              }`}
+              onClick={() => handleTabChange("before")}
+            >
+              治理前检测
+            </button>
+            <button
+              className={`px-6 py-2 rounded-t-lg font-semibold text-base ml-2 ${
+                selectedTab === "after"
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 text-gray-700"
+              }`}
+              onClick={() => handleTabChange("after")}
+            >
+              治理后检测
+            </button>
+          </div>
+          {/* tab 内容 */}
+          <div className="bg-gray-50 border border-gray-200 rounded-b-lg p-6">
+            {selectedTab === "before"
+              ? renderFields(fieldsBefore, "before")
+              : renderFields(fieldsAfter, "after")}
+          </div>
+          {/* 操作按钮 */}
+          <div className="flex justify-between mt-8">
+            <button
+              onClick={() =>
+                window.history.length > 1
+                  ? window.history.back()
+                  : (window.location.href = "/")
+              }
+              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
+            >
+              返回
+            </button>
+            <button
+              onClick={() => {
+                /* 这里可添加检测逻辑 */
+              }}
+              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200"
+            >
+              开始检测
+            </button>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
