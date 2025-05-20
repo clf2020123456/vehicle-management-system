@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const plateOptions = [
   { label: "请选择车牌", value: "" },
@@ -67,6 +67,73 @@ const dieselSteps = [
   },
 ];
 
+const gasolineSteps = [
+  { code: "1", stage: "开始检测前倒计时", tip: "🔊「检测即将开始，请准备」" },
+  { code: "2", stage: "按钮确认", tip: "🔊「请按下确认按钮，开始检测准备」" },
+  {
+    code: "3",
+    stage: "设备进入自检流程",
+    tip: "🔊「设备正在进行自检，请稍候」",
+  },
+  {
+    code: "4",
+    stage: "判断是否异常",
+    tip: "🔊「正在判断数据是否异常，请稍候」",
+  },
+  {
+    code: "5",
+    stage: "若异常，提示调零",
+    tip: "🔊「检测异常，请进行调零操作」",
+  },
+  { code: "6", stage: "插入取样枪提示", tip: "🔊「请插入取样枪并按下确认键」" },
+  {
+    code: "7",
+    stage: "准备高怠速检测",
+    tip: "🔊「准备进行高怠速工况检测，请等待」",
+  },
+  {
+    code: "8",
+    stage: "提示加速至高怠速转速",
+    tip: "🔊「请将发动机转速提升至2500到3500转，保持稳定转速」",
+  },
+  {
+    code: "9",
+    stage: "高怠速检测开始（含报时）",
+    tip: "🔊「高怠速检测开始，请保持稳定转速」🔊「剩余20秒，请继续保持转速」🔊「剩余10秒，请继续保持转速」🔊「高怠速检测完成」",
+  },
+  {
+    code: "10",
+    stage: "高怠速检测结束，松油门",
+    tip: "🔊「检测结束，请松开油门，转速降至怠速状态」",
+  },
+  {
+    code: "11",
+    stage: "低怠速检测开始（含报时）",
+    tip: "🔊「正在进行低怠速检测，请保持怠速状态」🔊「剩余20秒，请继续保持怠速」🔊「剩余10秒，请继续保持怠速」🔊「低怠速检测完成」",
+  },
+  {
+    code: "12",
+    stage: "检测完成，拔出取样枪",
+    tip: "🔊「检测完成，请拔出取样枪」",
+  },
+  {
+    code: "13",
+    stage: "显示不合格窗口",
+    tip: "🔊「检测未通过，请查看不合格项目」",
+  },
+  { code: "14", stage: "显示合格结果", tip: "🔊「检测合格，请查看检测报告」" },
+  {
+    code: "15",
+    stage: "朗读报告结果（自动）",
+    tip: "🔊「本次检测结果如下：碳氢化合物为 xx，一氧化碳为 xx，氮氧化物为 xx，车辆检测合格／不合格」🔊（附加检测说明 100～300 字）",
+  },
+  {
+    code: "16",
+    stage: "自动发送关机命令前提醒",
+    tip: "🔊「检测结束，30秒后系统将自动关闭采样泵，请勿进行人为干预，这是自动化的过程」",
+  },
+];
+
 const InspectionList = () => {
   const [selectedTab, setSelectedTab] = useState("before");
   const [selectedPlate, setSelectedPlate] = useState("");
@@ -76,6 +143,94 @@ const InspectionList = () => {
   // modal 状态
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+
+  // 语音播报
+  const [voiceList, setVoiceList] = useState([]);
+  const [selectedVoice, setSelectedVoice] = useState(null);
+
+  // 加载 voice 列表并选定音色
+  useEffect(() => {
+    function updateVoices() {
+      const voices = window.speechSynthesis
+        ? window.speechSynthesis.getVoices()
+        : [];
+      setVoiceList(voices);
+      // 优先选用 zh-CN 且女声
+      let zhVoices = voices.filter(
+        (v) =>
+          v.lang === "zh-CN" ||
+          v.lang === "zh_CN" ||
+          v.lang?.toLowerCase().startsWith("zh")
+      );
+      // 优先女声
+      let femaleVoice =
+        zhVoices.find(
+          (v) =>
+            v.name.includes("女") ||
+            v.name.toLowerCase().includes("female") ||
+            v.name.includes("Google 普通话") ||
+            v.name.includes("Microsoft Huihui")
+        ) ||
+        zhVoices[0] ||
+        voices[0];
+      setSelectedVoice(femaleVoice || null);
+    }
+    updateVoices();
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = updateVoices;
+    }
+    return () => {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showModal) return;
+    // 获取当前 tip 内容
+    const energy =
+      selectedTab === "before" ? fieldsBefore.energy : fieldsAfter.energy;
+    let tip = "";
+    if (energy === "汽油车") {
+      tip = gasolineSteps[currentStep]?.tip || "";
+    } else {
+      tip = dieselSteps[currentStep]?.tip || "";
+    }
+    // 拆分多条提示
+    const tips = tip
+      .split("🔊")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    // 停止前一次朗读
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      // 依次朗读每条提示
+      let idx = 0;
+      function speakNext() {
+        if (idx >= tips.length) return;
+        const utter = new window.SpeechSynthesisUtterance(tips[idx]);
+        utter.lang = "zh-CN";
+        utter.rate = 1;
+        if (selectedVoice) {
+          utter.voice = selectedVoice;
+        }
+        utter.onend = () => {
+          idx++;
+          speakNext();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+      speakNext();
+    }
+  }, [
+    showModal,
+    currentStep,
+    selectedTab,
+    fieldsBefore.energy,
+    fieldsAfter.energy,
+    selectedVoice,
+  ]);
 
   const handleTabChange = (tab) => setSelectedTab(tab);
 
@@ -263,11 +418,11 @@ const InspectionList = () => {
             </button>
             <button
               onClick={() => {
-                if (
-                  (selectedTab === "before" &&
-                    fieldsBefore.energy === "柴油车") ||
-                  (selectedTab === "after" && fieldsAfter.energy === "柴油车")
-                ) {
+                const energy =
+                  selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy;
+                if (energy === "柴油车" || energy === "汽油车") {
                   setShowModal(true);
                   setCurrentStep(0);
                 } else {
@@ -286,7 +441,11 @@ const InspectionList = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative">
             <h3 className="text-xl font-bold mb-4 text-center">
-              柴油车检测步骤
+              {(selectedTab === "before"
+                ? fieldsBefore.energy
+                : fieldsAfter.energy) === "汽油车"
+                ? "汽油车检测步骤"
+                : "柴油车检测步骤"}
             </h3>
             <table className="w-full mb-6 border">
               <thead>
@@ -299,13 +458,25 @@ const InspectionList = () => {
               <tbody>
                 <tr>
                   <td className="border px-2 py-1 text-center">
-                    {dieselSteps[currentStep].code}
+                    {(selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "汽油车"
+                      ? gasolineSteps[currentStep].code
+                      : dieselSteps[currentStep].code}
                   </td>
                   <td className="border px-2 py-1">
-                    {dieselSteps[currentStep].stage}
+                    {(selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "汽油车"
+                      ? gasolineSteps[currentStep].stage
+                      : dieselSteps[currentStep].stage}
                   </td>
                   <td className="border px-2 py-1">
-                    {dieselSteps[currentStep].tip}
+                    {(selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "汽油车"
+                      ? gasolineSteps[currentStep].tip
+                      : dieselSteps[currentStep].tip}
                   </td>
                 </tr>
               </tbody>
@@ -317,21 +488,39 @@ const InspectionList = () => {
               >
                 关闭
               </button>
-              {currentStep < dieselSteps.length - 1 ? (
-                <button
-                  onClick={() => setCurrentStep((prev) => prev + 1)}
-                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                >
-                  下一步
-                </button>
-              ) : (
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-                >
-                  完成
-                </button>
-              )}
+              <div className="flex space-x-2">
+                {currentStep > 0 && (
+                  <button
+                    onClick={() =>
+                      setCurrentStep((prev) => Math.max(prev - 1, 0))
+                    }
+                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                  >
+                    上一步
+                  </button>
+                )}
+                {(
+                  (selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy) === "汽油车"
+                    ? currentStep < gasolineSteps.length - 1
+                    : currentStep < dieselSteps.length - 1
+                ) ? (
+                  <button
+                    onClick={() => setCurrentStep((prev) => prev + 1)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    下一步
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setShowModal(false)}
+                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                  >
+                    完成
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
