@@ -105,7 +105,7 @@ const LoginPage = () => {
           {/* 切换注册页面按钮 */}
           <button
             onClick={() => navigate("/register")}
-            className="w-full bg-teal-500 text-white py-3 rounded-lg mt-4 hover:bg-teal-600 transition-all duration-300"
+            className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300"
           >
             注册
           </button>
@@ -113,7 +113,7 @@ const LoginPage = () => {
           {/* 切换忘记密码页面按钮 */}
           <button
             onClick={() => navigate("/forgot-password")}
-            className="w-full bg-teal-500 text-white py-3 rounded-lg mt-4 hover:bg-teal-600 transition-all duration-300"
+            className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300"
           >
             忘记密码
           </button>
