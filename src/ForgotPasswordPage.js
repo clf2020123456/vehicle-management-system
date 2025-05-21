@@ -20,9 +20,22 @@ const ForgotPasswordPage = () => {
   const navigate = useNavigate();
 
   const handleResetPassword = () => {
-    // 重置密码逻辑
+    // 手机号格式校验
+    const phonePattern = /^1[3-9]\d{9}$/;
     if (!phone || !verificationCode || !name || !password || !confirmPassword) {
       setErrorMsg("请填写所有字段");
+      setResetSuccess(false);
+      return;
+    }
+    if (!phonePattern.test(phone)) {
+      setErrorMsg("输入的手机号格式不正确");
+      setResetSuccess(false);
+      return;
+    }
+    // 密码强度校验：长度至少8位，包含字母和数字
+    const pwdPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    if (!pwdPattern.test(password)) {
+      setErrorMsg("密码需至少8位，且包含字母和数字");
       setResetSuccess(false);
       return;
     }

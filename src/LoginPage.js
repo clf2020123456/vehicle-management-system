@@ -12,6 +12,20 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const handleLogin = () => {
+    // 手机号格式校验
+    const phonePattern = /^1[3-9]\d{9}$/;
+    if (!phonePattern.test(username)) {
+      setErrorMsg("输入的手机号格式不正确");
+      setLoginSuccess(false);
+      return;
+    }
+    // 密码强度校验：长度至少8位，包含字母和数字
+    const pwdPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    if (!pwdPattern.test(password)) {
+      setErrorMsg("密码需至少8位，且包含字母和数字");
+      setLoginSuccess(false);
+      return;
+    }
     if (username === "1234" && password === "1234") {
       setLoginSuccess(true);
       setErrorMsg("");
