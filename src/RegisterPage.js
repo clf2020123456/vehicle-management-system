@@ -19,7 +19,7 @@ const RegisterPage = () => {
 
   const navigate = useNavigate();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
     if (!phone || !verificationCode || !name || !password || !confirmPassword) {
@@ -44,12 +44,29 @@ const RegisterPage = () => {
       setRegisterSuccess(false);
       return;
     }
-    setRegisterSuccess(true);
-    setErrorMsg("");
-    // 这里可以添加实际注册逻辑
-    setTimeout(() => {
-      navigate("/login");
-    }, 1000);
+
+    // 调用注册API
+    try {
+      const res = await fetch("http://localhost:3001/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, name, password }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setRegisterSuccess(true);
+        setErrorMsg("");
+        setTimeout(() => {
+          navigate("/login");
+        }, 1000);
+      } else {
+        setRegisterSuccess(false);
+        setErrorMsg(data.message || "注册失败");
+      }
+    } catch (err) {
+      setRegisterSuccess(false);
+      setErrorMsg("网络错误，请稍后重试");
+    }
   };
 
   return (

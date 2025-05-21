@@ -11,7 +11,7 @@ const LoginPage = () => {
 
   const navigate = useNavigate();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
     if (!phonePattern.test(username)) {
@@ -26,17 +26,27 @@ const LoginPage = () => {
       setLoginSuccess(false);
       return;
     }
-    if (username === "1234" && password === "1234") {
-      setLoginSuccess(true);
-      setErrorMsg("");
-
-      localStorage.setItem("loginUser", username); // 保存用户名
-
-      setTimeout(() => {
-        navigate("/user-home");
-      }, 1000);
-    } else {
-      setErrorMsg("用户名或密码错误");
+    // 调用登录API
+    try {
+      const res = await fetch("http://localhost:3001/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: username, password }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLoginSuccess(true);
+        setErrorMsg("");
+        localStorage.setItem("loginUser", username); // 保存用户名
+        setTimeout(() => {
+          navigate("/user-home");
+        }, 1000);
+      } else {
+        setErrorMsg(data.message || "用户名或密码错误");
+        setLoginSuccess(false);
+      }
+    } catch (err) {
+      setErrorMsg("网络错误，请稍后重试");
       setLoginSuccess(false);
     }
   };
