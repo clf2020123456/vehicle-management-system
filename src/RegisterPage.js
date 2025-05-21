@@ -20,6 +20,7 @@ const RegisterPage = () => {
   const navigate = useNavigate();
 
   const handleRegister = async () => {
+    console.log("【注册按钮已点击】");
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
     if (!phone || !verificationCode || !name || !password || !confirmPassword) {
@@ -47,26 +48,35 @@ const RegisterPage = () => {
 
     // 调用注册API
     try {
+      // 打印请求参数
+      console.log("【注册请求参数】", { phone, name, password });
       const res = await fetch("http://localhost:4000/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, name, password }),
       });
       const data = await res.json();
+      // 打印后端返回
+      console.log("【注册API返回】", data);
       if (data.success) {
         setRegisterSuccess(true);
         setErrorMsg("");
+        // 延迟跳转，方便观察日志
         setTimeout(() => {
+          console.log("【即将跳转到登录页】");
           navigate("/login");
-        }, 1000);
+        }, 1500);
       } else {
         setRegisterSuccess(false);
         setErrorMsg(data.message || "注册失败");
       }
     } catch (err) {
+      // 打印异常
+      console.error("【注册API异常】", err);
       setRegisterSuccess(false);
       setErrorMsg("网络错误，请稍后重试");
     }
+    console.log("【handleRegister 执行结束】");
   };
 
   return (
