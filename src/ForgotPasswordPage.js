@@ -47,7 +47,7 @@ const ForgotPasswordPage = () => {
 
     // 调用重置密码API
     try {
-      const res = await fetch("http://localhost:3001/api/reset-password", {
+      const res = await fetch("http://localhost:4000/api/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone, name, password }),

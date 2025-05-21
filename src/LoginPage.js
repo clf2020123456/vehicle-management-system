@@ -28,7 +28,7 @@ const LoginPage = () => {
     }
     // 调用登录API
     try {
-      const res = await fetch("http://localhost:3001/api/login", {
+      const res = await fetch("http://localhost:4000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: username, password }),
