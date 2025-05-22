@@ -34,10 +34,21 @@ async function sendSms(phone, code) {
     phoneNumbers: phone,
     signName: signName,
     templateCode: templateCode,
-    templateParam: JSON.stringify({ code: code, product: "行泰汽车" }),
+    templateParam: JSON.stringify({ code: code }),
   });
+
   const runtime = new Util.RuntimeOptions({});
-  return await client.sendSmsWithOptions(sendReq, runtime);
+  try {
+    const result = await client.sendSmsWithOptions(sendReq, runtime);
+    console.log(
+      "✅ 阿里云短信返回结果：",
+      JSON.stringify(result.body, null, 2)
+    );
+    return result;
+  } catch (err) {
+    console.error("❌ sendSms() 执行失败:", err?.message || err);
+    throw err;
+  }
 }
 
 const app = express();
@@ -70,6 +81,7 @@ app.use(bodyParser.json());
 app.post("/api/send-sms-code", async (req, res) => {
   const { phone } = req.body;
   const phonePattern = /^1[3-9]\d{9}$/;
+
   if (!phone || !phonePattern.test(phone)) {
     return res
       .status(400)
@@ -80,10 +92,13 @@ app.post("/api/send-sms-code", async (req, res) => {
   smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
 
   try {
+    console.log(`🚀 正在发送短信：手机号=${phone}, 验证码=${code}`);
     const result = await sendSms(phone, code);
+
     if (result.body.Code === "OK") {
       res.json({ success: true, message: "验证码已发送" });
     } else {
+      console.error("❌ 阿里云返回错误:", result.body);
       res.status(500).json({
         success: false,
         message: "短信发送失败",
@@ -91,8 +106,12 @@ app.post("/api/send-sms-code", async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("短信发送异常:", error);
-    res.status(500).json({ success: false, message: "短信发送异常" });
+    console.error("❌ /api/send-sms-code 出现异常:", error?.message || error);
+    res.status(500).json({
+      success: false,
+      message: "短信发送异常",
+      detail: error?.message,
+    });
   }
 });
 
