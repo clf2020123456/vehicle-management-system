@@ -189,7 +189,7 @@ const UserHomePage = () => {
               ),
             ]
           ),
-          role === "superadmin"
+          role === "vip"
             ? React.createElement(
                 "button",
                 {
