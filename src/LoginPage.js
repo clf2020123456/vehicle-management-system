@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faLock } from "@fortawesome/free-solid-svg-icons";
+import { faPhone, faLock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
-  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loginSuccess, setLoginSuccess] = useState(false);
@@ -14,7 +14,7 @@ const LoginPage = () => {
   const handleLogin = async () => {
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
-    if (!phonePattern.test(username)) {
+    if (!phonePattern.test(phone)) {
       setErrorMsg("输入的手机号格式不正确");
       setLoginSuccess(false);
       return;
@@ -31,18 +31,18 @@ const LoginPage = () => {
       const res = await fetch("http://localhost:4000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: username, password }),
+        body: JSON.stringify({ phone, password }),
       });
       const data = await res.json();
       if (data.success) {
         setLoginSuccess(true);
         setErrorMsg("");
-        localStorage.setItem("loginUser", username); // 保存用户名
+        localStorage.setItem("loginUser", phone); // 保存手机号
         setTimeout(() => {
           navigate("/user-home");
         }, 1000);
       } else {
-        setErrorMsg(data.message || "用户名或密码错误");
+        setErrorMsg(data.message || "手机号或密码错误");
         setLoginSuccess(false);
       }
     } catch (err) {
@@ -60,19 +60,19 @@ const LoginPage = () => {
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
         <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
           <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
-            汽车管理系统
+            登录
           </h2>
 
-          {/* 用户名 */}
+          {/* 手机号 */}
           <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
             <span className="px-3 text-gray-500">
-              <FontAwesomeIcon icon={faUser} className="w-5 h-5" />
+              <FontAwesomeIcon icon={faPhone} className="w-5 h-5" />
             </span>
             <input
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="请输入用户名"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="请输入手机号"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
           </div>
