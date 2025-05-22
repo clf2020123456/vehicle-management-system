@@ -54,6 +54,17 @@ async function sendSms(phone, code) {
 const app = express();
 const PORT = 4000;
 
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 // 连接 MongoDB
 mongoose.connect("mongodb://localhost:27017/vehicle-management", {
   useNewUrlParser: true,
@@ -73,45 +84,39 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model("User", userSchema);
 
-// 中间件
-app.use(cors());
-app.use(bodyParser.json());
+// 定义维修登记模型
+const repairLevelSchema = new mongoose.Schema({
+  syncIM: { type: Boolean, default: false },
+  plate: String,
+  plateColor: String,
+  vin: String,
+  engineNo: String,
+  model: String,
+  brand: String,
+  factoryDate: String,
+  usage: String,
+  inspectionNo: String,
+  year: String,
+  mileage: String,
+  energyType: String,
+  driveType: String,
+  maxWeight: String,
+  firstRegisterDate: String,
+  engineDisplacement: String,
+  createdAt: { type: Date, default: Date.now },
+});
+const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
 
-// 发送短信验证码接口
-app.post("/api/send-sms-code", async (req, res) => {
-  const { phone } = req.body;
-  const phonePattern = /^1[3-9]\d{9}$/;
-
-  if (!phone || !phonePattern.test(phone)) {
-    return res
-      .status(400)
-      .json({ success: false, message: "手机号格式不正确" });
-  }
-
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
-  smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
-
+// 维修登记保存接口
+app.post("/api/repair-level-register", async (req, res) => {
   try {
-    console.log(`🚀 正在发送短信：手机号=${phone}, 验证码=${code}`);
-    const result = await sendSms(phone, code);
-
-    if (result.body.Code === "OK") {
-      res.json({ success: true, message: "验证码已发送" });
-    } else {
-      console.error("❌ 阿里云返回错误:", result.body);
-      res.status(500).json({
-        success: false,
-        message: "短信发送失败",
-        detail: result.body.Message,
-      });
-    }
-  } catch (error) {
-    console.error("❌ /api/send-sms-code 出现异常:", error?.message || error);
-    res.status(500).json({
-      success: false,
-      message: "短信发送异常",
-      detail: error?.message,
-    });
+    const repairData = req.body;
+    const newRepair = new RepairLevel(repairData);
+    await newRepair.save();
+    res.json({ success: true, message: "维修登记保存成功" });
+  } catch (err) {
+    console.error("维修登记保存异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
 

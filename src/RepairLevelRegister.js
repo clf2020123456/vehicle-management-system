@@ -31,7 +31,24 @@ function RepairLevelRegister(props) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    alert("保存成功");
+    fetch("http://localhost:4000/api/repair-level-register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(form),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          alert("保存成功");
+        } else {
+          alert("保存失败：" + (data.message || "未知错误"));
+        }
+      })
+      .catch((err) => {
+        alert("保存失败：" + err.message);
+      });
   }
 
   function handleBack() {
