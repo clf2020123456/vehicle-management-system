@@ -98,6 +98,8 @@ const UserHomePage = () => {
   );
 
   // 企业管理tab内容
+  const role = localStorage.getItem("role") || "user";
+
   const enterpriseTabContent = React.createElement(
     "div",
     { className: "flex flex-col gap-6" },
@@ -187,32 +189,34 @@ const UserHomePage = () => {
               ),
             ]
           ),
-          React.createElement(
-            "button",
-            {
-              key: "super-admin",
-              className:
-                "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
-              onClick: () => navigate("/inspection"),
-            },
-            [
-              React.createElement("img", {
-                key: "img",
-                src: "/illustrations/center.png",
-                alt: "超级管理中心",
-                className: "w-16 h-16 object-contain rounded-md",
-              }),
-              React.createElement(
-                "span",
+          role === "superadmin"
+            ? React.createElement(
+                "button",
                 {
-                  key: "text",
+                  key: "super-admin",
                   className:
-                    "text-base font-medium text-black whitespace-nowrap",
+                    "flex items-center gap-3 bg-sky-100 text-white py-4 px-2 rounded-xl hover:bg-sky-200 transition-all duration-300 shadow w-full",
+                  onClick: () => navigate("/inspection"),
                 },
-                "超级管理中心"
-              ),
-            ]
-          ),
+                [
+                  React.createElement("img", {
+                    key: "img",
+                    src: "/illustrations/center.png",
+                    alt: "超级管理中心",
+                    className: "w-16 h-16 object-contain rounded-md",
+                  }),
+                  React.createElement(
+                    "span",
+                    {
+                      key: "text",
+                      className:
+                        "text-base font-medium text-black whitespace-nowrap",
+                    },
+                    "超级管理中心"
+                  ),
+                ]
+              )
+            : null,
         ]
       ),
       React.createElement(

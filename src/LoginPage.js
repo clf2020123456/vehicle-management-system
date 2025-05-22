@@ -38,6 +38,7 @@ const LoginPage = () => {
         setLoginSuccess(true);
         setErrorMsg("");
         localStorage.setItem("token", data.token); // 保存后端返回的 token
+        localStorage.setItem("role", data.role); // 保存用户角色
         setTimeout(() => {
           navigate("/user-home");
         }, 1000);

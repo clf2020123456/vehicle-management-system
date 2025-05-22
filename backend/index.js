@@ -81,6 +81,7 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   password: { type: String, required: true },
+  role: { type: String, default: "user" }, // 新增角色字段，默认普通用户，改为vip
 });
 const User = mongoose.model("User", userSchema);
 
@@ -179,11 +180,21 @@ app.post("/api/login", async (req, res) => {
   try {
     const user = await User.findOne({ phone, password });
     if (user) {
-      // 生成 JWT token
-      const token = jwt.sign({ id: user._id, phone: user.phone }, JWT_SECRET, {
-        expiresIn: "1h",
+      // 生成 JWT token，包含角色信息
+      const token = jwt.sign(
+        { id: user._id, phone: user.phone, role: user.role },
+        JWT_SECRET,
+        {
+          expiresIn: "1h",
+        }
+      );
+      res.json({
+        success: true,
+        message: "登录成功",
+        name: user.name,
+        token,
+        role: user.role, // 额外返回角色字段，方便前端使用
       });
-      res.json({ success: true, message: "登录成功", name: user.name, token });
     } else {
       res.status(401).json({ success: false, message: "手机号或密码错误" });
     }
