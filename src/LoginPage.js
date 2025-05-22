@@ -37,7 +37,7 @@ const LoginPage = () => {
       if (data.success) {
         setLoginSuccess(true);
         setErrorMsg("");
-        localStorage.setItem("loginUser", phone); // 保存手机号
+        localStorage.setItem("token", data.token); // 保存后端返回的 token
         setTimeout(() => {
           navigate("/user-home");
         }, 1000);

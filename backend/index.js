@@ -170,13 +170,20 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
+const jwt = require("jsonwebtoken");
+const JWT_SECRET = "your_jwt_secret_key"; // 请替换为安全的密钥
+
 // 登录接口
 app.post("/api/login", async (req, res) => {
   const { phone, password } = req.body;
   try {
     const user = await User.findOne({ phone, password });
     if (user) {
-      res.json({ success: true, message: "登录成功", name: user.name });
+      // 生成 JWT token
+      const token = jwt.sign({ id: user._id, phone: user.phone }, JWT_SECRET, {
+        expiresIn: "1h",
+      });
+      res.json({ success: true, message: "登录成功", name: user.name, token });
     } else {
       res.status(401).json({ success: false, message: "手机号或密码错误" });
     }

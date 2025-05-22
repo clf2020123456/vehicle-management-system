@@ -1,5 +1,10 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import LoginPage from "./LoginPage";
 import Layout from "./Layout";
 import RegisterPage from "./RegisterPage";
@@ -17,32 +22,109 @@ import OtherPlatform from "./OtherPlatform";
 import UserHomePage from "./UserHomePage";
 import RepairLevelRegister from "./RepairLevelRegister";
 
-function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
+function isAuthenticated() {
+  // 这里简单示例，实际项目中应根据认证状态判断
+  return !!localStorage.getItem("token");
+}
 
-        <Route path="register" element={<RegisterPage />} />
-        <Route path="forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/user-home" element={React.createElement(UserHomePage)} />
-        <Route
-          path="/repair-level-register"
-          element={React.createElement(RepairLevelRegister)}
-        />
-        <Route path="/" element={<Layout />}>
-          <Route path="inspection" element={<Inspection />} />
-          <Route path="store" element={<StoreManagement />} />
-          <Route path="device" element={<DeviceManagement />} />
-          <Route path="report" element={<ReportManagement />} />
-          <Route path="users" element={<UserManagement />} />
-          <Route path="platform" element={<OtherPlatform />} />
-          <Route path="ai" element={<AiDiagnosis />} />
-        </Route>
-        <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
-        <Route path="/inspection-list" element={<InspectionList />} />
-      </Routes>
-    </Router>
+function PrivateRoute({ element }) {
+  if (isAuthenticated()) {
+    return element;
+  } else {
+    return React.createElement(Navigate, { to: "/login", replace: true });
+  }
+}
+
+function App() {
+  return React.createElement(
+    Router,
+    null,
+    React.createElement(
+      Routes,
+      null,
+      React.createElement(Route, {
+        path: "/login",
+        element: React.createElement(LoginPage),
+      }),
+      React.createElement(Route, {
+        index: true,
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(Navigate, {
+            to: "/user-home",
+            replace: true,
+          }),
+        }),
+      }),
+      React.createElement(Route, {
+        path: "register",
+        element: React.createElement(RegisterPage),
+      }),
+      React.createElement(Route, {
+        path: "forgot-password",
+        element: React.createElement(ForgotPasswordPage),
+      }),
+      React.createElement(Route, {
+        path: "/user-home",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(UserHomePage),
+        }),
+      }),
+      React.createElement(Route, {
+        path: "/repair-level-register",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(RepairLevelRegister),
+        }),
+      }),
+      React.createElement(
+        Route,
+        {
+          path: "/",
+          element: React.createElement(PrivateRoute, {
+            element: React.createElement(Layout),
+          }),
+        },
+        React.createElement(Route, {
+          path: "inspection",
+          element: React.createElement(Inspection),
+        }),
+        React.createElement(Route, {
+          path: "store",
+          element: React.createElement(StoreManagement),
+        }),
+        React.createElement(Route, {
+          path: "device",
+          element: React.createElement(DeviceManagement),
+        }),
+        React.createElement(Route, {
+          path: "report",
+          element: React.createElement(ReportManagement),
+        }),
+        React.createElement(Route, {
+          path: "users",
+          element: React.createElement(UserManagement),
+        }),
+        React.createElement(Route, {
+          path: "platform",
+          element: React.createElement(OtherPlatform),
+        }),
+        React.createElement(Route, {
+          path: "ai",
+          element: React.createElement(AiDiagnosis),
+        })
+      ),
+      React.createElement(Route, {
+        path: "ai-diagnosis",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(AiChatDiagnosis),
+        }),
+      }),
+      React.createElement(Route, {
+        path: "/inspection-list",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(InspectionList),
+        }),
+      })
+    )
   );
 }
 
