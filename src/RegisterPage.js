@@ -67,7 +67,7 @@ const RegisterPage = () => {
   const handleRegister = async () => {
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
-    if (!phone || !verificationCode || !name || !password || !confirmPassword) {
+    if (!phone || !name || !password || !confirmPassword) {
       setErrorMsg("请填写所有字段");
       setRegisterSuccess(false);
       return;
@@ -90,12 +90,12 @@ const RegisterPage = () => {
       return;
     }
 
-    // 调用注册API，带上验证码
+    // 调用注册API，不带验证码
     try {
       const res = await fetch("http://localhost:4000/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, name, password, code: verificationCode }),
+        body: JSON.stringify({ phone, name, password }),
       });
       const data = await res.json();
       if (data.success) {
@@ -174,6 +174,7 @@ const RegisterPage = () => {
               onChange={(e) => setName(e.target.value)}
               placeholder="请输入真实姓名"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              autoComplete="name"
             />
           </div>
 

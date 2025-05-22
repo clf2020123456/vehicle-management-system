@@ -118,27 +118,35 @@ app.post("/api/send-sms-code", async (req, res) => {
 // 注册接口
 app.post("/api/register", async (req, res) => {
   const { phone, name, password, code } = req.body;
-  if (!phone || !name || !password || !code) {
+  console.log("收到注册请求，参数：", req.body);
+  if (!phone || !name || !password) {
+    console.log("参数不完整");
     return res.status(400).json({ success: false, message: "参数不完整" });
   }
 
-  const record = smsCodeStore.get(phone);
-  if (!record || record.code !== code || record.expires < Date.now()) {
-    return res
-      .status(400)
-      .json({ success: false, message: "验证码错误或已过期" });
-  }
+  // 测试阶段跳过验证码校验
+  // const record = smsCodeStore.get(phone);
+  // console.log("验证码记录：", record);
+  // if (!record || record.code !== code || record.expires < Date.now()) {
+  //   console.log("验证码错误或已过期");
+  //   return res
+  //     .status(400)
+  //     .json({ success: false, message: "验证码错误或已过期" });
+  // }
 
   try {
     const existingUser = await User.findOne({ phone });
     if (existingUser) {
+      console.log("手机号已注册");
       return res.status(409).json({ success: false, message: "手机号已注册" });
     }
     const newUser = new User({ phone, name, password });
     await newUser.save();
     smsCodeStore.delete(phone);
+    console.log("注册成功，用户已保存");
     res.json({ success: true, message: "注册成功" });
   } catch (err) {
+    console.error("注册异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
