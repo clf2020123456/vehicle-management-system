@@ -221,6 +221,22 @@ app.post("/api/reset-password", async (req, res) => {
   }
 });
 
+// 查询维修登记列表接口，根据车牌号查询
+app.get("/api/repair-levels", async (req, res) => {
+  try {
+    const { plate } = req.query;
+    let query = {};
+    if (plate) {
+      query.plate = plate;
+    }
+    const repairLevels = await RepairLevel.find(query).sort({ createdAt: -1 });
+    res.json({ success: true, data: repairLevels });
+  } catch (err) {
+    console.error("查询维修登记异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 // 启动服务器
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);

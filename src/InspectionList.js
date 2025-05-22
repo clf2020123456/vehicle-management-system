@@ -136,7 +136,7 @@ const gasolineSteps = [
 
 const InspectionList = () => {
   const [selectedTab, setSelectedTab] = useState("before");
-  const [selectedPlate, setSelectedPlate] = useState("");
+  const [selectedPlate, setSelectedPlate] = useState("粤A12345");
   const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
 
@@ -240,10 +240,51 @@ const InspectionList = () => {
   const handleTabChange = (tab) => setSelectedTab(tab);
 
   const handlePlateChange = (e) => {
-    setSelectedPlate(e.target.value);
-    setFieldsBefore((prev) => ({ ...prev, plate: e.target.value }));
-    setFieldsAfter((prev) => ({ ...prev, plate: e.target.value }));
+    const plate = e.target.value;
+    setSelectedPlate(plate);
+    // 请求后端接口获取 repairlevels 数据
+    fetch(
+      `http://localhost:4000/api/repair-levels?plate=${encodeURIComponent(
+        plate
+      )}`
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("repair-levels 接口返回数据:", data);
+        if (data.success && data.data && data.data.length > 0) {
+          const latest = data.data[0];
+          // 填充检测信息字段
+          const baseFields = {
+            plate: latest.plate || "",
+            vin: latest.vin || "",
+            engine: latest.engineNo || "",
+            model: latest.model || "",
+            year: latest.year || "",
+            mileage: latest.mileage || "",
+            energy: latest.energyType || "",
+            drive: latest.driveType || "",
+          };
+          setFieldsBefore(baseFields);
+          setFieldsAfter(baseFields);
+        } else {
+          // 无数据时清空字段
+          setFieldsBefore((prev) => ({ ...defaultFields, plate }));
+          setFieldsAfter((prev) => ({ ...defaultFields, plate }));
+        }
+      })
+      .catch((err) => {
+        console.error("获取维修登记数据失败:", err);
+        setFieldsBefore((prev) => ({ ...defaultFields, plate }));
+        setFieldsAfter((prev) => ({ ...defaultFields, plate }));
+      });
   };
+
+  // 组件加载时默认请求一次数据
+  useEffect(() => {
+    if (selectedPlate) {
+      handlePlateChange({ target: { value: selectedPlate } });
+    }
+  }, []);
 
   const handleFieldChange = (tab, field, value) => {
     if (tab === "before") {
