@@ -86,6 +86,7 @@ const User = mongoose.model("User", userSchema);
 
 // 定义维修登记模型
 const repairLevelSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   syncIM: { type: Boolean, default: false },
   plate: String,
   plateColor: String,
@@ -111,6 +112,19 @@ const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
 app.post("/api/repair-level-register", async (req, res) => {
   try {
     const repairData = req.body;
+    let userId = repairData.userId;
+    if (!userId && repairData.phone) {
+      // 根据手机号查找用户ID
+      const user = await User.findOne({ phone: repairData.phone });
+      if (!user) {
+        return res.status(400).json({ success: false, message: "用户不存在" });
+      }
+      userId = user._id;
+    }
+    if (!userId) {
+      return res.status(400).json({ success: false, message: "缺少用户标识" });
+    }
+    repairData.userId = userId;
     const newRepair = new RepairLevel(repairData);
     await newRepair.save();
     res.json({ success: true, message: "维修登记保存成功" });

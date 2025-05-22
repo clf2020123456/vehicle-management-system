@@ -22,13 +22,14 @@ function App() {
     <Router>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/user-home" element={React.createElement(UserHomePage)} />
         <Route
           path="/repair-level-register"
           element={React.createElement(RepairLevelRegister)}
         />
-        <Route path="register" element={<RegisterPage />} />
-        <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/" element={<Layout />}>
           <Route path="inspection" element={<Inspection />} />
           <Route path="store" element={<StoreManagement />} />
@@ -39,7 +40,6 @@ function App() {
           <Route path="ai" element={<AiDiagnosis />} />
         </Route>
         <Route path="ai-diagnosis" element={<AiChatDiagnosis />} />
-
         <Route path="/inspection-list" element={<InspectionList />} />
       </Routes>
     </Router>

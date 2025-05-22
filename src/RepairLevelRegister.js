@@ -31,12 +31,15 @@ function RepairLevelRegister(props) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    // 从localStorage读取当前登录用户手机号
+    const loginUserPhone = localStorage.getItem("loginUser");
+    const submitData = { ...form, phone: loginUserPhone };
     fetch("http://localhost:4000/api/repair-level-register", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(form),
+      body: JSON.stringify(submitData),
     })
       .then((res) => res.json())
       .then((data) => {
