@@ -358,7 +358,7 @@ const InspectionList = () => {
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">能源类型：</label>
-        <div className="flex space-x-8">
+        <div className="flex space-x-4 whitespace-nowrap">
           <label className="flex items-center">
             <input
               type="radio"
@@ -380,6 +380,17 @@ const InspectionList = () => {
               className="form-radio h-4 w-4 text-blue-600"
             />
             <span className="ml-2 text-gray-700">汽油车</span>
+          </label>
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name={`energy-${tab}`}
+              value="天然气"
+              checked={fields.energy === "天然气"}
+              onChange={() => handleFieldChange(tab, "energy", "天然气")}
+              className="form-radio h-4 w-4 text-blue-600"
+            />
+            <span className="ml-2 text-gray-700">天然气</span>
           </label>
         </div>
       </div>
