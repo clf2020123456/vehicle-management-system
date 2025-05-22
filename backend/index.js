@@ -62,8 +62,14 @@ app.use(
     credentials: true,
   })
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use((req, res, next) => {
+  console.log(`请求路径: ${req.path}`);
+  next();
+});
 
 // 连接 MongoDB
 mongoose.connect("mongodb://localhost:27017/vehicle-management", {
@@ -221,11 +227,6 @@ app.post("/api/reset-password", async (req, res) => {
   }
 });
 
-app.use((req, res, next) => {
-  console.log(`请求路径: ${req.path}`);
-  next();
-});
-
 // 查询维修登记列表接口，根据车牌号查询
 app.get("/api/repair-levels", async (req, res) => {
   console.log("收到 /api/repair-levels 请求，查询参数：", req.query);
@@ -243,8 +244,8 @@ app.get("/api/repair-levels", async (req, res) => {
   }
 });
 
-// 查询所有车牌号及车牌颜色，去重
 app.get("/api/plates", async (req, res) => {
+  console.log("收到 /api/plates 请求");
   try {
     const plates = await RepairLevel.aggregate([
       {
@@ -268,11 +269,6 @@ app.get("/api/plates", async (req, res) => {
     console.error("查询车牌列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
-});
-
-// 测试接口，确认后端服务正常
-app.get("/api/test", (req, res) => {
-  res.json({ success: true, message: "后端服务正常" });
 });
 
 // 启动服务器

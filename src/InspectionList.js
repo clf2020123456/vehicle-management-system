@@ -421,7 +421,10 @@ const InspectionList = () => {
               className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
             >
               {plateOptions.map((option) => (
-                <option key={option.plate} value={option.plate}>
+                <option
+                  key={`${option.plate}-${option.plateColor}`}
+                  value={option.plate}
+                >
                   {option.plate}{" "}
                   {option.plateColor ? `(${option.plateColor})` : ""}
                 </option>
