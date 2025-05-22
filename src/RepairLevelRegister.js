@@ -4,6 +4,7 @@ function RepairLevelRegister(props) {
   const [form, setForm] = useState({
     syncIM: false,
     plate: "",
+    plateColor: "蓝牌",
     vin: "",
     engineNo: "",
     model: "",
@@ -186,6 +187,55 @@ function RepairLevelRegister(props) {
               },
               [
                 renderInput("车牌号", "plate", "text", "请输入车牌号"),
+                React.createElement(
+                  "div",
+                  {
+                    key: "plateColor",
+                    className:
+                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                  },
+                  [
+                    React.createElement(
+                      "label",
+                      {
+                        key: "label",
+                        className: "w-28 text-gray-600 text-base",
+                        htmlFor: "plateColor",
+                      },
+                      "车牌颜色"
+                    ),
+                    React.createElement(
+                      "div",
+                      {
+                        key: "radios",
+                        className: "flex gap-4 flex-wrap items-center",
+                      },
+                      ["蓝牌", "白牌", "黑牌", "黄绿", "绿渐", "其他"].map(
+                        (color) =>
+                          React.createElement(
+                            "label",
+                            {
+                              key: color,
+                              className:
+                                "flex items-center text-gray-700 whitespace-nowrap",
+                            },
+                            [
+                              React.createElement("input", {
+                                key: "radio",
+                                type: "radio",
+                                name: "plateColor",
+                                value: color,
+                                checked: form.plateColor === color,
+                                onChange: handleChange,
+                                className: "mr-1",
+                              }),
+                              color,
+                            ]
+                          )
+                      )
+                    ),
+                  ]
+                ),
                 renderInput("车辆识别码", "vin"),
                 renderInput("发动机号", "engineNo"),
                 renderInput("车型", "model"),
