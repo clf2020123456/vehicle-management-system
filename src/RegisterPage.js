@@ -16,11 +16,55 @@ const RegisterPage = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [registerSuccess, setRegisterSuccess] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [countdown, setCountdown] = useState(0);
 
   const navigate = useNavigate();
 
+  // 发送验证码
+  const handleSendCode = async () => {
+    if (sending || countdown > 0) return;
+    const phonePattern = /^1[3-9]\d{9}$/;
+    if (!phone) {
+      setErrorMsg("请先输入手机号");
+      return;
+    }
+    if (!phonePattern.test(phone)) {
+      setErrorMsg("输入的手机号格式不正确");
+      return;
+    }
+    setErrorMsg("");
+    setSending(true);
+    try {
+      const res = await fetch("http://localhost:4000/api/send-sms-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setErrorMsg("验证码已发送，请注意查收");
+        setCountdown(60);
+        // 倒计时
+        const timer = setInterval(() => {
+          setCountdown((prev) => {
+            if (prev <= 1) {
+              clearInterval(timer);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      } else {
+        setErrorMsg(data.message || "验证码发送失败");
+      }
+    } catch (err) {
+      setErrorMsg("网络错误，验证码发送失败");
+    }
+    setSending(false);
+  };
+
   const handleRegister = async () => {
-    console.log("【注册按钮已点击】");
     // 手机号格式校验
     const phonePattern = /^1[3-9]\d{9}$/;
     if (!phone || !verificationCode || !name || !password || !confirmPassword) {
@@ -46,24 +90,18 @@ const RegisterPage = () => {
       return;
     }
 
-    // 调用注册API
+    // 调用注册API，带上验证码
     try {
-      // 打印请求参数
-      console.log("【注册请求参数】", { phone, name, password });
       const res = await fetch("http://localhost:4000/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, name, password }),
+        body: JSON.stringify({ phone, name, password, code: verificationCode }),
       });
       const data = await res.json();
-      // 打印后端返回
-      console.log("【注册API返回】", data);
       if (data.success) {
         setRegisterSuccess(true);
         setErrorMsg("");
-        // 延迟跳转，方便观察日志
         setTimeout(() => {
-          console.log("【即将跳转到登录页】");
           navigate("/login");
         }, 1500);
       } else {
@@ -71,12 +109,9 @@ const RegisterPage = () => {
         setErrorMsg(data.message || "注册失败");
       }
     } catch (err) {
-      // 打印异常
-      console.error("【注册API异常】", err);
       setRegisterSuccess(false);
       setErrorMsg("网络错误，请稍后重试");
     }
-    console.log("【handleRegister 执行结束】");
   };
 
   return (
@@ -117,8 +152,14 @@ const RegisterPage = () => {
               placeholder="请输入验证码"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
-            <button className="ml-2 bg-blue-500 text-white px-3 h-10 text-sm rounded whitespace-nowrap hover:bg-blue-600 transition-all duration-300">
-              发送验证码
+            <button
+              className={`ml-2 bg-blue-500 text-white px-3 h-10 text-sm rounded whitespace-nowrap hover:bg-blue-600 transition-all duration-300 ${
+                countdown > 0 ? "opacity-60 cursor-not-allowed" : ""
+              }`}
+              onClick={handleSendCode}
+              disabled={countdown > 0}
+            >
+              {countdown > 0 ? `重新发送(${countdown})` : "发送验证码"}
             </button>
           </div>
 

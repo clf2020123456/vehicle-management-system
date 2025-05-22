@@ -3,6 +3,9 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
+// 简单内存存储验证码（生产环境建议用 Redis）
+const smsCodeStore = new Map();
+
 const app = express();
 const PORT = 4000;
 
@@ -28,11 +31,40 @@ const User = mongoose.model("User", userSchema);
 app.use(cors());
 app.use(bodyParser.json());
 
-// 注册接口
+// 发送短信验证码接口
+app.post("/api/send-sms-code", async (req, res) => {
+  const { phone } = req.body;
+  // 简单手机号校验
+  const phonePattern = /^1[3-9]\d{9}$/;
+  if (!phone || !phonePattern.test(phone)) {
+    return res
+      .status(400)
+      .json({ success: false, message: "手机号格式不正确" });
+  }
+  // 生成6位验证码
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  // 存储验证码，5分钟有效
+  smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
+  // 模拟发送短信（实际集成阿里云/腾讯云短信服务）
+  console.log(`【模拟短信】向 ${phone} 发送验证码：${code}`);
+  res.json({ success: true, message: "验证码已发送" });
+});
+
+/**
+ * 注册接口，增加验证码校验
+ * 前端需传递 phone, name, password, code
+ */
 app.post("/api/register", async (req, res) => {
-  const { phone, name, password } = req.body;
-  if (!phone || !name || !password) {
+  const { phone, name, password, code } = req.body;
+  if (!phone || !name || !password || !code) {
     return res.status(400).json({ success: false, message: "参数不完整" });
+  }
+  // 校验验证码
+  const record = smsCodeStore.get(phone);
+  if (!record || record.code !== code || record.expires < Date.now()) {
+    return res
+      .status(400)
+      .json({ success: false, message: "验证码错误或已过期" });
   }
   try {
     const existingUser = await User.findOne({ phone });
@@ -41,6 +73,8 @@ app.post("/api/register", async (req, res) => {
     }
     const newUser = new User({ phone, name, password });
     await newUser.save();
+    // 注册成功后删除验证码
+    smsCodeStore.delete(phone);
     res.json({ success: true, message: "注册成功" });
   } catch (err) {
     res.status(500).json({ success: false, message: "服务器错误" });
