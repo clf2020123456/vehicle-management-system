@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
 
-const plateOptions = [
-  { label: "请选择车牌", value: "" },
-  { label: "粤A12345", value: "粤A12345" },
-  { label: "沪B67890", value: "沪B67890" },
-  { label: "京C88888", value: "京C88888" },
-  { label: "浙D00001", value: "浙D00001" },
-];
-
 const defaultFields = {
   plate: "",
   vin: "",
@@ -136,7 +128,8 @@ const gasolineSteps = [
 
 const InspectionList = () => {
   const [selectedTab, setSelectedTab] = useState("before");
-  const [selectedPlate, setSelectedPlate] = useState("粤A12345");
+  const [plateOptions, setPlateOptions] = useState([]);
+  const [selectedPlate, setSelectedPlate] = useState("");
   const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
 
@@ -243,12 +236,14 @@ const InspectionList = () => {
     const plate = e.target.value;
     setSelectedPlate(plate);
     // 请求后端接口获取 repairlevels 数据
-    fetch(
-      `http://localhost:4000/api/repair-levels?plate=${encodeURIComponent(
-        plate
-      )}`
-    )
-      .then((res) => res.json())
+    fetch(`/api/repair-levels?plate=${encodeURIComponent(plate)}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status}: ${text}`);
+        }
+        return res.json();
+      })
       .then((data) => {
         console.log("repair-levels 接口返回数据:", data);
         if (data.success && data.data && data.data.length > 0) {
@@ -279,11 +274,22 @@ const InspectionList = () => {
       });
   };
 
-  // 组件加载时默认请求一次数据
+  // 组件加载时请求车牌列表
   useEffect(() => {
-    if (selectedPlate) {
-      handlePlateChange({ target: { value: selectedPlate } });
-    }
+    fetch("/api/plates")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data) {
+          setPlateOptions(data.data);
+          if (data.data.length > 0) {
+            setSelectedPlate(data.data[0].plate);
+            handlePlateChange({ target: { value: data.data[0].plate } });
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("获取车牌列表失败:", err);
+      });
   }, []);
 
   const handleFieldChange = (tab, field, value) => {
@@ -415,8 +421,9 @@ const InspectionList = () => {
               className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
             >
               {plateOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+                <option key={option.plate} value={option.plate}>
+                  {option.plate}{" "}
+                  {option.plateColor ? `(${option.plateColor})` : ""}
                 </option>
               ))}
             </select>
