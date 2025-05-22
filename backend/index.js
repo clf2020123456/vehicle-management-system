@@ -3,41 +3,43 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
-// 引入阿里云短信 SDK
-const SMSClient = require("@alicloud/dysmsapi20170525").default;
+// 阿里云短信 SDK（新版 Tea DSL 风格）
+const dysmsapi20170525 = require("@alicloud/dysmsapi20170525");
 const OpenApi = require("@alicloud/openapi-client");
 const Util = require("@alicloud/tea-util");
 
-// 简单内存存储验证码（生产环境建议用 Redis）
+// 简单内存存储验证码（建议生产环境使用 Redis）
 const smsCodeStore = new Map();
 
 // 阿里云短信配置
 const accessKeyId = "LTAI5tGKKr2FDoD1g4qPFHuY";
 const accessKeySecret = "whudvpRfKJuItwA5mfx9Cxauu4tQ6s";
 const signName = "验证码短信";
-const templateCode = "SMS_318995079"; // 自定义模板代码，示例
+const templateCode = "SMS_318995079";
 
-// 初始化阿里云短信客户端
+// 初始化短信客户端
 function createClient() {
-  let config = new OpenApi.Config({
+  const config = new OpenApi.Config({
     accessKeyId: accessKeyId,
     accessKeySecret: accessKeySecret,
   });
   config.endpoint = "dysmsapi.aliyuncs.com";
-  return new SMSClient(config);
+  return new dysmsapi20170525.default(config);
 }
-const client = createClient();
 
+// 发送短信
 async function sendSms(phone, code) {
-  let request = new SMSClient.SendSmsRequest({
+  const client = createClient();
+  const sendReq = new dysmsapi20170525.SendSmsRequest({
     phoneNumbers: phone,
     signName: signName,
     templateCode: templateCode,
     templateParam: JSON.stringify({ code: code, product: "行泰汽车" }),
   });
-  let runtime = new Util.RuntimeOptions({});
-  return await client.sendSmsWithOptions(request, runtime);
+  const runtime = new Util.RuntimeOptions({});
+  return await client.sendSmsWithOptions(sendReq, runtime);
 }
+
 const app = express();
 const PORT = 4000;
 
@@ -60,25 +62,23 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model("User", userSchema);
 
+// 中间件
 app.use(cors());
 app.use(bodyParser.json());
 
 // 发送短信验证码接口
 app.post("/api/send-sms-code", async (req, res) => {
   const { phone } = req.body;
-  // 简单手机号校验
   const phonePattern = /^1[3-9]\d{9}$/;
   if (!phone || !phonePattern.test(phone)) {
     return res
       .status(400)
       .json({ success: false, message: "手机号格式不正确" });
   }
-  // 生成6位验证码
+
   const code = Math.floor(100000 + Math.random() * 900000).toString();
-  // 存储验证码，5分钟有效
   smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
 
-  // 调用阿里云短信发送接口
   try {
     const result = await sendSms(phone, code);
     if (result.body.Code === "OK") {
@@ -96,22 +96,20 @@ app.post("/api/send-sms-code", async (req, res) => {
   }
 });
 
-/**
- * 注册接口，增加验证码校验
- * 前端需传递 phone, name, password, code
- */
+// 注册接口
 app.post("/api/register", async (req, res) => {
   const { phone, name, password, code } = req.body;
   if (!phone || !name || !password || !code) {
     return res.status(400).json({ success: false, message: "参数不完整" });
   }
-  // 校验验证码
+
   const record = smsCodeStore.get(phone);
   if (!record || record.code !== code || record.expires < Date.now()) {
     return res
       .status(400)
       .json({ success: false, message: "验证码错误或已过期" });
   }
+
   try {
     const existingUser = await User.findOne({ phone });
     if (existingUser) {
@@ -119,7 +117,6 @@ app.post("/api/register", async (req, res) => {
     }
     const newUser = new User({ phone, name, password });
     await newUser.save();
-    // 注册成功后删除验证码
     smsCodeStore.delete(phone);
     res.json({ success: true, message: "注册成功" });
   } catch (err) {
@@ -160,6 +157,7 @@ app.post("/api/reset-password", async (req, res) => {
   }
 });
 
+// 启动服务器
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
