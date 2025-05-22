@@ -3,9 +3,41 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
+// 引入阿里云短信 SDK
+const SMSClient = require("@alicloud/dysmsapi20170525").default;
+const OpenApi = require("@alicloud/openapi-client");
+const Util = require("@alicloud/tea-util");
+
 // 简单内存存储验证码（生产环境建议用 Redis）
 const smsCodeStore = new Map();
 
+// 阿里云短信配置
+const accessKeyId = "LTAI5tGKKr2FDoD1g4qPFHuY";
+const accessKeySecret = "whudvpRfKJuItwA5mfx9Cxauu4tQ6s";
+const signName = "验证码短信";
+const templateCode = "SMS_318995079"; // 自定义模板代码，示例
+
+// 初始化阿里云短信客户端
+function createClient() {
+  let config = new OpenApi.Config({
+    accessKeyId: accessKeyId,
+    accessKeySecret: accessKeySecret,
+  });
+  config.endpoint = "dysmsapi.aliyuncs.com";
+  return new SMSClient(config);
+}
+const client = createClient();
+
+async function sendSms(phone, code) {
+  let request = new SMSClient.SendSmsRequest({
+    phoneNumbers: phone,
+    signName: signName,
+    templateCode: templateCode,
+    templateParam: JSON.stringify({ code: code, product: "行泰汽车" }),
+  });
+  let runtime = new Util.RuntimeOptions({});
+  return await client.sendSmsWithOptions(request, runtime);
+}
 const app = express();
 const PORT = 4000;
 
@@ -45,9 +77,23 @@ app.post("/api/send-sms-code", async (req, res) => {
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   // 存储验证码，5分钟有效
   smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
-  // 模拟发送短信（实际集成阿里云/腾讯云短信服务）
-  console.log(`【模拟短信】向 ${phone} 发送验证码：${code}`);
-  res.json({ success: true, message: "验证码已发送" });
+
+  // 调用阿里云短信发送接口
+  try {
+    const result = await sendSms(phone, code);
+    if (result.body.Code === "OK") {
+      res.json({ success: true, message: "验证码已发送" });
+    } else {
+      res.status(500).json({
+        success: false,
+        message: "短信发送失败",
+        detail: result.body.Message,
+      });
+    }
+  } catch (error) {
+    console.error("短信发送异常:", error);
+    res.status(500).json({ success: false, message: "短信发送异常" });
+  }
 });
 
 /**
