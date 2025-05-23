@@ -385,12 +385,12 @@ const InspectionList = () => {
             <input
               type="radio"
               name={`energy-${tab}`}
-              value="天然气"
-              checked={fields.energy === "天然气"}
-              onChange={() => handleFieldChange(tab, "energy", "天然气")}
+              value="天然气车"
+              checked={fields.energy === "天然气车"}
+              onChange={() => handleFieldChange(tab, "energy", "天然气车")}
               className="form-radio h-4 w-4 text-blue-600"
             />
-            <span className="ml-2 text-gray-700">天然气</span>
+            <span className="ml-2 text-gray-700">天然气车</span>
           </label>
         </div>
       </div>
@@ -489,7 +489,11 @@ const InspectionList = () => {
                   selectedTab === "before"
                     ? fieldsBefore.energy
                     : fieldsAfter.energy;
-                if (energy === "柴油车" || energy === "汽油车") {
+                if (
+                  energy === "柴油车" ||
+                  energy === "汽油车" ||
+                  energy === "天然气车"
+                ) {
                   setShowModal(true);
                   setCurrentStep(0);
                 } else {
@@ -512,6 +516,10 @@ const InspectionList = () => {
                 ? fieldsBefore.energy
                 : fieldsAfter.energy) === "汽油车"
                 ? "汽油车检测步骤"
+                : (selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy) === "天然气车"
+                ? "天然气车检测步骤"
                 : "柴油车检测步骤"}
             </h3>
             {/* 声音开关 */}
@@ -543,21 +551,30 @@ const InspectionList = () => {
                   <td className="border px-2 py-1 text-center">
                     {(selectedTab === "before"
                       ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车"
+                      : fieldsAfter.energy) === "汽油车" ||
+                    (selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "天然气车"
                       ? gasolineSteps[currentStep].code
                       : dieselSteps[currentStep].code}
                   </td>
                   <td className="border px-2 py-1">
                     {(selectedTab === "before"
                       ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车"
+                      : fieldsAfter.energy) === "汽油车" ||
+                    (selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "天然气车"
                       ? gasolineSteps[currentStep].stage
                       : dieselSteps[currentStep].stage}
                   </td>
                   <td className="border px-2 py-1">
                     {(selectedTab === "before"
                       ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车"
+                      : fieldsAfter.energy) === "汽油车" ||
+                    (selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "天然气车"
                       ? gasolineSteps[currentStep].tip
                       : dieselSteps[currentStep].tip}
                   </td>

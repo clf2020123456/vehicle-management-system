@@ -116,7 +116,7 @@ function RepairLevelRegister(props) {
         React.createElement(
           "div",
           { key: "radios", className: "flex gap-4" },
-          ["汽油车", "柴油车", "天然气"].map((type) =>
+          ["汽油车", "柴油车", "天然气车"].map((type) =>
             React.createElement(
               "label",
               { key: type, className: "flex items-center text-gray-700" },
