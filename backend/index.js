@@ -283,6 +283,7 @@ const tcpServer = net.createServer((socket) => {
     // data是Buffer，转换为十六进制字符串
     const hexString = data.toString("hex").toUpperCase();
     const timestamp = new Date().toLocaleString();
+    // 以十六进制字符串形式存储和显示，避免ascii显示
     const message = `[${timestamp}] ${hexString}`;
     messages.push(message);
     console.log("Received TCP data:", message);
