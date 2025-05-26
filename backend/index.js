@@ -301,14 +301,12 @@ tcpServer.listen(8099, () => {
   console.log("TCP服务器已启动，监听端口 8099");
 });
 
-const app8099 = express();
-const PORT_8099 = 8099;
-
-app8099.get("/", (req, res) => {
+// 在4000端口的Express应用中添加一个路由，显示8099接收到的消息
+app.get("/tcp-messages", (req, res) => {
   let html = `
   <html>
   <head>
-    <title>TCP Messages on port 8099</title>
+    <title>TCP Messages received on port 8099</title>
     <meta http-equiv="refresh" content="5" />
   </head>
   <body>
@@ -328,7 +326,4 @@ app8099.get("/", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
-});
-app8099.listen(PORT_8099, () => {
-  console.log(`HTTP server for TCP messages started on port ${PORT_8099}`);
 });
