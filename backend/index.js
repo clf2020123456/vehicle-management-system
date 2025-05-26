@@ -271,7 +271,64 @@ app.get("/api/plates", async (req, res) => {
   }
 });
 
-// 启动服务器
+const net = require("net");
+
+const messages = []; // 存储接收到的TCP消息
+
+// 创建TCP服务器，监听8099端口
+const tcpServer = net.createServer((socket) => {
+  console.log("TCP客户端已连接");
+
+  socket.on("data", (data) => {
+    // data是Buffer，转换为十六进制字符串
+    const hexString = data.toString("hex").toUpperCase();
+    const timestamp = new Date().toLocaleString();
+    const message = `[${timestamp}] ${hexString}`;
+    messages.push(message);
+    console.log("Received TCP data:", message);
+  });
+
+  socket.on("close", () => {
+    console.log("TCP客户端已断开连接");
+  });
+
+  socket.on("error", (err) => {
+    console.error("TCP连接错误:", err);
+  });
+});
+
+tcpServer.listen(8099, () => {
+  console.log("TCP服务器已启动，监听端口 8099");
+});
+
+const app8099 = express();
+const PORT_8099 = 8099;
+
+app8099.get("/", (req, res) => {
+  let html = `
+  <html>
+  <head>
+    <title>TCP Messages on port 8099</title>
+    <meta http-equiv="refresh" content="5" />
+  </head>
+  <body>
+    <h1>TCP Messages received on port 8099</h1>
+    <ul>
+  `;
+  for (const msg of messages) {
+    html += `<li>${msg}</li>`;
+  }
+  html += `
+    </ul>
+  </body>
+  </html>
+  `;
+  res.send(html);
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
+});
+app8099.listen(PORT_8099, () => {
+  console.log(`HTTP server for TCP messages started on port ${PORT_8099}`);
 });
