@@ -287,6 +287,12 @@ const tcpServer = net.createServer((socket) => {
     const message = `[${timestamp}] ${hexString}`;
     messages.push(message);
     console.log("Received TCP data:", message);
+
+    if (hexString === "A060") {
+      const response = Buffer.from("A25E", "hex");
+      socket.write(response);
+      console.log("🔁 已回复 A25E 给发来 A060 的设备");
+    }
   });
 
   socket.on("close", () => {
