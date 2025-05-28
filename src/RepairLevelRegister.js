@@ -171,34 +171,6 @@ function RepairLevelRegister(props) {
               },
               "维修登记"
             ),
-            // 同步IM订单
-            React.createElement(
-              "div",
-              {
-                key: "syncIM",
-                className: "flex items-center mb-4",
-              },
-              [
-                React.createElement("input", {
-                  key: "input",
-                  type: "checkbox",
-                  name: "syncIM",
-                  checked: form.syncIM,
-                  onChange: handleChange,
-                  id: "syncIM",
-                  className: "mr-2",
-                }),
-                React.createElement(
-                  "label",
-                  {
-                    key: "label",
-                    htmlFor: "syncIM",
-                    className: "text-gray-700",
-                  },
-                  "同步创建IM订单"
-                ),
-              ]
-            ),
             React.createElement(
               "div",
               {
