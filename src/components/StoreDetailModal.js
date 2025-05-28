@@ -2,6 +2,12 @@ import React, { useState } from "react";
 
 const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [activeTab, setActiveTab] = useState("设备");
+  const [showAddEmployee, setShowAddEmployee] = useState(false);
+  const [newEmployee, setNewEmployee] = useState({
+    phone: "",
+    name: "",
+    role: "",
+  });
 
   // 模拟设备数据，实际可从接口获取
   const devices = [
@@ -40,6 +46,16 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           alert("删除失败");
         });
     }
+  };
+
+  const handleAddEmployee = () => {
+    // 这里可以调用后端接口保存员工信息，当前模拟添加
+    const newId =
+      employees.length > 0 ? Math.max(...employees.map((e) => e.id)) + 1 : 1;
+    const employeeToAdd = { id: newId, ...newEmployee };
+    setEmployees((prev) => [...prev, employeeToAdd]);
+    setNewEmployee({ phone: "", name: "", role: "" });
+    setShowAddEmployee(false);
   };
 
   return (
@@ -174,7 +190,10 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   <div className="font-semibold text-xl text-gray-800">
                     员工列表
                   </div>
-                  <button className="border border-gray-400 px-4 py-1 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
+                  <button
+                    className="border border-gray-400 px-4 py-1 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200"
+                    onClick={() => setShowAddEmployee(true)}
+                  >
                     新增
                   </button>
                 </div>
@@ -194,54 +213,137 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* 模拟员工数据 */}
-                    <tr className="border-t border-gray-300">
-                      <td className="border-r border-gray-300 p-3">
-                        15957293673
-                      </td>
-                      <td className="border-r border-gray-300 p-3">李诗颖</td>
-                      <td className="border-r border-gray-300 p-3">管理员</td>
-                      <td className="p-3">
-                        <button
-                          className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
-                          onClick={() => {
-                            if (window.confirm("确定要删除该员工吗？")) {
-                              // 调用删除接口，示例使用 fetch
-                              fetch(`/store/employee/${15957293673}`, {
-                                method: "DELETE",
-                              })
-                                .then((res) => {
-                                  if (res.ok) {
-                                    alert("删除成功");
-                                    // 这里可以添加刷新列表逻辑
-                                  } else {
-                                    alert("删除失败");
-                                  }
+                    {employees.map((emp) => (
+                      <tr key={emp.id} className="border-t border-gray-300">
+                        <td className="border-r border-gray-300 p-3">
+                          {emp.phone}
+                        </td>
+                        <td className="border-r border-gray-300 p-3">
+                          {emp.name}
+                        </td>
+                        <td className="border-r border-gray-300 p-3">
+                          {emp.role}
+                        </td>
+                        <td className="p-3">
+                          <button
+                            className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
+                            onClick={() => {
+                              if (window.confirm("确定要删除该员工吗？")) {
+                                // 调用删除接口，示例使用 fetch
+                                fetch(`/store/employee/${emp.id}`, {
+                                  method: "DELETE",
                                 })
-                                .catch(() => {
-                                  alert("删除失败");
-                                });
-                            }
-                          }}
-                        >
-                          删除
-                        </button>
-                      </td>
-                    </tr>
-                    <tr className="border-t border-gray-300">
-                      <td className="border-r border-gray-300 p-3">
-                        17858760039
-                      </td>
-                      <td className="border-r border-gray-300 p-3">李诗颖</td>
-                      <td className="border-r border-gray-300 p-3">管理员</td>
-                      <td className="p-3">
-                        <button className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
-                          删除
-                        </button>
-                      </td>
-                    </tr>
+                                  .then((res) => {
+                                    if (res.ok) {
+                                      alert("删除成功");
+                                      setEmployees((prev) =>
+                                        prev.filter((e) => e.id !== emp.id)
+                                      );
+                                    } else {
+                                      alert("删除失败");
+                                    }
+                                  })
+                                  .catch(() => {
+                                    alert("删除失败");
+                                  });
+                              }
+                            }}
+                          >
+                            删除
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
+
+                {/* 新增员工弹窗 */}
+                {showAddEmployee && (
+                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
+                    <div className="bg-white p-6 rounded-lg shadow-xl w-96">
+                      <h3 className="text-xl font-semibold mb-4">新增员工</h3>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleAddEmployee();
+                        }}
+                        className="space-y-4"
+                      >
+                        <div>
+                          <label className="block mb-1 font-semibold">
+                            手机号
+                          </label>
+                          <input
+                            type="text"
+                            value={newEmployee.phone}
+                            onChange={(e) =>
+                              setNewEmployee({
+                                ...newEmployee,
+                                phone: e.target.value,
+                              })
+                            }
+                            className="w-full border rounded px-3 py-2"
+                            placeholder="请输入手机号"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block mb-1 font-semibold">
+                            姓名
+                          </label>
+                          <input
+                            type="text"
+                            value={newEmployee.name}
+                            onChange={(e) =>
+                              setNewEmployee({
+                                ...newEmployee,
+                                name: e.target.value,
+                              })
+                            }
+                            className="w-full border rounded px-3 py-2"
+                            placeholder="请输入姓名"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block mb-1 font-semibold">
+                            角色
+                          </label>
+                          <select
+                            value={newEmployee.role}
+                            onChange={(e) =>
+                              setNewEmployee({
+                                ...newEmployee,
+                                role: e.target.value,
+                              })
+                            }
+                            className="w-full border rounded px-3 py-2"
+                            required
+                          >
+                            <option value="">请选择类型</option>
+                            <option value="普通用户">普通用户</option>
+                            <option value="管理员">管理员</option>
+                          </select>
+                        </div>
+                        <div className="flex justify-end space-x-4 mt-6">
+                          <button
+                            type="button"
+                            className="px-4 py-2 rounded border hover:bg-gray-100"
+                            onClick={() => setShowAddEmployee(false)}
+                          >
+                            取消
+                          </button>
+                          <button
+                            type="submit"
+                            className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+                          >
+                            保存
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             {activeTab !== "设备" && activeTab !== "员工" && (
