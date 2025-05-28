@@ -106,6 +106,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   password: { type: String, required: true },
   role: { type: String, default: "user" }, // 新增角色字段，默认普通用户，改为vip
+  createdAt: { type: Date, default: Date.now }, // 新增注册时间字段，默认当前时间
 });
 const User = mongoose.model("User", userSchema);
 
@@ -348,6 +349,17 @@ app.get("/tcp-messages", (req, res) => {
   </html>
   `;
   res.send(html);
+});
+
+// 获取用户列表接口
+app.get("/api/users", async (req, res) => {
+  try {
+    const users = await User.find({}, "phone name role createdAt").lean();
+    res.json({ success: true, data: users });
+  } catch (err) {
+    console.error("查询用户列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
 });
 
 app.listen(PORT, () => {

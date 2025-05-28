@@ -1,15 +1,23 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const UserManagement = () => {
-  const [users, setUsers] = useState([
-    { name: "齐", phone: "18601204061", time: "2021-11-07 08:57:18" },
-    { name: "丛日旭", phone: "18611349995", time: "2021-11-24 09:08:16" },
-    { name: "何堂均", phone: "13811944844", time: "2021-11-07 08:57:04" },
-    { name: "王文锋", phone: "13515885390", time: "2024-02-21 14:19:13" },
-    { name: "梅涛涛", phone: "15657658856", time: "2023-07-14 14:07:37" },
-    { name: "Q", phone: "15395746007", time: "" },
-    { name: "龚", phone: "13567907887", time: "" },
-  ]);
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await axios.get("http://localhost:4000/api/users");
+        if (response.data.success) {
+          // 后端返回的用户数据中没有time字段，前端可以不显示或自行处理
+          setUsers(response.data.data);
+        }
+      } catch (error) {
+        console.error("获取用户列表失败:", error);
+      }
+    };
+    fetchUsers();
+  }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "" });
