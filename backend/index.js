@@ -252,7 +252,8 @@ app.get("/api/repair-levels", async (req, res) => {
     const { plate } = req.query;
     let query = {};
     if (plate) {
-      query.plate = plate;
+      const normalized = plate.trim();
+      query.plate = { $regex: `^${normalized}$`, $options: "i" }; // 宽松匹配
     }
     const repairLevels = await RepairLevel.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: repairLevels });

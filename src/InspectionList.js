@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import API_BASE from "./env/apiBase";
 
 const defaultFields = {
   plate: "",
@@ -233,10 +234,9 @@ const InspectionList = () => {
   const handleTabChange = (tab) => setSelectedTab(tab);
 
   const handlePlateChange = (e) => {
-    const plate = e.target.value;
+    const plate = e.target.value.trim();
     setSelectedPlate(plate);
-    // 请求后端接口获取 repairlevels 数据
-    fetch(`/api/repair-levels?plate=${encodeURIComponent(plate)}`)
+    fetch(`${API_BASE}/api/repair-levels?plate=${encodeURIComponent(plate)}`)
       .then(async (res) => {
         if (!res.ok) {
           const text = await res.text();
@@ -248,7 +248,6 @@ const InspectionList = () => {
         console.log("repair-levels 接口返回数据:", data);
         if (data.success && data.data && data.data.length > 0) {
           const latest = data.data[0];
-          // 填充检测信息字段
           const baseFields = {
             plate: latest.plate || "",
             vin: latest.vin || "",
@@ -262,7 +261,6 @@ const InspectionList = () => {
           setFieldsBefore(baseFields);
           setFieldsAfter(baseFields);
         } else {
-          // 无数据时清空字段
           setFieldsBefore((prev) => ({ ...defaultFields, plate }));
           setFieldsAfter((prev) => ({ ...defaultFields, plate }));
         }
@@ -275,7 +273,6 @@ const InspectionList = () => {
   };
 
   // 组件加载时请求车牌列表
-  const API_BASE = "http://localhost:4000";
 
   useEffect(() => {
     fetch(`${API_BASE}/api/plates`)
