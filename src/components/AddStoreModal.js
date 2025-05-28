@@ -50,7 +50,7 @@ const AddStoreModal = ({ isOpen, onClose, onSave }) => {
             value={form.type}
             onChange={handleChange}
             select
-            options={["直营", "加盟"]}
+            options={["平台", "门店", "级代理商"]}
           />
           <Field
             label="省份"
