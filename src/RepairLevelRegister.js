@@ -179,8 +179,8 @@ function RepairLevelRegister(props) {
               },
               [
                 renderInput("车牌号", "plate", "text", "请输入车牌号", {
-                  pattern: "^[\\u4e00-\\u9fa5]{1}[A-Z]{1}[A-Z0-9]{5}$",
-                  title: "请输入中国大陆车牌号，格式如：京A12345",
+                  pattern: "^[\\u4e00-\\u9fa5]{1}[A-Z0-9]{1,7}$",
+                  title: "请输入车牌号，支持新能源汽车等多种格式",
                 }),
                 React.createElement(
                   "div",
