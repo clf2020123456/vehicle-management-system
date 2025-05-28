@@ -121,6 +121,9 @@ const RegisterPage = () => {
 
       {/* 注册框 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="mb-4 text-center text-lg font-semibold text-white">
+          尾气精灵AI智能诊断系统
+        </div>
         <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
           <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
             注册

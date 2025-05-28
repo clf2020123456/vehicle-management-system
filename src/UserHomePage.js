@@ -244,9 +244,9 @@ const UserHomePage = () => {
         "h2",
         {
           key: "title",
-          className: "text-center text-2xl font-bold text-gray-900 mb-8",
+          className: "text-center text-2xl font-bold text-white mb-8",
         },
-        "AI汽车尾气检测诊断服务系统"
+        "尾气精灵AI智能诊断系统"
       ),
       tabButtons,
       activeTab === "personal" ? personalTabContent : enterpriseTabContent,
