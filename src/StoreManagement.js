@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import apiBase from "./env/apiBase";
 import AddStoreModal from "./components/AddStoreModal";
 import StoreDetailModal from "./components/StoreDetailModal";
@@ -11,6 +11,23 @@ const StoreManagement = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedStore, setSelectedStore] = useState(null);
+  const [stores, setStores] = useState([]);
+
+  useEffect(() => {
+    const fetchStores = async () => {
+      try {
+        const response = await apiBase.get("/api/stores");
+        if (response.data.success) {
+          setStores(response.data.data);
+        } else {
+          alert("获取门店列表失败：" + response.data.message);
+        }
+      } catch (error) {
+        alert("请求异常：" + error.message);
+      }
+    };
+    fetchStores();
+  }, []);
 
   const handleViewDetail = (store) => {
     setSelectedStore(store);
@@ -24,7 +41,11 @@ const StoreManagement = () => {
       if (result.success) {
         alert("门店添加成功");
         setModalOpen(false);
-        // 刷新门店列表（你可根据项目加上实际刷新逻辑）
+        // 刷新门店列表
+        const refreshed = await apiBase.get("/api/stores");
+        if (refreshed.data.success) {
+          setStores(refreshed.data.data);
+        }
       } else {
         alert("门店添加失败：" + result.message);
       }
@@ -32,25 +53,6 @@ const StoreManagement = () => {
       alert("请求异常：" + error.message);
     }
   };
-
-  const stores = [
-    {
-      name: "宝鸡市金台区华瑞汽车修理厂",
-      address: "",
-      representative: "",
-      phone: "",
-      status: "保存",
-      registerTime: "2025-04-21 11:41:47",
-    },
-    {
-      name: "北京市金智联科技有限公司",
-      address: "北京建兴潞水汽车产业园",
-      representative: "杨启斌",
-      phone: "18710157548",
-      status: "保存",
-      registerTime: "2025-04-15 11:00:29",
-    },
-  ];
 
   const handleSearch = () => {
     console.log({ name, province, city, district });
@@ -126,11 +128,15 @@ const StoreManagement = () => {
             {stores.map((store, index) => (
               <tr key={index} className="border-b">
                 <td className="p-2">{store.name}</td>
-                <td className="p-2">{store.address}</td>
+                <td className="p-2">{store.registerAddress}</td>
                 <td className="p-2">{store.representative}</td>
                 <td className="p-2">{store.phone}</td>
-                <td className="p-2">{store.status}</td>
-                <td className="p-2">{store.registerTime}</td>
+                <td className="p-2">{store.status || "保存"}</td>
+                <td className="p-2">
+                  {store.createdAt
+                    ? new Date(store.createdAt).toLocaleString()
+                    : ""}
+                </td>
                 <td className="p-2 space-x-2">
                   <button
                     className="px-2 py-1 text-blue-600 hover:underline"

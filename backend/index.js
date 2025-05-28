@@ -451,6 +451,16 @@ app.post("/api/stores", async (req, res) => {
   }
 });
 
+app.get("/api/stores", async (req, res) => {
+  try {
+    const stores = await Store.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: stores });
+  } catch (err) {
+    console.error("查询门店列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 const deviceSchema = new mongoose.Schema({
   type: { type: String, required: true },
   id: { type: String, required: true, unique: true },
