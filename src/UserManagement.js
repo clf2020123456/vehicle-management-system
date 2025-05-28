@@ -64,6 +64,12 @@ const UserManagement = () => {
   };
 
   const handleDelete = async (index) => {
+    const confirmDelete = window.confirm(
+      "删除用户是危险且不可逆的操作，确定要删除该用户吗？"
+    );
+    if (!confirmDelete) {
+      return;
+    }
     const userId = users[index]._id;
     try {
       await axios.delete(`http://localhost:4000/api/users/${userId}`);

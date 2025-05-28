@@ -15,7 +15,7 @@ const smsCodeStore = new Map();
 const accessKeyId = "LTAI5tGKKr2FDoD1g4qPFHuY";
 const accessKeySecret = "whudvpRfKJuItwA5mfx9Cxauu4tQ6s";
 const signName = "宁波云治汇科技";
-const templateCode = "SMS_318995079";
+const templateCode = "SMS_487390417";
 
 // 初始化短信客户端
 function createClient() {
