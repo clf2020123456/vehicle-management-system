@@ -19,16 +19,16 @@ const AiDiagnosis = () => {
   ]);
 
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-bold mb-4">AI诊断结果</h1>
+    <div className="p-6 flex flex-col max-h-[80vh]">
+      <h1 className="text-xl font-bold mb-4 flex-shrink-0">AI诊断结果</h1>
 
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex justify-end flex-shrink-0">
         <button className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
           导出
         </button>
       </div>
 
-      <div className="bg-white shadow rounded p-4 overflow-x-auto">
+      <div className="bg-white shadow rounded p-4 overflow-x-auto overflow-y-auto flex-grow">
         <table className="w-full text-sm text-left text-gray-700">
           <thead>
             <tr className="bg-gray-100 text-gray-800 font-semibold">
@@ -54,12 +54,12 @@ const AiDiagnosis = () => {
       </div>
 
       {/* 分页静态模拟 */}
-      <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
-        <button className="px-2 border rounded">&lt;</button>
+      <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2 flex-shrink-0">
+        <button className="px-2 border rounded">{"<"}</button>
         <button className="px-3 border rounded bg-blue-100 text-blue-600">
           1
         </button>
-        <button className="px-2 border rounded">&gt;</button>
+        <button className="px-2 border rounded">{">"}</button>
       </div>
     </div>
   );

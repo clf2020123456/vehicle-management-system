@@ -178,7 +178,10 @@ function RepairLevelRegister(props) {
                 className: "grid grid-cols-2 gap-x-4",
               },
               [
-                renderInput("车牌号", "plate", "text", "请输入车牌号"),
+                renderInput("车牌号", "plate", "text", "请输入车牌号", {
+                  pattern: "^[\\u4e00-\\u9fa5]{1}[A-Z]{1}[A-Z0-9]{5}$",
+                  title: "请输入中国大陆车牌号，格式如：京A12345",
+                }),
                 React.createElement(
                   "div",
                   {
