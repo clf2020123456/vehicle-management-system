@@ -397,6 +397,53 @@ app.delete("/api/users/:id", async (req, res) => {
   }
 });
 
+// 定义设备模型
+const deviceSchema = new mongoose.Schema({
+  type: { type: String, required: true },
+  id: { type: String, required: true, unique: true },
+  name: String,
+  brand: String,
+  channelCount: { type: Number, required: true },
+  time: String,
+  createdAt: { type: Date, default: Date.now },
+});
+const Device = mongoose.model("Device", deviceSchema);
+
+// 设备添加接口
+app.post("/api/devices", async (req, res) => {
+  try {
+    const deviceData = req.body;
+    if (!deviceData.id || !deviceData.channelCount) {
+      return res
+        .status(400)
+        .json({ success: false, message: "设备号和通道数为必填项" });
+    }
+    // channelCount 转为数字
+    deviceData.channelCount = Number(deviceData.channelCount);
+    const existingDevice = await Device.findOne({ id: deviceData.id });
+    if (existingDevice) {
+      return res.status(409).json({ success: false, message: "设备号已存在" });
+    }
+    const newDevice = new Device(deviceData);
+    await newDevice.save();
+    res.json({ success: true, message: "设备添加成功" });
+  } catch (err) {
+    console.error("设备添加异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 设备列表接口
+app.get("/api/devices", async (req, res) => {
+  try {
+    const devices = await Device.find().sort({ createdAt: -1 });
+    res.json({ success: true, data: devices });
+  } catch (err) {
+    console.error("查询设备列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });

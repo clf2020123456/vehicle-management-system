@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
+import API_BASE from "../env/apiBase";
 
 const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceNumber, setDeviceNumber] = useState("");
   const [channelCount, setChannelCount] = useState("");
   const [deviceName, setDeviceName] = useState("");
   const [deviceBrand, setDeviceBrand] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const isValid = deviceNumber && channelCount;
 
@@ -14,12 +16,13 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       setChannelCount("");
       setDeviceName("");
       setDeviceBrand("");
+      setErrorMessage("");
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const newDevice = {
       type: "通信模块",
       id: deviceNumber,
@@ -28,8 +31,24 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       channelCount,
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
-    onSave(newDevice);
-    onClose();
+    try {
+      const response = await fetch(`${API_BASE}/api/devices`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newDevice),
+      });
+      const result = await response.json();
+      if (response.ok && result.success) {
+        onSave(newDevice);
+        onClose();
+      } else {
+        setErrorMessage(result.message || "设备添加失败");
+      }
+    } catch (error) {
+      setErrorMessage("网络错误，设备添加失败");
+    }
   };
 
   return (
@@ -103,6 +122,9 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
               className="mt-1 w-full px-3 py-2 border rounded"
             />
           </div>
+          {errorMessage && (
+            <div className="text-red-500 text-sm mt-2">{errorMessage}</div>
+          )}
         </div>
 
         <div className="mt-6 flex justify-end space-x-2">
