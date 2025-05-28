@@ -153,7 +153,7 @@ function App() {
       {/* 顶部渐变背景 */}
       <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[32vh] w-full"></div>
       {/* 主体内容卡片 */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl">
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="bg-white shadow-md rounded-lg p-8">
           {/* 返回按钮 */}
           <button
@@ -248,9 +248,7 @@ function App() {
               {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
             </button>
             <div
-              className={`bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2 ${
-                result ? "text-gray-900" : "text-gray-400"
-              }`}
+              className={`bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2 text-gray-400`}
             >
               <pre className="whitespace-pre-wrap text-lg font-medium">
                 🧠 AI 诊断结果：{result || "——"}
