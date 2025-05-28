@@ -3,8 +3,6 @@ import React, { useState } from "react";
 const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [activeTab, setActiveTab] = useState("设备");
 
-  if (!isOpen || !store) return null;
-
   // 模拟设备数据，实际可从接口获取
   const devices = [
     {
@@ -16,6 +14,33 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       ],
     },
   ];
+
+  const [employees, setEmployees] = useState([
+    { id: 1, phone: "15957293673", name: "李诗颖", role: "管理员" },
+    { id: 2, phone: "17858760039", name: "李诗颖", role: "管理员" },
+  ]);
+
+  if (!isOpen || !store) return null;
+
+  const handleDeleteEmployee = (id) => {
+    if (window.confirm("确定要删除该员工吗？")) {
+      // 调用删除接口，示例使用 fetch
+      fetch(`/store/employee/${id}`, {
+        method: "DELETE",
+      })
+        .then((res) => {
+          if (res.ok) {
+            // 删除成功，更新本地状态
+            setEmployees((prev) => prev.filter((emp) => emp.id !== id));
+          } else {
+            alert("删除失败");
+          }
+        })
+        .catch(() => {
+          alert("删除失败");
+        });
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto p-4">
@@ -55,7 +80,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           <div className="flex-1 flex flex-col min-h-0">
             {/* 标签页 */}
             <div className="flex border-b border-gray-300 mb-6">
-              {["IM平台", "设备", "DPF", "员工"].map((tab) => (
+              {["IM平台", "设备", "员工"].map((tab) => (
                 <button
                   key={tab}
                   className={`px-6 py-3 -mb-px border-b-4 font-semibold text-lg transition-colors duration-200 ${
@@ -143,7 +168,83 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               </div>
             )}
 
-            {activeTab !== "设备" && (
+            {activeTab === "员工" && (
+              <div className="flex-1 overflow-auto flex flex-col">
+                <div className="flex justify-between items-center mb-4 px-2">
+                  <div className="font-semibold text-xl text-gray-800">
+                    员工列表
+                  </div>
+                  <button className="border border-gray-400 px-4 py-1 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
+                    新增
+                  </button>
+                </div>
+                <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden">
+                  <thead className="bg-gray-100 border-b border-gray-300">
+                    <tr>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        手机号
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        姓名
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        角色
+                      </th>
+                      <th className="p-3 text-gray-700 font-semibold">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* 模拟员工数据 */}
+                    <tr className="border-t border-gray-300">
+                      <td className="border-r border-gray-300 p-3">
+                        15957293673
+                      </td>
+                      <td className="border-r border-gray-300 p-3">李诗颖</td>
+                      <td className="border-r border-gray-300 p-3">管理员</td>
+                      <td className="p-3">
+                        <button
+                          className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
+                          onClick={() => {
+                            if (window.confirm("确定要删除该员工吗？")) {
+                              // 调用删除接口，示例使用 fetch
+                              fetch(`/store/employee/${15957293673}`, {
+                                method: "DELETE",
+                              })
+                                .then((res) => {
+                                  if (res.ok) {
+                                    alert("删除成功");
+                                    // 这里可以添加刷新列表逻辑
+                                  } else {
+                                    alert("删除失败");
+                                  }
+                                })
+                                .catch(() => {
+                                  alert("删除失败");
+                                });
+                            }
+                          }}
+                        >
+                          删除
+                        </button>
+                      </td>
+                    </tr>
+                    <tr className="border-t border-gray-300">
+                      <td className="border-r border-gray-300 p-3">
+                        17858760039
+                      </td>
+                      <td className="border-r border-gray-300 p-3">李诗颖</td>
+                      <td className="border-r border-gray-300 p-3">管理员</td>
+                      <td className="p-3">
+                        <button className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
+                          删除
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {activeTab !== "设备" && activeTab !== "员工" && (
               <div className="text-gray-400 text-center py-16 text-lg font-semibold italic select-none">
                 {activeTab} 内容待实现
               </div>
