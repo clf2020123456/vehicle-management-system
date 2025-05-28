@@ -20,7 +20,7 @@ const UserManagement = () => {
   }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "" });
+  const [form, setForm] = useState({ name: "", phone: "", password: "", confirmPassword: "" });
   const [editingIndex, setEditingIndex] = useState(null);
   const [searchText, setSearchText] = useState("");
 
@@ -43,10 +43,14 @@ const UserManagement = () => {
       // 新增用户，调用注册接口（这里简单调用后端注册接口，实际可根据需求调整）
       try {
         // 这里不传验证码，注册接口可能会失败，需后端支持无验证码注册或前端弹窗输入验证码
+        if (form.password !== form.confirmPassword) {
+          alert("两次输入的密码不一致");
+          return;
+        }
         await axios.post("http://localhost:4000/api/register", {
           name: form.name,
           phone: form.phone,
-          password: "defaultPassword123", // 临时密码，实际应让用户输入
+          password: form.password,
           code: "000000", // 临时验证码，实际应让用户输入
         });
         // 注册成功后重新拉取用户列表
@@ -59,7 +63,7 @@ const UserManagement = () => {
       }
     }
     setModalOpen(false);
-    setForm({ name: "", phone: "" });
+    setForm({ name: "", phone: "", password: "", confirmPassword: "" });
     setEditingIndex(null);
   };
 
@@ -82,7 +86,7 @@ const UserManagement = () => {
   };
 
   const handleEdit = (index) => {
-    setForm({ name: users[index].name, phone: users[index].phone });
+    setForm({ name: users[index].name, phone: users[index].phone, password: "", confirmPassword: "" });
     setEditingIndex(index);
     setModalOpen(true);
   };
@@ -113,7 +117,7 @@ const UserManagement = () => {
         <button
           className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
           onClick={() => {
-            setForm({ name: "", phone: "" });
+            setForm({ name: "", phone: "", password: "", confirmPassword: "" });
             setEditingIndex(null);
             setModalOpen(true);
           }}
@@ -164,11 +168,11 @@ const UserManagement = () => {
 
       {/* 分页静态模拟 */}
       <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
-        <button className="px-2 border rounded">&lt;</button>
+        <button className="px-2 border rounded"><</button>
         <button className="px-3 border rounded bg-blue-100 text-blue-600">
           1
         </button>
-        <button className="px-2 border rounded">&gt;</button>
+        <button className="px-2 border rounded">></button>
       </div>
 
       {/* 添加/编辑用户 Modal */}
@@ -203,7 +207,34 @@ const UserManagement = () => {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
-
+            {editingIndex === null && (
+              <>
+                <div className="mb-4">
+                  <label className="block text-sm mb-1">
+                    <span className="text-red-500">*</span> 密码：
+                  </label>
+                  <input
+                    type="password"
+                    className="w-full border px-3 py-2 rounded"
+                    placeholder="请输入密码"
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block text-sm mb-1">
+                    <span className="text-red-500">*</span> 确认密码：
+                  </label>
+                  <input
+                    type="password"
+                    className="w-full border px-3 py-2 rounded"
+                    placeholder="请再次输入密码"
+                    value={form.confirmPassword}
+                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                  />
+                </div>
+              </>
+            )}
             <div className="flex justify-end space-x-3">
               <button
                 className="px-4 py-2 border rounded"
@@ -214,7 +245,11 @@ const UserManagement = () => {
               <button
                 className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
                 onClick={handleAddOrEditUser}
-                disabled={!form.name || !form.phone}
+                disabled={
+                  !form.name ||
+                  !form.phone ||
+                  (editingIndex === null && (!form.password || !form.confirmPassword))
+                }
               >
                 确定
               </button>
