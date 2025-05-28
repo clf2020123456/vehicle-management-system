@@ -68,7 +68,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   {tab}
                 </button>
               ))}
-              <button className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200">
+              <button className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200 max-h-10 overflow-hidden">
                 绑定新设备
               </button>
             </div>
