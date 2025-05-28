@@ -1,6 +1,7 @@
+// StoreManagement.js
 import React, { useState } from "react";
 import apiBase from "./env/apiBase";
-import AddStoreModal from "./components/AddStoreModal"; // 确保路径正确
+import AddStoreModal from "./components/AddStoreModal";
 import StoreDetailModal from "./components/StoreDetailModal";
 
 const StoreManagement = () => {
@@ -66,12 +67,12 @@ const StoreManagement = () => {
 
   const handleSave = async (data) => {
     try {
-      const response = await apiBase.post("/stores", data);
-      const result = await response.json();
+      const response = await apiBase.post("/api/stores", data);
+      const result = response.data;
       if (result.success) {
         alert("门店添加成功");
         setModalOpen(false);
-        // 这里可以添加刷新门店列表的逻辑
+        // 可以在这里调用接口刷新门店列表
       } else {
         alert("门店添加失败：" + result.message);
       }
@@ -162,7 +163,6 @@ const StoreManagement = () => {
                   >
                     详情
                   </button>
-
                   <button className="px-2 py-1 text-red-500 hover:underline">
                     删除
                   </button>
@@ -190,6 +190,8 @@ const StoreManagement = () => {
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
       />
+
+      {/* 门店详情弹窗 */}
       <StoreDetailModal
         isOpen={detailOpen}
         store={selectedStore}
