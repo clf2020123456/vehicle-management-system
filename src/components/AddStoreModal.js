@@ -3,7 +3,7 @@ import React, { useState } from "react";
 const AddStoreModal = ({ isOpen, onClose, onSave }) => {
   const [form, setForm] = useState({
     name: "",
-    type: "",
+    type: "门店", // 默认值，避免 type 为空
     province: "",
     city: "",
     district: "",
@@ -24,6 +24,28 @@ const AddStoreModal = ({ isOpen, onClose, onSave }) => {
   };
 
   const handleSave = () => {
+    const requiredFields = [
+      "name",
+      "type",
+      "province",
+      "city",
+      "district",
+      "representative",
+      "registerAddress",
+      "officeAddress",
+      "phone",
+      "creditCode",
+      "idCard",
+    ];
+
+    const missingFields = requiredFields.filter(
+      (field) => !form[field]?.trim()
+    );
+    if (missingFields.length > 0) {
+      alert("请填写所有必填项");
+      return;
+    }
+
     onSave(form);
     onClose();
   };
@@ -114,21 +136,21 @@ const AddStoreModal = ({ isOpen, onClose, onSave }) => {
             onChange={handleChange}
           />
           <Field
-            label="社会信用代码"
+            label="统一社会信用代码"
             name="creditCode"
             required
             value={form.creditCode}
             onChange={handleChange}
           />
           <Field
-            label="法定代表证件号"
+            label="法人身份证号"
             name="idCard"
             required
             value={form.idCard}
             onChange={handleChange}
           />
           <Field
-            label="说明"
+            label="备注"
             name="note"
             textarea
             value={form.note}
