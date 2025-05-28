@@ -461,6 +461,20 @@ app.get("/api/stores", async (req, res) => {
   }
 });
 
+app.delete("/api/stores/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const store = await Store.findByIdAndDelete(id);
+    if (!store) {
+      return res.status(404).json({ success: false, message: "门店不存在" });
+    }
+    res.json({ success: true, message: "门店删除成功" });
+  } catch (err) {
+    console.error("删除门店异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 const deviceSchema = new mongoose.Schema({
   type: { type: String, required: true },
   id: { type: String, required: true, unique: true },

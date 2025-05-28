@@ -144,7 +144,30 @@ const StoreManagement = () => {
                   >
                     详情
                   </button>
-                  <button className="px-2 py-1 text-red-500 hover:underline">
+                  <button
+                    className="px-2 py-1 text-red-500 hover:underline"
+                    onClick={() => {
+                      if (window.confirm("确定要删除该门店吗？")) {
+                        fetch(`/api/stores/${store._id}`, {
+                          method: "DELETE",
+                        })
+                          .then((res) => {
+                            if (res.ok) {
+                              alert("删除成功");
+                              // 删除成功后刷新门店列表
+                              setStores((prev) =>
+                                prev.filter((s) => s._id !== store._id)
+                              );
+                            } else {
+                              alert("删除失败");
+                            }
+                          })
+                          .catch(() => {
+                            alert("删除失败");
+                          });
+                      }
+                    }}
+                  >
                     删除
                   </button>
                 </td>
