@@ -1,4 +1,5 @@
 import React from "react";
+import API_BASE from "../env/apiBase";
 
 const InspectionDetailModal = ({ isOpen, onClose, data }) => {
   if (!isOpen || !data) return null;
