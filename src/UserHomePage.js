@@ -244,7 +244,7 @@ const UserHomePage = () => {
         "h2",
         {
           key: "title",
-          className: "text-center text-2xl font-bold text-white mb-8",
+          className: "text-center text-2xl font-bold  mb-8",
         },
         "尾气精灵AI智能诊断系统"
       ),
