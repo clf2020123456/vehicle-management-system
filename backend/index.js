@@ -453,7 +453,21 @@ app.post("/api/stores", async (req, res) => {
 
 app.get("/api/stores", async (req, res) => {
   try {
-    const stores = await Store.find().sort({ createdAt: -1 });
+    const { name, province, city, district } = req.query;
+    let query = {};
+    if (name) {
+      query.name = { $regex: name, $options: "i" };
+    }
+    if (province) {
+      query.province = province;
+    }
+    if (city) {
+      query.city = city;
+    }
+    if (district) {
+      query.district = district;
+    }
+    const stores = await Store.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: stores });
   } catch (err) {
     console.error("查询门店列表异常：", err);

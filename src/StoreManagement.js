@@ -54,8 +54,22 @@ const StoreManagement = () => {
     }
   };
 
-  const handleSearch = () => {
-    console.log({ name, province, city, district });
+  const handleSearch = async () => {
+    try {
+      const params = {};
+      if (name) params.name = name;
+      if (province) params.province = province;
+      if (city) params.city = city;
+      if (district) params.district = district;
+      const response = await apiBase.get("/api/stores", { params });
+      if (response.data.success) {
+        setStores(response.data.data);
+      } else {
+        alert("查询门店失败：" + response.data.message);
+      }
+    } catch (error) {
+      alert("请求异常：" + error.message);
+    }
   };
 
   return (
