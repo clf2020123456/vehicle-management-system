@@ -1,6 +1,15 @@
-const API_BASE =
-  process.env.NODE_ENV === "development"
-    ? "http://localhost:4000"
-    : "http://47.243.71.47:4000"; // ← 用你的真实后端IP地址+端口号
+// src/env/apiBase.js
+import axios from "axios";
 
-export default API_BASE;
+const apiBase = axios.create({
+  baseURL:
+    process.env.NODE_ENV === "development"
+      ? "http://localhost:4000"
+      : "http://47.243.71.47:4000", // ← 你的真实后端地址
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+export default apiBase;

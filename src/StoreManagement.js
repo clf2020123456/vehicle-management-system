@@ -1,4 +1,3 @@
-// StoreManagement.js
 import React, { useState } from "react";
 import apiBase from "./env/apiBase";
 import AddStoreModal from "./components/AddStoreModal";
@@ -18,6 +17,22 @@ const StoreManagement = () => {
     setDetailOpen(true);
   };
 
+  const handleSave = async (storeData) => {
+    try {
+      const response = await apiBase.post("/api/stores", storeData);
+      const result = response.data;
+      if (result.success) {
+        alert("门店添加成功");
+        setModalOpen(false);
+        // 刷新门店列表（你可根据项目加上实际刷新逻辑）
+      } else {
+        alert("门店添加失败：" + result.message);
+      }
+    } catch (error) {
+      alert("请求异常：" + error.message);
+    }
+  };
+
   const stores = [
     {
       name: "宝鸡市金台区华瑞汽车修理厂",
@@ -28,14 +43,6 @@ const StoreManagement = () => {
       registerTime: "2025-04-21 11:41:47",
     },
     {
-      name: "卓新市细河区鑫星汽车修配中心",
-      address: "",
-      representative: "",
-      phone: "",
-      status: "保存",
-      registerTime: "2025-04-15 15:53:08",
-    },
-    {
       name: "北京市金智联科技有限公司",
       address: "北京建兴潞水汽车产业园",
       representative: "杨启斌",
@@ -43,42 +50,10 @@ const StoreManagement = () => {
       status: "保存",
       registerTime: "2025-04-15 11:00:29",
     },
-    {
-      name: "广州市凯泰汽车修配厂",
-      address: "",
-      representative: "",
-      phone: "",
-      status: "保存",
-      registerTime: "2025-04-12 17:47:16",
-    },
-    {
-      name: "海口美兰德耐汽车修理厂",
-      address: "海口市美兰区人民路街道海昌路5号",
-      representative: "冯德委",
-      phone: "13807579976",
-      status: "保存",
-      registerTime: "2025-04-11 14:00:15",
-    },
   ];
 
   const handleSearch = () => {
     console.log({ name, province, city, district });
-  };
-
-  const handleSave = async (data) => {
-    try {
-      const response = await apiBase.post("/api/stores", data);
-      const result = response.data;
-      if (result.success) {
-        alert("门店添加成功");
-        setModalOpen(false);
-        // 可以在这里调用接口刷新门店列表
-      } else {
-        alert("门店添加失败：" + result.message);
-      }
-    } catch (error) {
-      alert("请求异常：" + error.message);
-    }
   };
 
   return (
@@ -93,7 +68,7 @@ const StoreManagement = () => {
         </button>
       </div>
 
-      {/* 查询栏 */}
+      {/* 查询区域 */}
       <div className="bg-white p-4 shadow rounded flex flex-wrap gap-4 items-center mb-6">
         <input
           value={name}
@@ -133,7 +108,7 @@ const StoreManagement = () => {
         </button>
       </div>
 
-      {/* 门店表格 */}
+      {/* 门店列表 */}
       <div className="bg-white shadow rounded p-4 overflow-x-auto">
         <table className="w-full text-sm text-left text-gray-700">
           <thead>
@@ -173,25 +148,23 @@ const StoreManagement = () => {
         </table>
       </div>
 
-      {/* 分页区域（静态） */}
+      {/* 分页 */}
       <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
         <span className="cursor-pointer px-2 py-1 border rounded bg-blue-100 text-blue-700">
           1
         </span>
         <span className="cursor-pointer px-2 py-1 border rounded">2</span>
         <span className="cursor-pointer px-2 py-1 border rounded">3</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">...</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">105</span>
       </div>
 
-      {/* 添加门店弹窗 */}
+      {/* 添加弹窗 */}
       <AddStoreModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
       />
 
-      {/* 门店详情弹窗 */}
+      {/* 详情弹窗 */}
       <StoreDetailModal
         isOpen={detailOpen}
         store={selectedStore}
