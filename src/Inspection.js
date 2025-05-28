@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import InspectionDetailModal from "./components/InspectionDetailModal"; // 确保路径正确
 import axios from "axios";
+import API_BASE from "./env/apiBase";
 
 const Inspection = () => {
   const [plateNumber, setPlateNumber] = useState("");
@@ -9,7 +10,7 @@ const Inspection = () => {
 
   const fetchData = async (plate = "") => {
     try {
-      const response = await axios.get("/api/repair-levels", {
+      const response = await axios.get(`${API_BASE}/api/repair-levels`, {
         params: { plate },
       });
       if (response.data && response.data.success) {
