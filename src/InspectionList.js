@@ -275,9 +275,16 @@ const InspectionList = () => {
   };
 
   // 组件加载时请求车牌列表
+  const API_BASE = "http://localhost:4000";
+
   useEffect(() => {
-    fetch("/api/plates")
-      .then((res) => res.json())
+    fetch(`${API_BASE}/api/plates`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.json();
+      })
       .then((data) => {
         if (data.success && data.data) {
           setPlateOptions(data.data);
