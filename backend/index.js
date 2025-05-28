@@ -371,8 +371,9 @@ app.put("/api/users/:id", async (req, res) => {
     if (!user) {
       return res.status(404).json({ success: false, message: "用户不存在" });
     }
-    user.name = name || user.name;
-    user.phone = phone || user.phone;
+    // 只更新 name 和 phone，确保不修改 createdAt
+    if (name !== undefined) user.name = name;
+    if (phone !== undefined) user.phone = phone;
     await user.save();
     res.json({ success: true, message: "用户更新成功" });
   } catch (err) {
