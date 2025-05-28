@@ -148,11 +148,10 @@ const StoreManagement = () => {
                     className="px-2 py-1 text-red-500 hover:underline"
                     onClick={() => {
                       if (window.confirm("确定要删除该门店吗？")) {
-                        fetch(`/api/stores/${store._id}`, {
-                          method: "DELETE",
-                        })
+                        apiBase
+                          .delete(`/api/stores/${store._id}`)
                           .then((res) => {
-                            if (res.ok) {
+                            if (res.data.success) {
                               alert("删除成功");
                               // 删除成功后刷新门店列表
                               setStores((prev) =>
