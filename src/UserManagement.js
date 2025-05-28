@@ -20,7 +20,12 @@ const UserManagement = () => {
   }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
   const [editingIndex, setEditingIndex] = useState(null);
   const [searchText, setSearchText] = useState("");
 
@@ -86,7 +91,12 @@ const UserManagement = () => {
   };
 
   const handleEdit = (index) => {
-    setForm({ name: users[index].name, phone: users[index].phone, password: "", confirmPassword: "" });
+    setForm({
+      name: users[index].name,
+      phone: users[index].phone,
+      password: "",
+      confirmPassword: "",
+    });
     setEditingIndex(index);
     setModalOpen(true);
   };
@@ -168,11 +178,11 @@ const UserManagement = () => {
 
       {/* 分页静态模拟 */}
       <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
-        <button className="px-2 border rounded"><</button>
+        <button className="px-2 border rounded">&lt;</button>
         <button className="px-3 border rounded bg-blue-100 text-blue-600">
           1
         </button>
-        <button className="px-2 border rounded">></button>
+        <button className="px-2 border rounded">&gt;</button>
       </div>
 
       {/* 添加/编辑用户 Modal */}
@@ -218,7 +228,9 @@ const UserManagement = () => {
                     className="w-full border px-3 py-2 rounded"
                     placeholder="请输入密码"
                     value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, password: e.target.value })
+                    }
                   />
                 </div>
                 <div className="mb-4">
@@ -230,7 +242,9 @@ const UserManagement = () => {
                     className="w-full border px-3 py-2 rounded"
                     placeholder="请再次输入密码"
                     value={form.confirmPassword}
-                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, confirmPassword: e.target.value })
+                    }
                   />
                 </div>
               </>
@@ -248,7 +262,8 @@ const UserManagement = () => {
                 disabled={
                   !form.name ||
                   !form.phone ||
-                  (editingIndex === null && (!form.password || !form.confirmPassword))
+                  (editingIndex === null &&
+                    (!form.password || !form.confirmPassword))
                 }
               >
                 确定
