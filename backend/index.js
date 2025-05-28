@@ -475,6 +475,47 @@ app.get("/api/stores", async (req, res) => {
   }
 });
 
+// 新增接口：获取所有省份列表
+app.get("/api/provinces", async (req, res) => {
+  try {
+    const provinces = await Store.distinct("province");
+    res.json({ success: true, data: provinces });
+  } catch (err) {
+    console.error("查询省份列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 新增接口：根据省份获取市列表
+app.get("/api/cities", async (req, res) => {
+  try {
+    const { province } = req.query;
+    if (!province) {
+      return res.status(400).json({ success: false, message: "缺少省份参数" });
+    }
+    const cities = await Store.distinct("city", { province });
+    res.json({ success: true, data: cities });
+  } catch (err) {
+    console.error("查询市列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 新增接口：根据市获取区列表
+app.get("/api/districts", async (req, res) => {
+  try {
+    const { city } = req.query;
+    if (!city) {
+      return res.status(400).json({ success: false, message: "缺少市参数" });
+    }
+    const districts = await Store.distinct("district", { city });
+    res.json({ success: true, data: districts });
+  } catch (err) {
+    console.error("查询区列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.delete("/api/stores/:id", async (req, res) => {
   const { id } = req.params;
   try {

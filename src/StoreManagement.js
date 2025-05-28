@@ -8,6 +8,9 @@ const StoreManagement = () => {
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
+  const [provinceList, setProvinceList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [districtList, setDistrictList] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedStore, setSelectedStore] = useState(null);
@@ -26,8 +29,77 @@ const StoreManagement = () => {
         alert("请求异常：" + error.message);
       }
     };
+
+    const fetchProvinces = async () => {
+      try {
+        const response = await apiBase.get("/api/provinces");
+        if (response.data.success) {
+          setProvinceList(response.data.data);
+        } else {
+          alert("获取省份列表失败：" + response.data.message);
+        }
+      } catch (error) {
+        alert("请求异常：" + error.message);
+      }
+    };
+
     fetchStores();
+    fetchProvinces();
   }, []);
+
+  // 省份变化时，重置市和区，加载市列表
+  useEffect(() => {
+    if (province) {
+      const fetchCities = async () => {
+        try {
+          const response = await apiBase.get("/api/cities", {
+            params: { province },
+          });
+          if (response.data.success) {
+            setCityList(response.data.data);
+          } else {
+            alert("获取市列表失败：" + response.data.message);
+            setCityList([]);
+          }
+        } catch (error) {
+          alert("请求异常：" + error.message);
+          setCityList([]);
+        }
+      };
+      fetchCities();
+    } else {
+      setCityList([]);
+    }
+    setCity("");
+    setDistrict("");
+    setDistrictList([]);
+  }, [province]);
+
+  // 市变化时，重置区，加载区列表
+  useEffect(() => {
+    if (city) {
+      const fetchDistricts = async () => {
+        try {
+          const response = await apiBase.get("/api/districts", {
+            params: { city },
+          });
+          if (response.data.success) {
+            setDistrictList(response.data.data);
+          } else {
+            alert("获取区列表失败：" + response.data.message);
+            setDistrictList([]);
+          }
+        } catch (error) {
+          alert("请求异常：" + error.message);
+          setDistrictList([]);
+        }
+      };
+      fetchDistricts();
+    } else {
+      setDistrictList([]);
+    }
+    setDistrict("");
+  }, [city]);
 
   const handleViewDetail = (store) => {
     setSelectedStore(store);
@@ -98,23 +170,37 @@ const StoreManagement = () => {
           className="border px-3 py-2 rounded w-40"
         >
           <option value="">请选择省</option>
-          <option value="广东">广东</option>
+          {provinceList.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
         </select>
         <select
           value={city}
           onChange={(e) => setCity(e.target.value)}
           className="border px-3 py-2 rounded w-40"
+          disabled={!province}
         >
           <option value="">请选择市</option>
-          <option value="深圳">深圳</option>
+          {cityList.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
         </select>
         <select
           value={district}
           onChange={(e) => setDistrict(e.target.value)}
           className="border px-3 py-2 rounded w-40"
+          disabled={!city}
         >
           <option value="">请选择区</option>
-          <option value="南山">南山</option>
+          {districtList.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
         </select>
         <button
           onClick={handleSearch}
