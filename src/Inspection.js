@@ -13,35 +13,62 @@ const Inspection = () => {
     {
       orderId: "1745237852417447",
       plate: "新N1948C",
+      plateColor: "蓝色",
       vin: "LBEJMBKB4BX253266",
-      engine: "BB151143",
+      engineNo: "BB151143",
       model: "轿车",
+      brand: "品牌A",
+      factoryDate: "2010-05-01",
+      usage: "个人",
+      inspectionNo: "INS123456",
       year: "2011",
-      status: "10",
       mileage: "172305",
-      energy: "3",
+      energyType: "3",
+      driveType: "前驱",
+      maxWeight: "2000kg",
+      firstRegisterDate: "2010-06-01",
+      engineDisplacement: "1.6L",
+      createdAt: "2023-01-01T12:00:00Z",
     },
     {
       orderId: "17452379954245981",
       plate: "新N198C",
+      plateColor: "蓝色",
       vin: "LBEJMBKB4BX253266",
-      engine: "BB151143",
+      engineNo: "BB151143",
       model: "轿车",
+      brand: "品牌A",
+      factoryDate: "2010-05-01",
+      usage: "个人",
+      inspectionNo: "INS123457",
       year: "2011",
-      status: "10",
       mileage: "150000",
-      energy: "3",
+      energyType: "3",
+      driveType: "前驱",
+      maxWeight: "2000kg",
+      firstRegisterDate: "2010-06-01",
+      engineDisplacement: "1.6L",
+      createdAt: "2023-01-02T12:00:00Z",
     },
     {
       orderId: "17452340932540956",
       plate: "新PN665",
+      plateColor: "白色",
       vin: "LVBV3JWB6K014862",
-      engine: "K01308",
+      engineNo: "K01308",
       model: "福田",
+      brand: "品牌B",
+      factoryDate: "2018-03-15",
+      usage: "商用",
+      inspectionNo: "INS123458",
       year: "2019",
-      status: "30",
       mileage: "82000",
-      energy: "2",
+      energyType: "2",
+      driveType: "后驱",
+      maxWeight: "3500kg",
+      firstRegisterDate: "2018-04-01",
+      engineDisplacement: "2.0L",
+      createdAt: "2023-01-03T12:00:00Z",
     },
   ];
 
@@ -86,10 +113,10 @@ const Inspection = () => {
                 <td className="p-2">{row.orderId}</td>
                 <td className="p-2">{row.plate}</td>
                 <td className="p-2">{row.vin}</td>
-                <td className="p-2">{row.engine}</td>
+                <td className="p-2">{row.engineNo}</td>
                 <td className="p-2">{row.model}</td>
                 <td className="p-2">{row.year}</td>
-                <td className="p-2">{row.status}</td>
+                <td className="p-2">{row.energyType}</td>
                 <td className="p-2">
                   <button
                     className="px-2 py-1 text-blue-600 hover:underline"
