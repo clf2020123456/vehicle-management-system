@@ -397,7 +397,60 @@ app.delete("/api/users/:id", async (req, res) => {
   }
 });
 
-// 定义设备模型
+const storeSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  type: { type: String, required: true },
+  province: { type: String, required: true },
+  city: { type: String, required: true },
+  district: { type: String, required: true },
+  representative: { type: String, required: true },
+  registerAddress: { type: String, required: true },
+  officeAddress: { type: String, required: true },
+  phone: { type: String, required: true },
+  latitude: { type: String },
+  longitude: { type: String },
+  creditCode: { type: String, required: true },
+  idCard: { type: String, required: true },
+  note: { type: String },
+  createdAt: { type: Date, default: Date.now },
+});
+const Store = mongoose.model("Store", storeSchema);
+
+app.post("/api/stores", async (req, res) => {
+  try {
+    const storeData = req.body;
+    if (
+      !storeData.name ||
+      !storeData.type ||
+      !storeData.province ||
+      !storeData.city ||
+      !storeData.district ||
+      !storeData.representative ||
+      !storeData.registerAddress ||
+      !storeData.officeAddress ||
+      !storeData.phone ||
+      !storeData.creditCode ||
+      !storeData.idCard
+    ) {
+      return res
+        .status(400)
+        .json({ success: false, message: "缺少必填门店信息" });
+    }
+    const existingStore = await Store.findOne({ name: storeData.name });
+    if (existingStore) {
+      return res
+        .status(409)
+        .json({ success: false, message: "门店名称已存在" });
+    }
+    const newStore = new Store(storeData);
+    await newStore.save();
+    res.json({ success: true, message: "门店添加成功" });
+  } catch (err) {
+    console.error("门店添加异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 const deviceSchema = new mongoose.Schema({
   type: { type: String, required: true },
   id: { type: String, required: true, unique: true },
@@ -409,31 +462,6 @@ const deviceSchema = new mongoose.Schema({
 });
 const Device = mongoose.model("Device", deviceSchema);
 
-// 设备添加接口
-app.post("/api/devices", async (req, res) => {
-  try {
-    const deviceData = req.body;
-    if (!deviceData.id || !deviceData.channelCount) {
-      return res
-        .status(400)
-        .json({ success: false, message: "设备号和通道数为必填项" });
-    }
-    // channelCount 转为数字
-    deviceData.channelCount = Number(deviceData.channelCount);
-    const existingDevice = await Device.findOne({ id: deviceData.id });
-    if (existingDevice) {
-      return res.status(409).json({ success: false, message: "设备号已存在" });
-    }
-    const newDevice = new Device(deviceData);
-    await newDevice.save();
-    res.json({ success: true, message: "设备添加成功" });
-  } catch (err) {
-    console.error("设备添加异常：", err);
-    res.status(500).json({ success: false, message: "服务器错误" });
-  }
-});
-
-// 设备列表接口
 app.get("/api/devices", async (req, res) => {
   try {
     const devices = await Device.find().sort({ createdAt: -1 });

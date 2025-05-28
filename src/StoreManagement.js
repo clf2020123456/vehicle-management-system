@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import apiBase from "./env/apiBase";
 import AddStoreModal from "./components/AddStoreModal"; // 确保路径正确
 import StoreDetailModal from "./components/StoreDetailModal";
 
@@ -63,9 +64,20 @@ const StoreManagement = () => {
     console.log({ name, province, city, district });
   };
 
-  const handleSave = (data) => {
-    console.log("保存门店数据：", data);
-    // TODO: 添加保存逻辑，或加入到 stores 中
+  const handleSave = async (data) => {
+    try {
+      const response = await apiBase.post("/stores", data);
+      const result = await response.json();
+      if (result.success) {
+        alert("门店添加成功");
+        setModalOpen(false);
+        // 这里可以添加刷新门店列表的逻辑
+      } else {
+        alert("门店添加失败：" + result.message);
+      }
+    } catch (error) {
+      alert("请求异常：" + error.message);
+    }
   };
 
   return (
