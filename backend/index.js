@@ -71,6 +71,24 @@ app.use((req, res, next) => {
   next();
 });
 
+// 发送短信验证码接口
+app.post("/api/send-sms-code", async (req, res) => {
+  const { phone } = req.body;
+  if (!phone) {
+    return res.status(400).json({ success: false, message: "手机号不能为空" });
+  }
+  // 生成6位随机验证码
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  try {
+    await sendSms(phone, code);
+    // 存储验证码和过期时间（5分钟后过期）
+    smsCodeStore.set(phone, { code, expires: Date.now() + 5 * 60 * 1000 });
+    res.json({ success: true, message: "验证码发送成功" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "验证码发送失败" });
+  }
+});
+
 // 连接 MongoDB
 mongoose.connect("mongodb://localhost:27017/vehicle-management", {
   useNewUrlParser: true,
