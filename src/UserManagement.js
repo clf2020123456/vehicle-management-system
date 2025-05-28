@@ -24,25 +24,55 @@ const UserManagement = () => {
   const [editingIndex, setEditingIndex] = useState(null);
   const [searchText, setSearchText] = useState("");
 
-  const handleAddOrEditUser = () => {
-    const now = new Date();
-    const formattedTime = now.toISOString().slice(0, 19).replace("T", " ");
+  const handleAddOrEditUser = async () => {
     if (editingIndex !== null) {
-      const updated = [...users];
-      updated[editingIndex] = { ...form, time: updated[editingIndex].time };
-      setUsers(updated);
+      // 编辑用户，调用后端更新接口
+      const userId = users[editingIndex]._id;
+      try {
+        await axios.put(`http://localhost:4000/api/users/${userId}`, {
+          name: form.name,
+          phone: form.phone,
+        });
+        const updated = [...users];
+        updated[editingIndex] = { ...updated[editingIndex], ...form };
+        setUsers(updated);
+      } catch (error) {
+        console.error("更新用户失败:", error);
+      }
     } else {
-      setUsers([{ ...form, time: formattedTime }, ...users]);
+      // 新增用户，调用注册接口（这里简单调用后端注册接口，实际可根据需求调整）
+      try {
+        // 这里不传验证码，注册接口可能会失败，需后端支持无验证码注册或前端弹窗输入验证码
+        await axios.post("http://localhost:4000/api/register", {
+          name: form.name,
+          phone: form.phone,
+          password: "defaultPassword123", // 临时密码，实际应让用户输入
+          code: "000000", // 临时验证码，实际应让用户输入
+        });
+        // 注册成功后重新拉取用户列表
+        const response = await axios.get("http://localhost:4000/api/users");
+        if (response.data.success) {
+          setUsers(response.data.data);
+        }
+      } catch (error) {
+        console.error("添加用户失败:", error);
+      }
     }
     setModalOpen(false);
     setForm({ name: "", phone: "" });
     setEditingIndex(null);
   };
 
-  const handleDelete = (index) => {
-    const updated = [...users];
-    updated.splice(index, 1);
-    setUsers(updated);
+  const handleDelete = async (index) => {
+    const userId = users[index]._id;
+    try {
+      await axios.delete(`http://localhost:4000/api/users/${userId}`);
+      const updated = [...users];
+      updated.splice(index, 1);
+      setUsers(updated);
+    } catch (error) {
+      console.error("删除用户失败:", error);
+    }
   };
 
   const handleEdit = (index) => {
@@ -101,7 +131,11 @@ const UserManagement = () => {
               <tr key={index} className="border-b">
                 <td className="p-2">{user.name}</td>
                 <td className="p-2">{user.phone}</td>
-                <td className="p-2">{user.time}</td>
+                <td className="p-2">
+                  {user.createdAt
+                    ? new Date(user.createdAt).toLocaleString()
+                    : ""}
+                </td>
                 <td className="p-2 space-x-2">
                   <button
                     className="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"

@@ -362,6 +362,40 @@ app.get("/api/users", async (req, res) => {
   }
 });
 
+// 更新用户接口
+app.put("/api/users/:id", async (req, res) => {
+  const { id } = req.params;
+  const { name, phone } = req.body;
+  try {
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "用户不存在" });
+    }
+    user.name = name || user.name;
+    user.phone = phone || user.phone;
+    await user.save();
+    res.json({ success: true, message: "用户更新成功" });
+  } catch (err) {
+    console.error("更新用户异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 删除用户接口
+app.delete("/api/users/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const user = await User.findByIdAndDelete(id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "用户不存在" });
+    }
+    res.json({ success: true, message: "用户删除成功" });
+  } catch (err) {
+    console.error("删除用户异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
