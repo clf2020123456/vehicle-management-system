@@ -228,19 +228,44 @@ function RepairLevelRegister(props) {
                     ),
                   ]
                 ),
-                renderInput("车辆识别码", "vin"),
-                renderInput("发动机号", "engineNo"),
-                renderInput("车型", "model"),
-                renderInput("品牌", "brand"),
-                renderInput("车辆出厂日期", "factoryDate", "date"),
-                renderInput("使用性质", "usage"),
-                renderInput("环检报告号", "inspectionNo"),
-                renderInput("年份", "year"),
-                renderInput("里程", "mileage"),
-                renderInput("驱动类型", "driveType"),
-                renderInput("最大总质量", "maxWeight"),
-                renderInput("初次登记日期", "firstRegisterDate", "date"),
-                renderInput("发动机排量", "engineDisplacement"),
+                renderInput("车辆识别码", "vin", "text", "请输入车辆识别码"),
+                renderInput("发动机号", "engineNo", "text", "请输入发动机号"),
+                renderInput("车型", "model", "text", "请输入车型"),
+                renderInput("品牌", "brand", "text", "请输入品牌"),
+                renderInput(
+                  "车辆出厂日期",
+                  "factoryDate",
+                  "date",
+                  "mm/dd/yyyy"
+                ),
+                renderInput("使用性质", "usage", "text", "请输入使用性质"),
+                renderInput(
+                  "环检报告号",
+                  "inspectionNo",
+                  "text",
+                  "请输入环检报告号"
+                ),
+                renderInput("年份", "year", "text", "请输入年份"),
+                renderInput("里程", "mileage", "text", "请输入里程"),
+                renderInput("驱动类型", "driveType", "text", "请输入驱动类型"),
+                renderInput(
+                  "最大总质量",
+                  "maxWeight",
+                  "text",
+                  "请输入最大总质量"
+                ),
+                renderInput(
+                  "初次登记日期",
+                  "firstRegisterDate",
+                  "date",
+                  "mm/dd/yyyy"
+                ),
+                renderInput(
+                  "发动机排量",
+                  "engineDisplacement",
+                  "text",
+                  "请输入发动机排量"
+                ),
               ]
             ),
             renderEnergyType(),
