@@ -18,129 +18,143 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 overflow-auto">
-      <div className="bg-white p-6 rounded shadow-md w-full max-w-5xl max-h-[90vh] overflow-y-auto flex gap-6">
-        <h2 className="text-lg font-bold mb-4 w-full">门店详情</h2>
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto p-4">
+      <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-y-auto flex flex-col gap-6">
+        <h2 className="text-3xl font-bold mb-4 w-full text-center text-gray-800">
+          门店详情
+        </h2>
 
-        {/* 左侧基础资料 */}
-        <div className="bg-white border border-gray-300 rounded p-4 w-1/3">
-          <div className="font-semibold mb-4">基础资料</div>
-          <table className="w-full text-sm border-collapse border border-gray-300">
-            <tbody>
-              <tr className="border border-gray-300">
-                <td className="border border-gray-300 p-2 font-medium w-1/4">
-                  名称
-                </td>
-                <td className="border border-gray-300 p-2">{store.name}</td>
-              </tr>
-              <tr className="border border-gray-300">
-                <td className="border border-gray-300 p-2 font-medium">地区</td>
-                <td className="border border-gray-300 p-2">
+        {/* 主体内容区域 */}
+        <div className="flex gap-6 flex-1 min-h-0">
+          {/* 左侧基础资料 */}
+          <div className="rounded-lg w-1/3   overflow-auto">
+            <div className="  border border-gray-300  font-semibold mb-3 text-lg text-gray-700 px-4 py-2 border-b border-gray-300 rounded-t-lg bg-gradient-to-r from-blue-100 to-blue-50">
+              基础资料
+            </div>
+            <div className="  border border-gray-300  text-sm text-gray-800 px-6 py-5 space-y-5 bg-white rounded-b-lg  ">
+              <div className="flex items-center border-b border-gray-300 pb-3">
+                <div className="w-1/3 font-semibold text-blue-700">名称</div>
+                <div className="flex-1 text-gray-900">{store.name}</div>
+              </div>
+              <div className="flex items-center border-b border-gray-300 pb-3">
+                <div className="w-1/3 font-semibold text-blue-700">地区</div>
+                <div className="flex-1 text-gray-900">
                   {store.province} {store.city} {store.district}
-                </td>
-              </tr>
-              <tr className="border border-gray-300">
-                <td className="border border-gray-300 p-2 font-medium">地址</td>
-                <td className="border border-gray-300 p-2">
-                  {store.registerAddress}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* 右侧标签页和内容 */}
-        <div className="flex-1 flex flex-col">
-          {/* 标签页 */}
-          <div className="flex border-b mb-4">
-            {["IM平台", "设备", "DPF", "员工"].map((tab) => (
-              <button
-                key={tab}
-                className={`px-4 py-2 -mb-px border-b-2 font-medium ${
-                  activeTab === tab
-                    ? "border-blue-500 text-blue-600"
-                    : "border-transparent text-gray-600 hover:text-blue-600"
-                }`}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-            <button className="ml-auto border px-3 py-1 rounded hover:bg-gray-100">
-              绑定新设备
-            </button>
-          </div>
-
-          {/* 标签内容 */}
-          {activeTab === "设备" && (
-            <div className="flex-1 overflow-auto">
-              <div className="flex justify-between items-center mb-2">
-                <div className="font-semibold text-lg">{devices[0].name}</div>
-                <div className="space-x-2">
-                  <button className="border px-3 py-1 rounded hover:bg-gray-100">
-                    详情
-                  </button>
-                  <button className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">
-                    解绑设备
-                  </button>
                 </div>
               </div>
+              <div className="flex items-center">
+                <div className="w-1/3 font-semibold text-blue-700">地址</div>
+                <div className="flex-1 text-gray-900">
+                  {store.registerAddress}
+                </div>
+              </div>
+            </div>
+          </div>
 
-              <table className="w-full border border-gray-300 text-sm text-left text-gray-700">
-                <thead className="bg-gray-100 border-b border-gray-300">
-                  <tr>
-                    <th className="border-r border-gray-300 p-2">序号</th>
-                    <th className="border-r border-gray-300 p-2">通道</th>
-                    <th className="border-r border-gray-300 p-2">
-                      通讯协议(绑定设备)
-                    </th>
-                    <th className="border-r border-gray-300 p-2">串口号</th>
-                    <th className="p-2">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {devices[0].channels.map((ch) => (
-                    <tr key={ch.seq} className="border-t border-gray-300">
-                      <td className="border-r border-gray-300 p-2">{ch.seq}</td>
-                      <td className="border-r border-gray-300 p-2">
-                        {ch.channel}
-                      </td>
-                      <td className="border-r border-gray-300 p-2">
-                        <select className="border rounded px-2 py-1 w-full">
-                          <option value="">{ch.protocol || "请选择"}</option>
-                          {/* 这里可以添加更多选项 */}
-                        </select>
-                      </td>
-                      <td className="border-r border-gray-300 p-2">
-                        <input
-                          type="text"
-                          className="border rounded px-2 py-1 w-full"
-                          placeholder="串口号：如COM2"
-                          defaultValue={ch.port}
-                        />
-                      </td>
-                      <td className="p-2">
-                        <button className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
-                          设置
-                        </button>
-                      </td>
+          {/* 右侧标签页和内容 */}
+          <div className="flex-1 flex flex-col min-h-0">
+            {/* 标签页 */}
+            <div className="flex border-b border-gray-300 mb-6">
+              {["IM平台", "设备", "DPF", "员工"].map((tab) => (
+                <button
+                  key={tab}
+                  className={`px-6 py-3 -mb-px border-b-4 font-semibold text-lg transition-colors duration-200 ${
+                    activeTab === tab
+                      ? "border-blue-600 text-blue-700"
+                      : "border-transparent text-gray-500 hover:text-blue-700"
+                  }`}
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+              <button className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200">
+                绑定新设备
+              </button>
+            </div>
+
+            {/* 标签内容 */}
+            {activeTab === "设备" && (
+              <div className="flex-1 overflow-auto flex flex-col">
+                <div className="flex justify-between items-center mb-5 px-2">
+                  <div className="font-semibold text-2xl text-gray-800">
+                    {devices[0].name}
+                  </div>
+                  <div className="space-x-4">
+                    <button className="border border-gray-400 px-5 py-2 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
+                      详情
+                    </button>
+                    <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
+                      解绑设备
+                    </button>
+                  </div>
+                </div>
+
+                <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden">
+                  <thead className="bg-gray-100 border-b border-gray-300">
+                    <tr>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        序号
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        通道
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        通讯协议(绑定设备)
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        串口号
+                      </th>
+                      <th className="p-3 text-gray-700 font-semibold">操作</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody>
+                    {devices[0].channels.map((ch) => (
+                      <tr key={ch.seq} className="border-t border-gray-300">
+                        <td className="border-r border-gray-300 p-3">
+                          {ch.seq}
+                        </td>
+                        <td className="border-r border-gray-300 p-3">
+                          {ch.channel}
+                        </td>
+                        <td className="border-r border-gray-300 p-3">
+                          <select className="border rounded px-3 py-2 w-full text-sm">
+                            <option value="">{ch.protocol || "请选择"}</option>
+                            {/* 这里可以添加更多选项 */}
+                          </select>
+                        </td>
+                        <td className="border-r border-gray-300 p-3">
+                          <input
+                            type="text"
+                            className="border rounded px-3 py-2 w-full text-sm"
+                            placeholder="串口号：如COM2"
+                            defaultValue={ch.port}
+                          />
+                        </td>
+                        <td className="p-3">
+                          <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
+                            设置
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
-          {activeTab !== "设备" && (
-            <div className="text-gray-500 text-center py-10">
-              {activeTab} 内容待实现
-            </div>
-          )}
+            {activeTab !== "设备" && (
+              <div className="text-gray-400 text-center py-16 text-lg font-semibold italic select-none">
+                {activeTab} 内容待实现
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="mt-6 flex justify-end space-x-2 w-full">
+        {/* 底部关闭按钮 */}
+        <div className="mt-4 flex justify-end w-full">
           <button
-            className="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
+            className="bg-gray-300 px-8 py-3 rounded-md hover:bg-gray-400 text-base font-semibold transition-colors duration-200"
             onClick={onClose}
           >
             关闭
