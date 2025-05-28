@@ -22,7 +22,7 @@ const Layout = () => {
     <div className="flex h-screen bg-gray-100">
       {/* 侧边栏 */}
       <aside className="w-64 bg-gradient-to-b from-blue-500 to-teal-500 text-white p-6">
-        <h2 className="text-2xl font-bold mb-6">汽车管理系统</h2>
+        <h2 className="text-xl font-bold mb-6">尾气精灵AI智能诊断系统</h2>
         <nav className="space-y-4">
           <Link
             to="/inspection"
@@ -69,31 +69,8 @@ const Layout = () => {
               className="flex items-center space-x-2 cursor-pointer"
               onClick={() => setDropdownOpen(!dropdownOpen)}
             >
-              <img
-                src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                alt="avatar"
-                className="w-8 h-8 rounded-full"
-              />
               <span className="text-white font-semibold">{username}</span>
             </div>
-
-            {/* 下拉菜单 */}
-            {/*         {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-32 bg-white shadow rounded z-10">
-                  <Link
-                    to="/profile"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    👤 个人中心
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    ⏻ 退出登录
-                  </button>
-                </div>
-              )} */}
           </div>
           <div className="flex items-center space-x-4">
             {React.createElement(
