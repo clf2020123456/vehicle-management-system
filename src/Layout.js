@@ -111,6 +111,9 @@ const Layout = () => {
         </header>
 
         <main className="flex-1 p-6 overflow-auto">
+          <div className="mb-4 text-center text-lg font-semibold text-gray-700">
+            尾气精灵AI智能诊断系统
+          </div>
           <Outlet />
         </main>
       </div>
