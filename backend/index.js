@@ -14,7 +14,7 @@ const smsCodeStore = new Map();
 // 阿里云短信配置
 const accessKeyId = "LTAI5tGKKr2FDoD1g4qPFHuY";
 const accessKeySecret = "whudvpRfKJuItwA5mfx9Cxauu4tQ6s";
-const signName = "验证码短信";
+const signName = "宁波云治汇科技";
 const templateCode = "SMS_318995079";
 
 // 初始化短信客户端
@@ -169,14 +169,14 @@ app.post("/api/register", async (req, res) => {
   }
 
   // 测试阶段跳过验证码校验
-  // const record = smsCodeStore.get(phone);
-  // console.log("验证码记录：", record);
-  // if (!record || record.code !== code || record.expires < Date.now()) {
-  //   console.log("验证码错误或已过期");
-  //   return res
-  //     .status(400)
-  //     .json({ success: false, message: "验证码错误或已过期" });
-  // }
+  const record = smsCodeStore.get(phone);
+  console.log("验证码记录：", record);
+  if (!record || record.code !== code || record.expires < Date.now()) {
+    console.log("验证码错误或已过期");
+    return res
+      .status(400)
+      .json({ success: false, message: "验证码错误或已过期" });
+  }
 
   try {
     const existingUser = await User.findOne({ phone });
