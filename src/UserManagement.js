@@ -235,8 +235,7 @@ const UserManagement = () => {
               >
                 <option value="">请选择角色</option>
                 <option value="user">普通用户</option>
-                <option value="vip">VIP</option>
-                <option value="admin">管理员</option>
+                <option value="vip">管理员</option>
               </select>
             </div>
             {editingIndex === null && (
