@@ -11,21 +11,15 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
   const isValid = deviceNumber && selectedPortId;
 
-  // 获取串口的名称或路径作为显示文本
-  const getPortName = (port) => {
+  // 获取串口名称显示文本（基于VID/PID）
+  const getPortName = (port, index) => {
     if (port.getInfo) {
       const info = port.getInfo();
-      // 尝试显示串口路径或名称（部分浏览器支持）
-      if (port.path) {
-        return port.path;
-      }
-      // fallback 显示 VID 和 PID
-      if (info.usbVendorId || info.usbProductId) {
-        return `VID:${info.usbVendorId || "?"} PID:${info.usbProductId || "?"}`;
-      }
+      const vid = info.usbVendorId ? `VID:${info.usbVendorId}` : "";
+      const pid = info.usbProductId ? ` PID:${info.usbProductId}` : "";
+      return `${vid}${pid}`.trim() || `串口 ${index + 1}`;
     }
-    // fallback 显示对象字符串
-    return port.toString ? port.toString() : "未知串口";
+    return `串口 ${index + 1}`;
   };
 
   useEffect(() => {
@@ -38,7 +32,6 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
     }
   }, [isOpen]);
 
-  // 组件加载时获取已授权的串口列表
   useEffect(() => {
     if (navigator.serial) {
       navigator.serial.getPorts().then((ports) => {
@@ -47,7 +40,6 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
     }
   }, []);
 
-  // 请求用户选择新串口
   const requestNewPort = async () => {
     if (!navigator.serial) {
       alert("您的浏览器不支持 Web Serial API，无法获取串口。");
@@ -61,8 +53,6 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
     }
   };
 
-  if (!isOpen) return null;
-
   const handleSave = async () => {
     const newDevice = {
       type: "通信模块",
@@ -72,13 +62,12 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       channelCount: "",
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
-    // 根据 selectedPortId 找到对应的串口对象
-    const selectedPortObj = serialPorts.find((port, index) => {
-      const portId = port.path || `port-${index}`;
-      return portId === selectedPortId;
-    });
+
+    const selectedIndex = parseInt(selectedPortId.replace("port-", ""));
+    const selectedPortObj = serialPorts[selectedIndex];
+
     if (selectedPortObj) {
-      newDevice.channelCount = getPortName(selectedPortObj);
+      newDevice.channelCount = getPortName(selectedPortObj, selectedIndex);
     }
 
     try {
@@ -91,17 +80,15 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
         setErrorMessage(result.message || "设备添加失败");
       }
     } catch (error) {
-      if (
-        error.response &&
-        error.response.data &&
-        error.response.data.message
-      ) {
+      if (error.response?.data?.message) {
         setErrorMessage(error.response.data.message);
       } else {
         setErrorMessage("网络错误，设备添加失败");
       }
     }
   };
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
@@ -148,10 +135,10 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
                 <option disabled>无可用串口，请先连接设备</option>
               )}
               {serialPorts.map((port, index) => {
-                const portId = port.path || `port-${index}`;
+                const portId = `port-${index}`;
                 return (
                   <option key={portId} value={portId}>
-                    {getPortName(port)}
+                    {getPortName(port, index)}
                   </option>
                 );
               })}
@@ -190,6 +177,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
               className="mt-1 w-full px-3 py-2 border rounded"
             />
           </div>
+
           {errorMessage && (
             <div className="text-red-500 text-sm mt-2">{errorMessage}</div>
           )}
