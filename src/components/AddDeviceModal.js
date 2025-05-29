@@ -3,17 +3,18 @@ import apiBase from "../env/apiBase";
 
 const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceNumber, setDeviceNumber] = useState("");
-  const [channelCount, setChannelCount] = useState("");
+  const [serialPorts, setSerialPorts] = useState([]);
+  const [selectedPort, setSelectedPort] = useState("");
   const [deviceName, setDeviceName] = useState("");
   const [deviceBrand, setDeviceBrand] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const isValid = deviceNumber && channelCount;
+  const isValid = deviceNumber && selectedPort;
 
   useEffect(() => {
     if (!isOpen) {
       setDeviceNumber("");
-      setChannelCount("");
+      setSelectedPort("");
       setDeviceName("");
       setDeviceBrand("");
       setErrorMessage("");
@@ -28,7 +29,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       id: deviceNumber,
       name: deviceName,
       brand: deviceBrand,
-      channelCount,
+      channelCount: selectedPort,
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
     try {
@@ -86,16 +87,26 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              * 通道数：
+              * 串口号：
             </label>
             <select
-              value={channelCount}
-              onChange={(e) => setChannelCount(e.target.value)}
+              value={selectedPort}
+              onChange={(e) => setSelectedPort(e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded"
             >
-              <option value="">请选择设备通道数</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
+              <option value="">请选择串口号</option>
+              {serialPorts.length === 0 && (
+                <option disabled>无可用串口，请先连接设备</option>
+              )}
+              {serialPorts.map((port, index) => (
+                <option key={index} value={port.getInfo().usbVendorId || port}>
+                  {port.getInfo().usbVendorId
+                    ? `USB设备 - VID: ${port.getInfo().usbVendorId}, PID: ${
+                        port.getInfo().usbProductId
+                      }`
+                    : port.toString()}
+                </option>
+              ))}
             </select>
           </div>
 
