@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import DeviceDetailModal from "./components/DeviceDetailModal";
 import AddDeviceModal from "./components/AddDeviceModal";
-import API_BASE from "./env/apiBase";
+import apiBase from "./env/apiBase";
 
 const DeviceManagement = () => {
   const [searchText, setSearchText] = useState("");
@@ -16,9 +16,9 @@ const DeviceManagement = () => {
 
   const fetchDevices = async () => {
     try {
-      const response = await fetch(`${API_BASE}/api/devices`);
-      const result = await response.json();
-      if (response.ok && result.success) {
+      const response = await apiBase.get("/api/devices");
+      const result = response.data;
+      if (response.status === 200 && result.success) {
         setDeviceList(result.data);
       } else {
         console.error("获取设备列表失败:", result.message);
