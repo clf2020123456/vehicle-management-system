@@ -7,6 +7,7 @@ import {
   faKey,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import apiBase from "./env/apiBase";
 
 const ForgotPasswordPage = () => {
   const [phone, setPhone] = useState("");
@@ -47,10 +48,10 @@ const ForgotPasswordPage = () => {
 
     // 调用重置密码API
     try {
-      const res = await fetch("http://localhost:4000/api/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, name, password }),
+      const res = await apiBase.post("/api/reset-password", {
+        phone,
+        name,
+        password,
       });
       const data = await res.json();
       if (data.success) {

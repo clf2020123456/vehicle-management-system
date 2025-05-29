@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import apiBase from "./env/apiBase";
 
 function RepairLevelRegister(props) {
   const [form, setForm] = useState({
@@ -34,19 +35,13 @@ function RepairLevelRegister(props) {
     // 从localStorage读取当前登录用户手机号
     const loginUserPhone = localStorage.getItem("loginUser");
     const submitData = { ...form, phone: loginUserPhone };
-    fetch("http://localhost:4000/api/repair-level-register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(submitData),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
+    apiBase
+      .post("/api/repair-level-register", submitData)
+      .then((res) => {
+        if (res.data.success) {
           alert("保存成功");
         } else {
-          alert("保存失败：" + (data.message || "未知错误"));
+          alert("保存失败：" + (res.data.message || "未知错误"));
         }
       })
       .catch((err) => {

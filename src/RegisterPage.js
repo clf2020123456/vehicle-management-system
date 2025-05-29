@@ -7,6 +7,7 @@ import {
   faKey,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import apiBase from "./env/apiBase";
 
 const RegisterPage = () => {
   const [phone, setPhone] = useState("");
@@ -92,13 +93,13 @@ const RegisterPage = () => {
 
     // 调用注册API，不带验证码
     try {
-      const res = await fetch("http://localhost:4000/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, name, password, code: verificationCode }),
+      const res = await apiBase.post("/api/register", {
+        phone,
+        name,
+        password,
+        code: verificationCode,
       });
-      const data = await res.json();
-      if (data.success) {
+      if (res.data.success) {
         setRegisterSuccess(true);
         setErrorMsg("");
         setTimeout(() => {
@@ -106,7 +107,7 @@ const RegisterPage = () => {
         }, 1500);
       } else {
         setRegisterSuccess(false);
-        setErrorMsg(data.message || "注册失败");
+        setErrorMsg(res.data.message || "注册失败");
       }
     } catch (err) {
       setRegisterSuccess(false);

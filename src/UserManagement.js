@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import apiBase from "./env/apiBase";
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
@@ -7,7 +7,7 @@ const UserManagement = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await axios.get("http://localhost:4000/api/users");
+        const response = await apiBase.get("/api/users");
         if (response.data.success) {
           // 后端返回的用户数据中没有time字段，前端可以不显示或自行处理
           setUsers(response.data.data);
@@ -35,7 +35,7 @@ const UserManagement = () => {
       // 编辑用户，调用后端更新接口
       const userId = users[editingIndex]._id;
       try {
-        await axios.put(`http://localhost:4000/api/users/${userId}`, {
+        await apiBase.put(`/api/users/${userId}`, {
           name: form.name,
           phone: form.phone,
           role: form.role, // 发送 role 字段
@@ -54,14 +54,14 @@ const UserManagement = () => {
           alert("两次输入的密码不一致");
           return;
         }
-        await axios.post("http://localhost:4000/api/register", {
+        await apiBase.post("/api/register", {
           name: form.name,
           phone: form.phone,
           password: form.password,
           code: "000000", // 临时验证码，实际应让用户输入
         });
         // 注册成功后重新拉取用户列表
-        const response = await axios.get("http://localhost:4000/api/users");
+        const response = await apiBase.get("/api/users");
         if (response.data.success) {
           setUsers(response.data.data);
         }
@@ -89,7 +89,7 @@ const UserManagement = () => {
     }
     const userId = users[index]._id;
     try {
-      await axios.delete(`http://localhost:4000/api/users/${userId}`);
+      await apiBase.delete(`/api/users/${userId}`);
       const updated = [...users];
       updated.splice(index, 1);
       setUsers(updated);
