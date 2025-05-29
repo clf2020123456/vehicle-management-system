@@ -9,6 +9,8 @@ const DeviceManagement = () => {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [deviceList, setDeviceList] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchDevices();
@@ -35,6 +37,38 @@ const DeviceManagement = () => {
 
   const handleSearch = () => {
     console.log("搜索设备号：", searchText);
+  };
+
+  const totalPages = Math.ceil(deviceList.length / itemsPerPage);
+
+  const handlePageChange = (page) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
+
+  const paginatedDevices = deviceList.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const renderPageNumbers = () => {
+    const pages = [];
+    for (let i = 1; i <= totalPages; i++) {
+      pages.push(
+        <span
+          key={i}
+          onClick={() => handlePageChange(i)}
+          className={`cursor-pointer px-2 py-1 border rounded ${
+            currentPage === i
+              ? "bg-blue-100 text-blue-700"
+              : "text-gray-500 hover:bg-gray-200"
+          }`}
+        >
+          {i}
+        </span>
+      );
+    }
+    return pages;
   };
 
   return (
@@ -79,7 +113,7 @@ const DeviceManagement = () => {
             </tr>
           </thead>
           <tbody>
-            {deviceList.map((d, i) => (
+            {paginatedDevices.map((d, i) => (
               <tr key={i} className="border-b hover:bg-gray-50">
                 <td className="p-2">{d.id}</td>
                 <td className="p-2">{d.type}</td>
@@ -102,13 +136,7 @@ const DeviceManagement = () => {
 
       {/* 分页 */}
       <div className="flex justify-end mt-4 space-x-2 text-sm text-gray-500">
-        <span className="cursor-pointer px-2 py-1 border rounded bg-blue-100 text-blue-700">
-          1
-        </span>
-        <span className="cursor-pointer px-2 py-1 border rounded">2</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">3</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">...</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">111</span>
+        {renderPageNumbers()}
       </div>
 
       <DeviceDetailModal

@@ -41,7 +41,15 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
         setErrorMessage(result.message || "设备添加失败");
       }
     } catch (error) {
-      setErrorMessage("网络错误，设备添加失败");
+      if (
+        error.response &&
+        error.response.data &&
+        error.response.data.message
+      ) {
+        setErrorMessage(error.response.data.message);
+      } else {
+        setErrorMessage("网络错误，设备添加失败");
+      }
     }
   };
 
