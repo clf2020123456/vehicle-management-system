@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [activeTab, setActiveTab] = useState("设备");
@@ -8,6 +8,9 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     name: "",
     role: "",
   });
+
+  // 串口列表状态
+  const [serialPorts, setSerialPorts] = useState([]);
 
   // 模拟设备数据，实际可从接口获取
   const devices = [
@@ -25,6 +28,15 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     { id: 1, phone: "15957293673", name: "李诗颖", role: "管理员" },
     { id: 2, phone: "17858760039", name: "李诗颖", role: "管理员" },
   ]);
+
+  // 组件加载时获取已授权的串口列表
+  useEffect(() => {
+    if (navigator.serial) {
+      navigator.serial.getPorts().then((ports) => {
+        setSerialPorts(ports);
+      });
+    }
+  }, []);
 
   if (!isOpen || !store) return null;
 
@@ -56,6 +68,30 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     setEmployees((prev) => [...prev, employeeToAdd]);
     setNewEmployee({ phone: "", name: "", role: "" });
     setShowAddEmployee(false);
+  };
+
+  // 请求用户选择新串口
+  const requestNewPort = async () => {
+    if (!navigator.serial) {
+      alert("您的浏览器不支持 Web Serial API，无法获取串口。");
+      return;
+    }
+    try {
+      const port = await navigator.serial.requestPort();
+      setSerialPorts((prev) => [...prev, port]);
+    } catch (error) {
+      alert("请求串口失败：" + error.message);
+    }
+  };
+
+  // 获取串口的名称或路径作为显示文本
+  const getPortName = (port) => {
+    // Web Serial API 端口对象没有标准名称属性，尝试用 USB 设备信息或自定义属性
+    if (port.getInfo) {
+      const info = port.getInfo();
+      return `VID:${info.usbVendorId || "?"} PID:${info.usbProductId || "?"}`;
+    }
+    return "未知串口";
   };
 
   return (
@@ -109,8 +145,11 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   {tab}
                 </button>
               ))}
-              <button className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200 max-h-10 overflow-hidden">
-                绑定新设备
+              <button
+                className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200 max-h-10 overflow-hidden"
+                onClick={requestNewPort}
+              >
+                选择新串口
               </button>
             </div>
 
@@ -165,12 +204,17 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                           </select>
                         </td>
                         <td className="border-r border-gray-300 p-3">
-                          <input
-                            type="text"
+                          <select
                             className="border rounded px-3 py-2 w-full text-sm"
-                            placeholder="串口号：如COM2"
                             defaultValue={ch.port}
-                          />
+                          >
+                            <option value="">{ch.port || "请选择串口"}</option>
+                            {serialPorts.map((port, index) => (
+                              <option key={index} value={getPortName(port)}>
+                                {getPortName(port)}
+                              </option>
+                            ))}
+                          </select>
                         </td>
                         <td className="p-3">
                           <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
