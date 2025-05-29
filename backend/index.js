@@ -541,6 +541,29 @@ const deviceSchema = new mongoose.Schema({
 });
 const Device = mongoose.model("Device", deviceSchema);
 
+app.post("/api/devices", async (req, res) => {
+  try {
+    const deviceData = req.body;
+    if (!deviceData.type || !deviceData.id || !deviceData.channelCount) {
+      return res
+        .status(400)
+        .json({ success: false, message: "缺少必填设备信息" });
+    }
+    // channelCount 前端传的是字符串，转换为数字
+    deviceData.channelCount = Number(deviceData.channelCount);
+    const existingDevice = await Device.findOne({ id: deviceData.id });
+    if (existingDevice) {
+      return res.status(409).json({ success: false, message: "设备号已存在" });
+    }
+    const newDevice = new Device(deviceData);
+    await newDevice.save();
+    res.json({ success: true, message: "设备添加成功" });
+  } catch (err) {
+    console.error("设备添加异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.get("/api/devices", async (req, res) => {
   try {
     const devices = await Device.find().sort({ createdAt: -1 });
