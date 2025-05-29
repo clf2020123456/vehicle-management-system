@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPhone, faLock } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import apiBase from "./env/apiBase";
 
 const LoginPage = () => {
   const [phone, setPhone] = useState("");
@@ -28,23 +29,18 @@ const LoginPage = () => {
     }
     // 调用登录API
     try {
-      const res = await fetch("http://localhost:4000/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, password }),
-      });
-      const data = await res.json();
-      if (data.success) {
+      const res = await apiBase.post("/api/login", { phone, password });
+      if (res.data.success) {
         setLoginSuccess(true);
         setErrorMsg("");
-        localStorage.setItem("token", data.token); // 保存后端返回的 token
-        localStorage.setItem("role", data.role); // 保存用户角色
+        localStorage.setItem("token", res.data.token); // 保存后端返回的 token
+        localStorage.setItem("role", res.data.role); // 保存用户角色
         localStorage.setItem("loginUser", phone); // 保存登录手机号，供其他页面使用
         setTimeout(() => {
           navigate("/user-home");
         }, 1000);
       } else {
-        setErrorMsg(data.message || "手机号或密码错误");
+        setErrorMsg(res.data.message || "手机号或密码错误");
         setLoginSuccess(false);
       }
     } catch (err) {

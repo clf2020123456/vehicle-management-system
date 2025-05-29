@@ -37,13 +37,8 @@ const RegisterPage = () => {
     setErrorMsg("");
     setSending(true);
     try {
-      const res = await fetch("http://localhost:4000/api/send-sms-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
-      });
-      const data = await res.json();
-      if (data.success) {
+      const res = await apiBase.post("/api/send-sms-code", { phone });
+      if (res.data.success) {
         setErrorMsg("验证码已发送，请注意查收");
         setCountdown(60);
         // 倒计时
@@ -57,7 +52,7 @@ const RegisterPage = () => {
           });
         }, 1000);
       } else {
-        setErrorMsg(data.message || "验证码发送失败");
+        setErrorMsg(res.data.message || "验证码发送失败");
       }
     } catch (err) {
       setErrorMsg("网络错误，验证码发送失败");
