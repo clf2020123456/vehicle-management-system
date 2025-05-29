@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import API_BASE from "../env/apiBase";
+import apiBase from "../env/apiBase";
 
 const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceNumber, setDeviceNumber] = useState("");
@@ -32,15 +32,9 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
     try {
-      const response = await fetch(`${API_BASE}/api/devices`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newDevice),
-      });
-      const result = await response.json();
-      if (response.ok && result.success) {
+      const response = await apiBase.post("/api/devices", newDevice);
+      const result = response.data;
+      if (response.status === 200 && result.success) {
         onSave(newDevice);
         onClose();
       } else {
