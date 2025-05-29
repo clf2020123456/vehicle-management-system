@@ -96,7 +96,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           <div className="flex-1 flex flex-col min-h-0">
             {/* 标签页 */}
             <div className="flex border-b border-gray-300 mb-6">
-              {["IM平台", "设备", "员工"].map((tab) => (
+              {["设备", "员工"].map((tab) => (
                 <button
                   key={tab}
                   className={`px-6 py-3 -mb-px border-b-4 font-semibold text-lg transition-colors duration-200 ${
