@@ -4,22 +4,62 @@ import apiBase from "../env/apiBase";
 const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceNumber, setDeviceNumber] = useState("");
   const [serialPorts, setSerialPorts] = useState([]);
-  const [selectedPort, setSelectedPort] = useState("");
+  const [selectedPortId, setSelectedPortId] = useState("");
   const [deviceName, setDeviceName] = useState("");
   const [deviceBrand, setDeviceBrand] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const isValid = deviceNumber && selectedPort;
+  const isValid = deviceNumber && selectedPortId;
+
+  // 获取串口的名称或路径作为显示文本
+  const getPortName = (port) => {
+    if (port.getInfo) {
+      const info = port.getInfo();
+      // 尝试显示串口路径或名称（部分浏览器支持）
+      if (port.path) {
+        return port.path;
+      }
+      // fallback 显示 VID 和 PID
+      if (info.usbVendorId || info.usbProductId) {
+        return `VID:${info.usbVendorId || "?"} PID:${info.usbProductId || "?"}`;
+      }
+    }
+    // fallback 显示对象字符串
+    return port.toString ? port.toString() : "未知串口";
+  };
 
   useEffect(() => {
     if (!isOpen) {
       setDeviceNumber("");
-      setSelectedPort("");
+      setSelectedPortId("");
       setDeviceName("");
       setDeviceBrand("");
       setErrorMessage("");
     }
   }, [isOpen]);
+
+  // 组件加载时获取已授权的串口列表
+  useEffect(() => {
+    if (navigator.serial) {
+      navigator.serial.getPorts().then((ports) => {
+        setSerialPorts(ports);
+      });
+    }
+  }, []);
+
+  // 请求用户选择新串口
+  const requestNewPort = async () => {
+    if (!navigator.serial) {
+      alert("您的浏览器不支持 Web Serial API，无法获取串口。");
+      return;
+    }
+    try {
+      const port = await navigator.serial.requestPort();
+      setSerialPorts((prev) => [...prev, port]);
+    } catch (error) {
+      alert("请求串口失败：" + error.message);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -29,9 +69,18 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       id: deviceNumber,
       name: deviceName,
       brand: deviceBrand,
-      channelCount: selectedPort,
+      channelCount: "",
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
+    // 根据 selectedPortId 找到对应的串口对象
+    const selectedPortObj = serialPorts.find((port, index) => {
+      const portId = port.path || `port-${index}`;
+      return portId === selectedPortId;
+    });
+    if (selectedPortObj) {
+      newDevice.channelCount = getPortName(selectedPortObj);
+    }
+
     try {
       const response = await apiBase.post("/api/devices", newDevice);
       const result = response.data;
@@ -90,24 +139,30 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
               * 串口号：
             </label>
             <select
-              value={selectedPort}
-              onChange={(e) => setSelectedPort(e.target.value)}
+              value={selectedPortId}
+              onChange={(e) => setSelectedPortId(e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded"
             >
               <option value="">请选择串口号</option>
               {serialPorts.length === 0 && (
                 <option disabled>无可用串口，请先连接设备</option>
               )}
-              {serialPorts.map((port, index) => (
-                <option key={index} value={port.getInfo().usbVendorId || port}>
-                  {port.getInfo().usbVendorId
-                    ? `USB设备 - VID: ${port.getInfo().usbVendorId}, PID: ${
-                        port.getInfo().usbProductId
-                      }`
-                    : port.toString()}
-                </option>
-              ))}
+              {serialPorts.map((port, index) => {
+                const portId = port.path || `port-${index}`;
+                return (
+                  <option key={portId} value={portId}>
+                    {getPortName(port)}
+                  </option>
+                );
+              })}
             </select>
+            <button
+              type="button"
+              onClick={requestNewPort}
+              className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              选择新串口
+            </button>
           </div>
 
           <div>
