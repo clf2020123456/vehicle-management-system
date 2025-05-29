@@ -365,15 +365,16 @@ app.get("/api/users", async (req, res) => {
 // 更新用户接口
 app.put("/api/users/:id", async (req, res) => {
   const { id } = req.params;
-  const { name, phone } = req.body;
+  const { name, phone, role } = req.body;
   try {
     const user = await User.findById(id);
     if (!user) {
       return res.status(404).json({ success: false, message: "用户不存在" });
     }
-    // 只更新 name 和 phone，确保不修改 createdAt
+    // 更新 name、phone 和 role，确保不修改 createdAt
     if (name !== undefined) user.name = name;
     if (phone !== undefined) user.phone = phone;
+    if (role !== undefined) user.role = role;
     await user.save();
     res.json({ success: true, message: "用户更新成功" });
   } catch (err) {

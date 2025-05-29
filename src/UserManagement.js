@@ -25,6 +25,7 @@ const UserManagement = () => {
     phone: "",
     password: "",
     confirmPassword: "",
+    role: "", // 新增 role 字段
   });
   const [editingIndex, setEditingIndex] = useState(null);
   const [searchText, setSearchText] = useState("");
@@ -37,6 +38,7 @@ const UserManagement = () => {
         await axios.put(`http://localhost:4000/api/users/${userId}`, {
           name: form.name,
           phone: form.phone,
+          role: form.role, // 发送 role 字段
         });
         const updated = [...users];
         updated[editingIndex] = { ...updated[editingIndex], ...form };
@@ -68,7 +70,13 @@ const UserManagement = () => {
       }
     }
     setModalOpen(false);
-    setForm({ name: "", phone: "", password: "", confirmPassword: "" });
+    setForm({
+      name: "",
+      phone: "",
+      password: "",
+      confirmPassword: "",
+      role: "",
+    });
     setEditingIndex(null);
   };
 
@@ -96,6 +104,7 @@ const UserManagement = () => {
       phone: users[index].phone,
       password: "",
       confirmPassword: "",
+      role: users[index].role || "", // 赋值 role
     });
     setEditingIndex(index);
     setModalOpen(true);
@@ -216,6 +225,19 @@ const UserManagement = () => {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
+            </div>
+            <div className="mb-4">
+              <label className="block text-sm mb-1">角色：</label>
+              <select
+                className="w-full border px-3 py-2 rounded"
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+              >
+                <option value="">请选择角色</option>
+                <option value="user">普通用户</option>
+                <option value="vip">VIP</option>
+                <option value="admin">管理员</option>
+              </select>
             </div>
             {editingIndex === null && (
               <>
