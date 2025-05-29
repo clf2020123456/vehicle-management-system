@@ -59,6 +59,7 @@ const allowedOrigins = ["http://localhost:3000", "http://47.243.71.47:3000"];
 app.use(
   cors({
     origin: function (origin, callback) {
+      console.log("CORS origin check, request origin:", origin);
       if (!origin) return callback(null, true); // 允许非浏览器请求如Postman
       if (allowedOrigins.indexOf(origin) !== -1) {
         callback(null, origin);
