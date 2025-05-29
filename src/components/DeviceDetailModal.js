@@ -7,7 +7,7 @@ const DeviceDetailModal = ({ isOpen, onClose, device }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex items-center justify-center">
-      <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-5xl">
+      <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-bold">设备：{device.id}</h2>
           <button
@@ -18,7 +18,7 @@ const DeviceDetailModal = ({ isOpen, onClose, device }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 gap-6 mb-6">
           <div className="bg-gray-50 p-4 rounded">
             <h3 className="font-semibold mb-2">设备基础信息</h3>
             <div className="text-sm space-y-1">
@@ -30,7 +30,8 @@ const DeviceDetailModal = ({ isOpen, onClose, device }) => {
           </div>
 
           <div>
-            <div className="border-b mb-2 flex space-x-4">
+            {/* 删除无用的“设备”、“通道1”、“通道2”tab */}
+            {/* <div className="border-b mb-2 flex space-x-4">
               {["device", "channel1", "channel2"].map((tab) => (
                 <button
                   key={tab}
@@ -66,7 +67,7 @@ const DeviceDetailModal = ({ isOpen, onClose, device }) => {
             )}
 
             {activeTab === "channel1" && <div>通道1内容</div>}
-            {activeTab === "channel2" && <div>通道2内容</div>}
+            {activeTab === "channel2" && <div>通道2内容</div>} */}
           </div>
         </div>
       </div>
