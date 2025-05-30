@@ -47,12 +47,16 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       setErrorMessage("请选择串口");
       return;
     }
+    const selectedIndex = parseInt(selectedPortId.replace("port-", ""));
+    const selectedPortObj = serialPorts[selectedIndex];
     const newDevice = {
       type: "通信模块",
       id: deviceNumber,
       name: deviceName,
       brand: deviceBrand,
-      channelCount: selectedPortId,
+      channelCount: selectedPortObj
+        ? getPortName(selectedPortObj, selectedIndex)
+        : "",
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
 
@@ -216,7 +220,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
                   : "bg-blue-500 hover:bg-blue-600"
               }`}
             >
-              刷新串口列表
+              授权串口访问权限&选择串口
             </button>
           </div>
 
