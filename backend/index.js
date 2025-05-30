@@ -59,7 +59,8 @@ const app = express();
 const PORT = 4000;
 
 const allowedOriginsEnv =
-  process.env.ALLOWED_ORIGINS || "http://localhost:3000";
+  process.env.ALLOWED_ORIGINS ||
+  "http://localhost:3000,http://47.243.71.47:3000";
 const allowedOrigins = allowedOriginsEnv
   .split(",")
   .map((origin) => origin.trim());
