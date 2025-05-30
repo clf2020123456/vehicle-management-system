@@ -4,6 +4,7 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
 const SerialPort = require("serialport");
+const { list } = require("@serialport/list");
 const Readline = require("@serialport/parser-readline");
 
 // 阿里云短信 SDK（新版 Tea DSL 风格）
@@ -594,7 +595,7 @@ app.get("/api/devices", async (req, res) => {
 
 app.get("/api/serialports", async (req, res) => {
   try {
-    const ports = await SerialPort.list();
+    const ports = await list();
     res.json({ success: true, data: ports });
   } catch (err) {
     console.error("获取串口列表失败:", err);
