@@ -17,15 +17,18 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   }, [isOpen]);
 
   const fetchSerialPorts = async () => {
+    console.log("fetchSerialPorts called");
     setLoadingPorts(true);
     try {
       const response = await apiBase.get("/api/serialports");
+      console.log("fetchSerialPorts response:", response);
       if (response.status === 200 && response.data.success) {
         setSerialPorts(response.data.data);
       } else {
         setErrorMessage("获取串口列表失败");
       }
     } catch (error) {
+      console.log("fetchSerialPorts error:", error);
       setErrorMessage("网络错误，获取串口列表失败");
     }
     setLoadingPorts(false);
@@ -69,8 +72,12 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
   const isValid = deviceNumber && selectedPortId;
 
-  // 获取串口名称显示文本（基于VID/PID）
+  // 获取串口名称显示文本（优先显示路径）
   const getPortName = (port, index) => {
+    console.log("getPortName called with port:", port);
+    if (port.path) {
+      return port.path;
+    }
     if (port.getInfo) {
       const info = port.getInfo();
       const vid = info.usbVendorId ? `VID:${info.usbVendorId}` : "";
