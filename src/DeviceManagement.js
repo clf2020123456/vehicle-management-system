@@ -98,12 +98,6 @@ const DeviceManagement = () => {
         >
           + 添加
         </button>
-        <button
-          className="ml-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-          onClick={() => setSerialPortModalOpen(true)}
-        >
-          选择新串口
-        </button>
       </div>
 
       {/* 表格 */}
