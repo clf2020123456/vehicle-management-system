@@ -20,6 +20,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "serve-build": "serve -s build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "start-backend-dev": "cross-env ALLOWED_ORIGINS=http://localhost:3000 node backend/index.js",
