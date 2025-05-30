@@ -3,8 +3,8 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
-const SerialPort = require("serialport");
 const { list } = require("@serialport/list");
+const SerialPort = require("serialport");
 const Readline = require("@serialport/parser-readline");
 
 // 阿里云短信 SDK（新版 Tea DSL 风格）
