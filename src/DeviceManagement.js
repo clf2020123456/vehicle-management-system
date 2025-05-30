@@ -8,6 +8,7 @@ const DeviceManagement = () => {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [serialPortModalOpen, setSerialPortModalOpen] = useState(false);
   const [deviceList, setDeviceList] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -96,6 +97,12 @@ const DeviceManagement = () => {
           onClick={() => setAddModalOpen(true)}
         >
           + 添加
+        </button>
+        <button
+          className="ml-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+          onClick={() => setSerialPortModalOpen(true)}
+        >
+          选择新串口
         </button>
       </div>
 

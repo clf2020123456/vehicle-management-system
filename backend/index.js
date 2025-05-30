@@ -3,6 +3,9 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
+const SerialPort = require("serialport");
+const Readline = require("@serialport/parser-readline");
+
 // 阿里云短信 SDK（新版 Tea DSL 风格）
 const dysmsapi20170525 = require("@alicloud/dysmsapi20170525");
 const OpenApi = require("@alicloud/openapi-client");
@@ -587,6 +590,49 @@ app.get("/api/devices", async (req, res) => {
     console.error("查询设备列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
+});
+
+app.get("/api/serialports", async (req, res) => {
+  try {
+    const ports = await SerialPort.list();
+    res.json({ success: true, data: ports });
+  } catch (err) {
+    console.error("获取串口列表失败:", err);
+    res.status(500).json({ success: false, message: "获取串口列表失败" });
+  }
+});
+
+let openedPort = null;
+
+app.post("/api/open-serialport", (req, res) => {
+  const { path, baudRate } = req.body;
+  if (!path) {
+    return res.status(400).json({ success: false, message: "缺少串口路径" });
+  }
+  const rate = baudRate || 9600;
+
+  if (openedPort && openedPort.isOpen) {
+    openedPort.close((err) => {
+      if (err) {
+        console.error("关闭串口失败:", err);
+      }
+    });
+  }
+
+  openedPort = new SerialPort(path, { baudRate: rate }, (err) => {
+    if (err) {
+      console.error("打开串口失败:", err.message);
+      return res
+        .status(500)
+        .json({ success: false, message: "打开串口失败: " + err.message });
+    }
+    const parser = openedPort.pipe(new Readline({ delimiter: "\r\n" }));
+    parser.on("data", (data) => {
+      console.log("串口接收数据:", data);
+      // 这里可以根据需求处理接收到的数据
+    });
+    res.json({ success: true, message: "串口已打开" });
+  });
 });
 
 app.listen(PORT, () => {

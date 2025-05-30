@@ -8,6 +8,64 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceName, setDeviceName] = useState("");
   const [deviceBrand, setDeviceBrand] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [loadingPorts, setLoadingPorts] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchSerialPorts();
+    }
+  }, [isOpen]);
+
+  const fetchSerialPorts = async () => {
+    setLoadingPorts(true);
+    try {
+      const response = await apiBase.get("/api/serialports");
+      if (response.status === 200 && response.data.success) {
+        setSerialPorts(response.data.data);
+      } else {
+        setErrorMessage("获取串口列表失败");
+      }
+    } catch (error) {
+      setErrorMessage("网络错误，获取串口列表失败");
+    }
+    setLoadingPorts(false);
+  };
+
+  const handlePortChange = (e) => {
+    setSelectedPortId(e.target.value);
+  };
+
+  const handleSaveNew = async () => {
+    if (!selectedPortId) {
+      setErrorMessage("请选择串口");
+      return;
+    }
+    const newDevice = {
+      type: "通信模块",
+      id: deviceNumber,
+      name: deviceName,
+      brand: deviceBrand,
+      channelCount: selectedPortId,
+      time: new Date().toISOString().slice(0, 19).replace("T", " "),
+    };
+
+    try {
+      const response = await apiBase.post("/api/devices", newDevice);
+      const result = response.data;
+      if (response.status === 200 && result.success) {
+        onSave(newDevice);
+        onClose();
+      } else {
+        setErrorMessage(result.message || "设备添加失败");
+      }
+    } catch (error) {
+      if (error.response?.data?.message) {
+        setErrorMessage(error.response.data.message);
+      } else {
+        setErrorMessage("网络错误，设备添加失败");
+      }
+    }
+  };
 
   const isValid = deviceNumber && selectedPortId;
 
@@ -197,7 +255,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
                 ? "bg-blue-500 hover:bg-blue-600"
                 : "bg-gray-400 cursor-not-allowed"
             }`}
-            onClick={handleSave}
+            onClick={handleSaveNew}
           >
             保存
           </button>
