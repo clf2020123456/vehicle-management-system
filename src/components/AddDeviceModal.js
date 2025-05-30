@@ -90,25 +90,18 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (navigator.serial) {
-      navigator.serial.getPorts().then((ports) => {
-        setSerialPorts(ports);
-      });
-    }
-  }, []);
+  // 删除 navigator.serial 相关代码，改为刷新后端串口列表
+  // useEffect(() => {
+  //   if (navigator.serial) {
+  //     navigator.serial.getPorts().then((ports) => {
+  //       setSerialPorts(ports);
+  //     });
+  //   }
+  // }, []);
 
   const requestNewPort = async () => {
-    if (!navigator.serial) {
-      alert("您的浏览器不支持 Web Serial API，无法获取串口。");
-      return;
-    }
-    try {
-      const port = await navigator.serial.requestPort();
-      setSerialPorts((prev) => [...prev, port]);
-    } catch (error) {
-      alert("请求串口失败：" + error.message);
-    }
+    // 重新调用后端接口刷新串口列表
+    await fetchSerialPorts();
   };
 
   const handleSave = async () => {
@@ -206,7 +199,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
               onClick={requestNewPort}
               className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
             >
-              选择新串口
+              刷新串口列表
             </button>
           </div>
 
