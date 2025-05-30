@@ -3,7 +3,7 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 
-const { list } = require("@serialport/list");
+const { autoDetect } = require("@serialport/bindings-cpp");
 const SerialPort = require("serialport");
 const Readline = require("@serialport/parser-readline");
 
@@ -595,7 +595,7 @@ app.get("/api/devices", async (req, res) => {
 
 app.get("/api/serialports", async (req, res) => {
   try {
-    const ports = await list();
+    const ports = await autoDetect().list();
     res.json({ success: true, data: ports });
   } catch (err) {
     console.error("获取串口列表失败:", err);
