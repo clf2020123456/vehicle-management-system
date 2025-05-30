@@ -599,6 +599,7 @@ app.get("/api/serialports", async (req, res) => {
     res.json({ success: true, data: ports });
   } catch (err) {
     console.error("获取串口列表失败:", err);
+    console.error(err.stack);
     res.status(500).json({ success: false, message: "获取串口列表失败" });
   }
 });

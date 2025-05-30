@@ -10,7 +10,7 @@ const Inspection = () => {
 
   const fetchData = async (plate = "") => {
     try {
-      const response = await axios.get(`${API_BASE}/api/repair-levels`, {
+      const response = await API_BASE.get("/api/repair-levels", {
         params: { plate },
       });
       if (response.data && response.data.success) {
