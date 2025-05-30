@@ -12,24 +12,28 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
   useEffect(() => {
     if (isOpen) {
-      fetchSerialPorts();
+      // 强制请求串口权限，必须用户授权才能继续
+      requestPortPermission();
     }
   }, [isOpen]);
 
-  const fetchSerialPorts = async () => {
-    console.log("fetchSerialPorts called");
+  const requestPortPermission = async () => {
+    setErrorMessage("");
     setLoadingPorts(true);
     try {
-      const response = await apiBase.get("/api/serialports");
-      console.log("fetchSerialPorts response:", response);
-      if (response.status === 200 && response.data.success) {
-        setSerialPorts(response.data.data);
-      } else {
-        setErrorMessage("获取串口列表失败");
+      if (!("serial" in navigator)) {
+        setErrorMessage("当前浏览器不支持 Web Serial API");
+        setLoadingPorts(false);
+        return;
       }
+      // 强制用户选择串口，必须授权
+      const port = await navigator.serial.requestPort();
+      setSerialPorts([port]);
+      setSelectedPortId("port-0");
     } catch (error) {
-      console.log("fetchSerialPorts error:", error);
-      setErrorMessage("网络错误，获取串口列表失败");
+      setErrorMessage("请授权串口访问权限以继续");
+      setSerialPorts([]);
+      setSelectedPortId("");
     }
     setLoadingPorts(false);
   };
@@ -107,8 +111,8 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   // }, []);
 
   const requestNewPort = async () => {
-    // 重新调用后端接口刷新串口列表
-    await fetchSerialPorts();
+    // 重新请求串口权限，刷新串口列表
+    await requestPortPermission();
   };
 
   const handleSave = async () => {
@@ -187,9 +191,10 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
               value={selectedPortId}
               onChange={(e) => setSelectedPortId(e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded"
+              disabled={loadingPorts}
             >
               <option value="">请选择串口号</option>
-              {serialPorts.length === 0 && (
+              {serialPorts.length === 0 && !loadingPorts && (
                 <option disabled>无可用串口，请先连接设备</option>
               )}
               {serialPorts.map((port, index) => {
@@ -204,7 +209,12 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
             <button
               type="button"
               onClick={requestNewPort}
-              className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+              disabled={loadingPorts}
+              className={`mt-2 px-3 py-1 rounded text-white ${
+                loadingPorts
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-blue-500 hover:bg-blue-600"
+              }`}
             >
               刷新串口列表
             </button>
