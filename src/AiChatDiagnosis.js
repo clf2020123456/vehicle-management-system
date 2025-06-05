@@ -370,8 +370,16 @@ function App() {
               )}
             </button>
             <button
-              onClick={handleDownloadPDF}
-              className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300 font-semibold text-lg shadow"
+              onClick={(e) => {
+                e.preventDefault();
+                if (!result || downloading) return;
+                handleDownloadPDF();
+              }}
+              className={`w-full py-3 rounded-lg mt-4 transition-all duration-300 font-semibold text-lg shadow ${
+                !result || downloading
+                  ? "bg-gray-400 cursor-not-allowed text-gray-200"
+                  : "bg-sky-500 hover:bg-sky-600 text-white"
+              }`}
               disabled={!result || downloading}
             >
               {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
