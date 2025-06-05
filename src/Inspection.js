@@ -70,7 +70,7 @@ const Inspection = () => {
           <tbody>
             {data.map((row, index) => (
               <tr key={index} className="border-b">
-                <td className="p-2">{row.orderId}</td>
+                <td className="p-2">{row.orderNumber}</td>
                 <td className="p-2">{row.plate}</td>
                 <td className="p-2">{row.vin}</td>
                 <td className="p-2">{row.engineNo}</td>
