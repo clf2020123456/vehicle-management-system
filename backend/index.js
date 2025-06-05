@@ -91,7 +91,7 @@ app.use((req, res, next) => {
 });
 
 // 发送短信验证码接口
-app.post("/send-sms-code", async (req, res) => {
+app.post("/api/send-sms-code", async (req, res) => {
   const { phone } = req.body;
   if (!phone) {
     return res.status(400).json({ success: false, message: "手机号不能为空" });
@@ -155,7 +155,7 @@ const repairLevelSchema = new mongoose.Schema({
 const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
 
 // 维修登记保存接口
-app.post("/repair-level-register", async (req, res) => {
+app.post("/api/repair-level-register", async (req, res) => {
   try {
     const repairData = req.body;
     let userId = repairData.userId;
@@ -189,7 +189,7 @@ app.post("/repair-level-register", async (req, res) => {
 });
 
 // 注册接口
-app.post("/register", async (req, res) => {
+app.post("/api/register", async (req, res) => {
   const { phone, name, password, code } = req.body;
   console.log("收到注册请求，参数：", req.body);
   if (!phone || !name || !password) {
@@ -228,7 +228,7 @@ const jwt = require("jsonwebtoken");
 const JWT_SECRET = "your_jwt_secret_key"; // 请替换为安全的密钥
 
 // 登录接口
-app.post("/login", async (req, res) => {
+app.post("/api/login", async (req, res) => {
   const { phone, password } = req.body;
   try {
     const user = await User.findOne({ phone, password });
@@ -257,7 +257,7 @@ app.post("/login", async (req, res) => {
 });
 
 // 重置密码接口
-app.post("/reset-password", async (req, res) => {
+app.post("/api/reset-password", async (req, res) => {
   const { phone, name, password } = req.body;
   try {
     const user = await User.findOne({ phone, name });
@@ -275,8 +275,8 @@ app.post("/reset-password", async (req, res) => {
 });
 
 // 查询维修登记列表接口，根据车牌号查询
-app.get("/repair-levels", async (req, res) => {
-  console.log("收到 /repair-levels 请求，查询参数：", req.query);
+app.get("/api/repair-levels", async (req, res) => {
+  console.log("收到 /api/repair-levels 请求，查询参数：", req.query);
   try {
     const { plate } = req.query;
     let query = {};
@@ -292,8 +292,8 @@ app.get("/repair-levels", async (req, res) => {
   }
 });
 
-app.get("/plates", async (req, res) => {
-  console.log("收到 /plates 请求");
+app.get("/api/plates", async (req, res) => {
+  console.log("收到 /api/plates 请求");
   try {
     const plates = await RepairLevel.aggregate([
       {
@@ -380,7 +380,7 @@ app.get("/tcp-messages", (req, res) => {
 });
 
 // 获取用户列表接口
-app.get("/users", async (req, res) => {
+app.get("/api/users", async (req, res) => {
   try {
     const users = await User.find({}, "phone name role createdAt").lean();
     res.json({ success: true, data: users });
@@ -391,7 +391,7 @@ app.get("/users", async (req, res) => {
 });
 
 // 更新用户接口
-app.put("/users/:id", async (req, res) => {
+app.put("/api/users/:id", async (req, res) => {
   const { id } = req.params;
   const { name, phone, role } = req.body;
   try {
@@ -412,7 +412,7 @@ app.put("/users/:id", async (req, res) => {
 });
 
 // 删除用户接口
-app.delete("/users/:id", async (req, res) => {
+app.delete("/api/users/:id", async (req, res) => {
   const { id } = req.params;
   try {
     const user = await User.findByIdAndDelete(id);
@@ -445,7 +445,7 @@ const storeSchema = new mongoose.Schema({
 });
 const Store = mongoose.model("Store", storeSchema);
 
-app.post("/stores", async (req, res) => {
+app.post("/api/stores", async (req, res) => {
   try {
     const storeData = req.body;
     if (
@@ -480,7 +480,7 @@ app.post("/stores", async (req, res) => {
   }
 });
 
-app.get("/stores", async (req, res) => {
+app.get("/api/stores", async (req, res) => {
   try {
     const { name, province, city, district } = req.query;
     let query = {};
@@ -505,7 +505,7 @@ app.get("/stores", async (req, res) => {
 });
 
 // 新增接口：获取所有省份列表
-app.get("/provinces", async (req, res) => {
+app.get("/api/provinces", async (req, res) => {
   try {
     const provinces = await Store.distinct("province");
     res.json({ success: true, data: provinces });
@@ -516,7 +516,7 @@ app.get("/provinces", async (req, res) => {
 });
 
 // 新增接口：根据省份获取市列表
-app.get("/cities", async (req, res) => {
+app.get("/api/cities", async (req, res) => {
   try {
     const { province } = req.query;
     if (!province) {
@@ -531,7 +531,7 @@ app.get("/cities", async (req, res) => {
 });
 
 // 新增接口：根据市获取区列表
-app.get("/districts", async (req, res) => {
+app.get("/api/districts", async (req, res) => {
   try {
     const { city } = req.query;
     if (!city) {
@@ -545,7 +545,7 @@ app.get("/districts", async (req, res) => {
   }
 });
 
-app.delete("/stores/:id", async (req, res) => {
+app.delete("/api/stores/:id", async (req, res) => {
   const { id } = req.params;
   try {
     const store = await Store.findByIdAndDelete(id);
@@ -570,7 +570,7 @@ const deviceSchema = new mongoose.Schema({
 });
 const Device = mongoose.model("Device", deviceSchema);
 
-app.post("/devices", async (req, res) => {
+app.post("/api/devices", async (req, res) => {
   try {
     const deviceData = req.body;
     if (!deviceData.type || !deviceData.id || !deviceData.channelCount) {
@@ -593,7 +593,7 @@ app.post("/devices", async (req, res) => {
   }
 });
 
-app.get("/devices", async (req, res) => {
+app.get("/api/devices", async (req, res) => {
   try {
     const devices = await Device.find().sort({ createdAt: -1 });
     res.json({ success: true, data: devices });
@@ -603,7 +603,7 @@ app.get("/devices", async (req, res) => {
   }
 });
 
-app.get("/serialports", async (req, res) => {
+app.get("/api/serialports", async (req, res) => {
   try {
     const ports = await autoDetect().list();
     res.json({ success: true, data: ports });
@@ -616,7 +616,7 @@ app.get("/serialports", async (req, res) => {
 
 let openedPort = null;
 
-app.post("/open-serialport", (req, res) => {
+app.post("/api/open-serialport", (req, res) => {
   const { path, baudRate } = req.body;
   if (!path) {
     return res.status(400).json({ success: false, message: "缺少串口路径" });
