@@ -115,6 +115,9 @@ function App() {
       doc.setFont(fontName);
 
       let y = 10;
+      const pageHeight = doc.internal.pageSize.height || 297;
+      const marginBottom = 20;
+
       doc.setFontSize(18);
       doc.text("AI 车辆诊断报告", 10, y);
       y += 12;
@@ -126,6 +129,10 @@ function App() {
       doc.text("高怠速输入：", 10, y);
       y += 8;
       Object.keys(highInputs).forEach((key) => {
+        if (y > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
         doc.text(
           `${key} (${descriptions[key]}): ${highInputs[key] || "—"}`,
           14,
@@ -134,9 +141,17 @@ function App() {
         y += 7;
       });
 
+      if (y > pageHeight - marginBottom) {
+        doc.addPage();
+        y = 10;
+      }
       doc.text("低怠速输入：", 10, y);
       y += 8;
       Object.keys(lowInputs).forEach((key) => {
+        if (y > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
         doc.text(
           `${key} (${descriptions[key]}): ${lowInputs[key] || "—"}`,
           14,
@@ -146,12 +161,23 @@ function App() {
       });
 
       y += 4;
+      if (y > pageHeight - marginBottom) {
+        doc.addPage();
+        y = 10;
+      }
       doc.setFontSize(14);
       doc.text("AI 诊断结果：", 10, y);
       y += 8;
       doc.setFontSize(12);
       const lines = doc.splitTextToSize(result || "——", 180);
-      doc.text(lines, 14, y);
+      lines.forEach((line) => {
+        if (y > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
+        doc.text(line, 14, y);
+        y += 7;
+      });
 
       doc.save(
         `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
