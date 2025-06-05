@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
+const axios = require("axios");
+const fs = require("fs").promises;
 
 const { autoDetect } = require("@serialport/bindings-cpp");
 const SerialPort = require("serialport");
@@ -89,6 +91,264 @@ app.use((req, res, next) => {
   console.log(`请求路径: ${req.path}`);
   next();
 });
+
+async function askDeepSeek(question) {
+  try {
+    const response = await axios.post("http://localhost:11434/api/chat", {
+      model: "deepseek-r1:1.5b",
+      messages: [{ role: "user", content: question }],
+      stream: false,
+    });
+
+    const fullReply = response.data.message.content;
+    console.log("\n🤖 DeepSeek 完整回复：\n" + fullReply + "\n");
+
+    // 提取 </think> 之后的部分
+    const trimmedReply = fullReply.includes("</think>")
+      ? fullReply.split("</think>").pop().trim()
+      : fullReply.trim();
+
+    return trimmedReply;
+  } catch (error) {
+    console.error("请求 DeepSeek 失败：", error.message);
+    return "无法获取诊断说明。";
+  }
+}
+
+function parseCondition(condition) {
+  if (typeof condition === "string") {
+    if (condition.includes("±")) {
+      const [base, deviation] = condition.split("±").map(parseFloat);
+      return { type: "range", base, deviation };
+    } else if (/^[<>]=?[-\d.]+$/.test(condition)) {
+      const operator = condition.match(/[<>]=?/)[0];
+      const value = parseFloat(condition.slice(operator.length));
+      return { type: "comparison", operator, value };
+    } else {
+      return { type: "exact", value: parseFloat(condition) };
+    }
+  } else if (
+    typeof condition === "object" &&
+    condition !== null &&
+    condition.type
+  ) {
+    return condition;
+  } else {
+    console.error("Invalid condition type:", condition);
+    return { type: "invalid" };
+  }
+}
+
+function evaluateCondition(input, condition, variable) {
+  let result;
+  switch (condition.type) {
+    case "comparison":
+      switch (condition.operator) {
+        case "<=":
+          result = input <= condition.value;
+          break;
+        case ">=":
+          result = input >= condition.value;
+          break;
+        case "<":
+          result = input < condition.value;
+          break;
+        case ">":
+          result = input > condition.value;
+          break;
+      }
+      break;
+    case "range":
+      result =
+        input >= condition.base - condition.deviation &&
+        input <= condition.base + condition.deviation;
+      break;
+    case "exact":
+      result = Math.abs(input - condition.value) < 1e-6;
+      break;
+  }
+  if (result) {
+    return `${variable}: 输入值 = ${input}, 条件 = ${JSON.stringify(
+      condition
+    )}, 匹配 = true`;
+  }
+  return null;
+}
+
+function getUserInputs(inputs) {
+  return {
+    CO: parseFloat(inputs.CO),
+    HC: parseFloat(inputs.HC),
+    NO: parseFloat(inputs.NO),
+    CO2: parseFloat(inputs.CO2),
+    O2: parseFloat(inputs.O2),
+    λ: parseFloat(inputs.λ),
+  };
+}
+
+// 车辆尾气诊断接口
+app.post("/evaluate", async (req, res) => {
+  console.log("Received data from frontend:", req.body);
+
+  try {
+    // 读取分类故障详情文件
+    const data = await fs.readFile("Classified_Fault_Details.json", "utf8");
+    const json = JSON.parse(data);
+
+    // 获取并处理高、低怠速输入数据
+    const highSpeedInputs = getUserInputs(req.body.highSpeedInputs);
+    const lowSpeedInputs = getUserInputs(req.body.lowSpeedInputs);
+
+    console.log("Processed highSpeedInputs:", highSpeedInputs);
+    console.log("Processed lowSpeedInputs:", lowSpeedInputs);
+
+    let matchFound = false; // 用于标记是否找到匹配的故障类型
+    let results = []; // 存储匹配结果
+
+    // 遍历 JSON 数据，检查是否有与输入数据匹配的故障项
+    Object.entries(json).forEach(([key, entries]) => {
+      let outputBuffer = []; // 存储匹配结果的输出
+      let keyHasMatches = false; // 用于标记当前故障项是否有匹配
+
+      entries.some((item) => {
+        let itemMatches = true;
+
+        // 检查高怠速数据是否匹配
+        Object.keys(highSpeedInputs).forEach((k) => {
+          if (item["高怠速数据"][k]) {
+            const condition = parseCondition(item["高怠速数据"][k]);
+            const result = evaluateCondition(
+              highSpeedInputs[k],
+              condition,
+              `高怠速数据 ${k}`
+            );
+            if (!result) {
+              itemMatches = false;
+            } else {
+              outputBuffer.push(result);
+            }
+          }
+        });
+
+        // 检查低怠速数据是否匹配
+        Object.keys(lowSpeedInputs).forEach((k) => {
+          if (item["低怠速数据"][k]) {
+            const condition = parseCondition(item["低怠速数据"][k]);
+            const result = evaluateCondition(
+              lowSpeedInputs[k],
+              condition,
+              `低怠速数据 ${k}`
+            );
+            if (!result) {
+              itemMatches = false;
+            } else {
+              outputBuffer.push(result);
+            }
+          }
+        });
+
+        // 如果匹配成功，添加到结果中
+        if (itemMatches) {
+          keyHasMatches = true;
+          results.push({ fault: key, details: outputBuffer });
+          return true; // 匹配成功后终止循环
+        }
+        return false;
+      });
+
+      if (keyHasMatches) {
+        matchFound = true;
+      }
+    });
+
+    // 如果没有找到匹配的结果
+    if (!matchFound) {
+      const responseData = { message: "数据库中没有相关类型" };
+      console.log(
+        "Sending response to frontend:\n",
+        JSON.stringify(responseData, null, 2)
+      );
+      return res.json(responseData);
+    }
+
+    // 如果找到匹配的故障，生成详细的诊断说明
+    const firstResult = results[0];
+    const faultDescription = firstResult.fault
+      .replace(/^\d+\./, "")
+      .replace(/。$/, "");
+
+    // 提取高怠速和低怠速数据的具体数值
+    const highData = firstResult.details
+      .filter((line) => line.startsWith("高怠速数据"))
+      .map((line) => {
+        const match = line.match(/^高怠速数据 (\w+): 输入值 = ([^,]+)/);
+        return match ? `${match[1]}: ${match[2]}` : null;
+      })
+      .filter(Boolean)
+      .join("、");
+
+    const lowData = firstResult.details
+      .filter((line) => line.startsWith("低怠速数据"))
+      .map((line) => {
+        const match = line.match(/^低怠速数据 (\w+): 输入值 = ([^,]+)/);
+        return match ? `${match[1]}: ${match[2]}` : null;
+      })
+      .filter(Boolean)
+      .join("、");
+
+    // 生成诊断说明的总结部分
+    const summary =
+      `请根据以下汽车尾气排放数据，分析车辆发动机在高怠速（约2000 RPM）和低怠速（约800 RPM）下的排放情况，并根据检测结果“${faultDescription}”，生成一段专业、面向车主的诊断说明。
+
+说明：
+- CO: 一氧化碳浓度 (% v/v)，反映燃烧不完全程度；
+- HC: 碳氢化合物浓度 (ppm)，代表未燃烧燃料的排放；
+- NO: 氮氧化物浓度 (ppm)，与燃烧温度和效率相关；
+- CO2: 二氧化碳浓度 (% v/v)，是燃烧产物，含量高通常表示燃烧充分；
+- O2: 氧气浓度 (% v/v)，反映混合气燃烧后的剩余氧含量；
+- λ（空燃比）: 表示空气与燃油的比例，1 为理论最佳空燃比；
+
+高怠速排放数据：
+${highData}
+
+低怠速排放数据：
+${lowData}
+
+检测结果：${faultDescription}
+
+要求：说明内容简洁明了，语气友好，语言面向普通用户。`.trim();
+
+    // 向 DeepSeek AI 请求诊断说明
+    const aiExplanation = await askDeepSeek(summary);
+
+    // 返回结果给前端
+    const responseData = {
+      results,
+      summary,
+      aiExplanation,
+    };
+
+    console.log(
+      "Sending response to frontend:\n",
+      JSON.stringify(responseData, null, 2)
+    );
+    res.json(responseData);
+  } catch (error) {
+    // 错误处理，返回给前端
+    console.error("Error processing file:", error);
+    res.status(500).send("Error processing file: " + error.message);
+  }
+});
+
+// 假设 evaluateVehicleEmissions 是你定义的评估逻辑
+async function evaluateVehicleEmissions(highSpeedInputs, lowSpeedInputs) {
+  // 这里添加根据高怠速和低怠速数据进行的诊断逻辑
+  // 返回评估结果
+  return {
+    aiExplanation: "AI 诊断：尾气排放正常",
+    results: [{ fault: "无故障" }],
+  };
+}
 
 // 发送短信验证码接口
 app.post("/api/send-sms-code", async (req, res) => {
