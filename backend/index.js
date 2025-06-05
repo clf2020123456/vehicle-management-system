@@ -149,6 +149,7 @@ const repairLevelSchema = new mongoose.Schema({
   maxWeight: String,
   firstRegisterDate: String,
   engineDisplacement: String,
+  orderNumber: String,
   createdAt: { type: Date, default: Date.now },
 });
 const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);

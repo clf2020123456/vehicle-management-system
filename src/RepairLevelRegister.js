@@ -20,6 +20,7 @@ function RepairLevelRegister(props) {
     maxWeight: "",
     firstRegisterDate: "",
     engineDisplacement: "",
+    orderNumber: "",
   });
 
   function handleChange(e) {
@@ -266,6 +267,7 @@ function RepairLevelRegister(props) {
                 ),
               ]
             ),
+            renderInput("订单号", "orderNumber", "text", "请输入订单号"),
             renderEnergyType(),
             // 按钮区
             React.createElement(
