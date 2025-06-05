@@ -9,7 +9,10 @@ module.exports = function (app) {
     "/api",
     createProxyMiddleware({
       target:
-        process.env.REACT_APP_API_BASE_URL || "https://www.motortestai.com/api",
+        process.env.REACT_APP_API_BASE_URL ||
+        (process.env.NODE_ENV === "development"
+          ? "http://localhost:4000"
+          : "https://www.motortestai.com/api"),
       changeOrigin: true,
       onProxyReq: (proxyReq, req, res) => {
         console.log(
