@@ -171,9 +171,17 @@ app.post("/api/repair-level-register", async (req, res) => {
       return res.status(400).json({ success: false, message: "缺少用户标识" });
     }
     repairData.userId = userId;
+
+    // 自动生成订单号，格式：RL + 时间戳（毫秒）
+    repairData.orderNumber = "RL" + Date.now();
+
     const newRepair = new RepairLevel(repairData);
     await newRepair.save();
-    res.json({ success: true, message: "维修登记保存成功" });
+    res.json({
+      success: true,
+      message: "维修登记保存成功",
+      orderNumber: repairData.orderNumber,
+    });
   } catch (err) {
     console.error("维修登记保存异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
