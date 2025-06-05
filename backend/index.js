@@ -187,7 +187,7 @@ function getUserInputs(inputs) {
 }
 
 // 车辆尾气诊断接口
-app.post("/evaluate", async (req, res) => {
+app.post("/api/evaluate", async (req, res) => {
   console.log("Received data from frontend:", req.body);
 
   try {

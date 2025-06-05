@@ -51,7 +51,7 @@ function App() {
 
   const handleSubmit = async () => {
     try {
-      const response = await fetch("http://localhost:4000/api/evaluate", {
+      const response = await fetch("http://localhost:4000/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
