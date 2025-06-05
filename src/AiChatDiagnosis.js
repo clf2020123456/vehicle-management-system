@@ -22,7 +22,7 @@ function App() {
   const [result, setResult] = useState("");
   const [selectedPlate, setSelectedPlate] = useState("");
   const [downloading, setDownloading] = useState(false);
-
+  const [loading, setLoading] = useState(false);
   const plateOptions = [
     { label: "请选择车牌", value: "" },
     { label: "粤A12345", value: "粤A12345" },
@@ -52,6 +52,7 @@ function App() {
   };
 
   const handleSubmit = async () => {
+    setLoading(true);
     try {
       const response = await fetch("http://localhost:4000/api/evaluate", {
         method: "POST",
@@ -76,6 +77,8 @@ function App() {
     } catch (error) {
       console.error("Error:", error);
       setResult("Failed to communicate with server.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -331,9 +334,40 @@ function App() {
             ))}
             <button
               onClick={handleSubmit}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300 font-semibold text-lg shadow"
+              disabled={loading}
+              className={`w-full py-3 rounded-lg transition-all duration-300 font-semibold text-lg shadow ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed text-gray-200"
+                  : "bg-blue-600 hover:bg-blue-700 text-white"
+              }`}
             >
-              发送
+              {loading ? (
+                <span className="flex items-center justify-center space-x-2">
+                  <svg
+                    className="animate-spin h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    ></path>
+                  </svg>
+                  <span>诊断中，请稍候...</span>
+                </span>
+              ) : (
+                "发送"
+              )}
             </button>
             <button
               onClick={handleDownloadPDF}
