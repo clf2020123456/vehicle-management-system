@@ -54,9 +54,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
       id: deviceNumber,
       name: deviceName,
       brand: deviceBrand,
-      channelCount: selectedPortObj
-        ? getPortName(selectedPortObj, selectedIndex)
-        : "",
+      channelCount: selectedPortObj ? 1 : 0,
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
 
