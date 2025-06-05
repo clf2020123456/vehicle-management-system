@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { jsPDF } from "jspdf";
 
 function App() {
   const [highInputs, setHighInputs] = useState({
@@ -89,6 +90,29 @@ function App() {
         return;
       }
       const doc = new jsPDF();
+
+      // 添加中文字体支持
+      const fontUrl = "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+      const fontName = "NotoSansSC";
+
+      // 读取字体文件为base64
+      const fetchFont = async () => {
+        const response = await fetch(fontUrl);
+        const buffer = await response.arrayBuffer();
+        const base64String = btoa(
+          new Uint8Array(buffer).reduce(
+            (data, byte) => data + String.fromCharCode(byte),
+            ""
+          )
+        );
+        return base64String;
+      };
+
+      const fontBase64 = await fetchFont();
+
+      doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+      doc.addFont("NotoSansSC.ttf", fontName, "normal");
+      doc.setFont(fontName);
 
       let y = 10;
       doc.setFontSize(18);
