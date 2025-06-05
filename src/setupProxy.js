@@ -8,7 +8,7 @@ module.exports = function (app) {
   app.use(
     "/api",
     createProxyMiddleware({
-      target: process.env.REACT_APP_API_BASE_URL || "http://47.243.71.47:4000",
+      target: process.env.REACT_APP_API_BASE_URL || "www.motortestai.com:4000",
       changeOrigin: true,
       onProxyReq: (proxyReq, req, res) => {
         console.log(
