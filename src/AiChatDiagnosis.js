@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { jsPDF } from "jspdf";
+import Chart from "chart.js/auto";
 
 function App() {
   const [highInputs, setHighInputs] = useState({
@@ -89,6 +90,67 @@ function App() {
         setDownloading(false);
         return;
       }
+
+      // 动态创建canvas绘制雷达图
+      const createRadarChart = (data, title) => {
+        return new Promise((resolve) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 300;
+          canvas.height = 300;
+          const ctx = canvas.getContext("2d");
+
+          const chart = new Chart(ctx, {
+            type: "radar",
+            data: {
+              labels: Object.keys(data).map(
+                (key) => `${key} (${descriptions[key]})`
+              ),
+              datasets: [
+                {
+                  label: title,
+                  data: Object.values(data).map((v) =>
+                    v === "" ? 0 : Number(v)
+                  ),
+                  fill: true,
+                  backgroundColor: "rgba(54, 162, 235, 0.2)",
+                  borderColor: "rgb(54, 162, 235)",
+                  pointBackgroundColor: "rgb(54, 162, 235)",
+                  pointBorderColor: "#fff",
+                  pointHoverBackgroundColor: "#fff",
+                  pointHoverBorderColor: "rgb(54, 162, 235)",
+                },
+              ],
+            },
+            options: {
+              scales: {
+                r: {
+                  angleLines: { display: true },
+                  suggestedMin: 0,
+                  suggestedMax: 10,
+                  ticks: { stepSize: 1 },
+                },
+              },
+              plugins: {
+                title: {
+                  display: true,
+                  text: title,
+                  font: { size: 16 },
+                },
+                legend: { display: false },
+              },
+              responsive: false,
+              animation: false,
+            },
+          });
+
+          // 等待图表绘制完成
+          setTimeout(() => {
+            resolve(canvas.toDataURL("image/png"));
+            chart.destroy();
+          }, 500);
+        });
+      };
+
       const doc = new jsPDF();
 
       // 添加中文字体支持
@@ -126,41 +188,24 @@ function App() {
       doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
       y += 8;
 
-      doc.text("高怠速输入：", 10, y);
-      y += 8;
-      Object.keys(highInputs).forEach((key) => {
-        if (y > pageHeight - marginBottom) {
-          doc.addPage();
-          y = 10;
-        }
-        doc.text(
-          `${key} (${descriptions[key]}): ${highInputs[key] || "—"}`,
-          14,
-          y
-        );
-        y += 7;
-      });
-
-      if (y > pageHeight - marginBottom) {
+      // 生成高怠速雷达图
+      const highRadarImg = await createRadarChart(highInputs, "高怠速输入");
+      if (y + 90 > pageHeight - marginBottom) {
         doc.addPage();
         y = 10;
       }
-      doc.text("低怠速输入：", 10, y);
-      y += 8;
-      Object.keys(lowInputs).forEach((key) => {
-        if (y > pageHeight - marginBottom) {
-          doc.addPage();
-          y = 10;
-        }
-        doc.text(
-          `${key} (${descriptions[key]}): ${lowInputs[key] || "—"}`,
-          14,
-          y
-        );
-        y += 7;
-      });
+      doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+      y += 95;
 
-      y += 4;
+      // 生成低怠速雷达图
+      const lowRadarImg = await createRadarChart(lowInputs, "低怠速输入");
+      if (y + 90 > pageHeight - marginBottom) {
+        doc.addPage();
+        y = 10;
+      }
+      doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+      y += 95;
+
       if (y > pageHeight - marginBottom) {
         doc.addPage();
         y = 10;
