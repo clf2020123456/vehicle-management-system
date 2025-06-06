@@ -951,7 +951,10 @@ app.post("/api/open-serialport", (req, res) => {
 });
 
 const aiChatDiagnosisPdfSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  userId: {
+    type: String, // 改为 String 而不是 mongoose.Schema.Types.ObjectId
+    required: true,
+  },
   pdfContent: { type: Buffer, required: true }, // 存储PDF内容，改为二进制Buffer
   plate: { type: String },
   filename: { type: String },
