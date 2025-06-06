@@ -55,16 +55,11 @@ function App() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${apiBase}/api/evaluate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plate: selectedPlate,
-          highSpeedInputs: highInputs,
-          lowSpeedInputs: lowInputs,
-        }),
+      const { data } = await apiBase.post("/api/evaluate", {
+        plate: selectedPlate,
+        highSpeedInputs: highInputs,
+        lowSpeedInputs: lowInputs,
       });
-      const data = await response.json();
 
       if (data.aiExplanation) {
         setResult(data.aiExplanation.replace(/\*/g, ""));
@@ -240,13 +235,9 @@ function App() {
       // 新增：将PDF内容发送到后端保存
       const pdfBase64 = doc.output("datauristring").split(",")[1];
       try {
-        await fetch(`${apiBase}/api/ai-chat-diagnosis-pdf`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: null, // 如果有用户ID，可以传递
-            pdfContent: pdfBase64,
-          }),
+        await apiBase.post("/api/ai-chat-diagnosis-pdf", {
+          userId: null, // 如果有用户ID，可以传递
+          pdfContent: pdfBase64,
         });
         console.log("PDF内容已成功发送到后端保存");
       } catch (err) {
