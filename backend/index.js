@@ -972,7 +972,7 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     const pdfBuffer = Buffer.from(pdfContent, "base64");
 
     // 生成保存 PDF 的文件夹路径
-    const pdfDir = "public/generated-pdfs";
+    const pdfDir = "../public/generated-pdfs";
     // 确保文件夹存在
     await fs.mkdir(pdfDir, { recursive: true });
 
