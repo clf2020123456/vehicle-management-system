@@ -236,6 +236,31 @@ function App() {
       });
 
       // 新增：将PDF内容发送到后端保存
+      const pdfDataUri = doc.output("datauristring");
+      const base64PDF = pdfDataUri.split(",")[1];
+
+      try {
+        const response = await fetch("/api/ai-chat-diagnosis-pdf", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: null,
+            pdfContent: base64PDF,
+            plate: selectedPlate,
+          }),
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert("PDF已成功保存到服务器：" + result.pdfPath);
+        } else {
+          alert("PDF保存失败：" + result.message);
+        }
+      } catch (error) {
+        alert("PDF保存请求失败");
+        console.error("保存PDF请求错误:", error);
+      }
     } catch (err) {
       alert("PDF 生成失败，请重试");
       console.error("PDF生成错误:", err);
