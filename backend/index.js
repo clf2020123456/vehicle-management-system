@@ -361,19 +361,24 @@ ${lowData}
     bufferStream.on("finish", async () => {
       const pdfBuffer = bufferStream.getContents();
 
-      // 保存 PDF 到数据库
-      const newPdfRecord = new AiChatDiagnosisPdf({
-        userId: req.body.userId,
-        pdfContent: pdfBuffer,
-      });
-      await newPdfRecord.save();
+      // 生成保存 PDF 的文件夹路径
+      const pdfDir = "public/generated-pdfs";
+      // 确保文件夹存在
+      await fs.mkdir(pdfDir, { recursive: true });
 
-      // 返回诊断结果和 PDF 记录 ID
+      // 生成唯一文件名
+      const timestamp = Date.now();
+      const pdfPath = `${pdfDir}/diagnosis_${timestamp}.pdf`;
+
+      // 将 PDF Buffer 写入文件
+      await fs.writeFile(pdfPath, pdfBuffer);
+
+      // 返回诊断结果和 PDF 文件路径
       res.json({
         results,
         summary,
         aiExplanation,
-        pdfId: newPdfRecord._id,
+        pdfPath: pdfPath,
       });
     });
   } catch (error) {
