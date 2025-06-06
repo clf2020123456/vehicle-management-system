@@ -236,22 +236,6 @@ function App() {
       });
 
       // 新增：将PDF内容发送到后端保存
-      const pdfBase64 = doc.output("datauristring").split(",")[1];
-      try {
-        await apiBase.post("/api/ai-chat-diagnosis-pdf", {
-          userId: null, // 如果有用户ID，可以传递
-          pdfContent: pdfBase64,
-        });
-        console.log("PDF内容已成功发送到后端保存");
-      } catch (err) {
-        console.error("发送PDF内容到后端失败:", err);
-      }
-
-      doc.save(
-        `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
-          .toLocaleDateString()
-          .replace(/\//g, "-")}.pdf`
-      );
     } catch (err) {
       alert("PDF 生成失败，请重试");
       console.error("PDF生成错误:", err);
