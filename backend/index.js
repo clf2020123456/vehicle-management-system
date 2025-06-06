@@ -1013,7 +1013,7 @@ app.get("/api/ai-chat-diagnosis-pdfs", async (req, res) => {
   try {
     const pdfs = await AiChatDiagnosisPdf.find(
       {},
-      "userName plate filename createdAt"
+      "userId plate filename createdAt"
     ).sort({ createdAt: -1 });
     res.json({ success: true, data: pdfs });
   } catch (err) {
