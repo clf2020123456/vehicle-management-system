@@ -952,8 +952,7 @@ app.post("/api/open-serialport", (req, res) => {
 });
 
 const aiChatDiagnosisPdfSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  pdfContent: { type: Buffer, required: true }, // 存储PDF内容，改为二进制Buffer
+  userName: { type: String }, // 存储登录用户的 name
   plate: { type: String },
   filename: { type: String },
   createdAt: { type: Date, default: Date.now },
@@ -965,12 +964,7 @@ const AiChatDiagnosisPdf = mongoose.model(
 
 app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
   try {
-    const { userId, pdfContent, plate, filename, createdAt } = req.body;
-    if (!pdfContent) {
-      return res.status(400).json({ success: false, message: "缺少PDF内容" });
-    }
-    // 将Base64字符串转换为Buffer
-    const pdfBuffer = Buffer.from(pdfContent, "base64");
+    const { userName, plate, filename, createdAt } = req.body;
 
     // 生成保存 PDF 的文件夹路径
     const pdfDir = "public/generated-pdfs";
@@ -985,21 +979,17 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     const safePlate = plate ? plate.replace(/[^a-zA-Z0-9]/g, "_") : "未知车牌";
     const pdfPath = `${pdfDir}/诊断报告_${safePlate}_${dateStr}.pdf`;
 
-    // 将 PDF Buffer 写入文件
-    await fs.writeFile(pdfPath, pdfBuffer);
+    // 返回保存成功和文件路径
+    res.json({ success: true, message: "PDF内容保存成功", pdfPath });
 
     // 保存到 MongoDB
     const newRecord = new AiChatDiagnosisPdf({
-      userId,
-      pdfContent: pdfBuffer,
+      userName,
       plate,
       filename,
       createdAt: createdAt ? new Date(createdAt) : new Date(),
     });
     await newRecord.save();
-
-    // 返回保存成功和文件路径
-    res.json({ success: true, message: "PDF内容保存成功", pdfPath });
   } catch (err) {
     console.error("保存PDF内容异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
