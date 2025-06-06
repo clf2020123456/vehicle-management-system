@@ -366,7 +366,6 @@ ${lowData}
         userId: req.body.userId,
         pdfContent: pdfBuffer,
       });
-      await newPdfRecord.save();
 
       // 返回诊断结果和 PDF 记录 ID
       res.json({
@@ -965,7 +964,7 @@ const AiChatDiagnosisPdf = mongoose.model(
 
 app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
   try {
-    const { userId, pdfContent, plate, filename, createdAt } = req.body;
+    const { userId, pdfContent, plate, createdAt } = req.body;
     if (!pdfContent) {
       return res.status(400).json({ success: false, message: "缺少PDF内容" });
     }
@@ -983,7 +982,8 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
       dateObj.getMonth() + 1
     }月${dateObj.getDate()}日`;
     const safePlate = plate ? plate.replace(/[^a-zA-Z0-9]/g, "_") : "未知车牌";
-    const pdfPath = `${pdfDir}/诊断报告_${safePlate}_${dateStr}.pdf`;
+    const filename = `诊断报告_${safePlate}_${dateStr}.pdf`;
+    const pdfPath = `${pdfDir}/${filename}`;
 
     // 将 PDF Buffer 写入文件
     await fs.writeFile(pdfPath, pdfBuffer);
