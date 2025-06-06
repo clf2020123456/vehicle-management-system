@@ -209,7 +209,10 @@ function App() {
         doc.text("AI 诊断结果：", 10, y);
         y += 8;
         doc.setFontSize(12);
-        const lines = doc.splitTextToSize(result || "——", 180);
+
+        const explanation = data.aiExplanation?.replace(/\*/g, "") || "——";
+        const lines = doc.splitTextToSize(explanation, 180);
+
         lines.forEach((line) => {
           if (y > pageHeight - marginBottom) {
             doc.addPage();
@@ -229,14 +232,15 @@ function App() {
           pdfContent: base64PDF,
           plate: selectedPlate,
         });
-
         if (saveResult.data?.success) {
-          alert("PDF已成功保存到服务器：" + saveResult.data.pdfPath);
+          console.log("✅ PDF已成功保存到服务器：" + saveResult.data.pdfPath);
         } else {
-          alert("PDF保存失败：" + saveResult.data?.message || "未知错误");
+          console.error(
+            "❌ PDF保存失败：" + (saveResult.data?.message || "未知错误")
+          );
         }
       } catch (err) {
-        alert("PDF 生成或保存失败，请重试");
+        console.error("❌ PDF 生成或保存失败，请重试");
         console.error("PDF生成或保存错误:", err);
       }
 
