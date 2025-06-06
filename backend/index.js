@@ -954,6 +954,8 @@ app.post("/api/open-serialport", (req, res) => {
 const aiChatDiagnosisPdfSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   pdfContent: { type: Buffer, required: true }, // 存储PDF内容，改为二进制Buffer
+  plate: { type: String },
+  filename: { type: String },
   createdAt: { type: Date, default: Date.now },
 });
 const AiChatDiagnosisPdf = mongoose.model(
@@ -963,7 +965,7 @@ const AiChatDiagnosisPdf = mongoose.model(
 
 app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
   try {
-    const { userId, pdfContent, plate } = req.body;
+    const { userId, pdfContent, plate, filename, createdAt } = req.body;
     if (!pdfContent) {
       return res.status(400).json({ success: false, message: "缺少PDF内容" });
     }
@@ -985,6 +987,16 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
 
     // 将 PDF Buffer 写入文件
     await fs.writeFile(pdfPath, pdfBuffer);
+
+    // 保存到 MongoDB
+    const newRecord = new AiChatDiagnosisPdf({
+      userId,
+      pdfContent: pdfBuffer,
+      plate,
+      filename,
+      createdAt: createdAt ? new Date(createdAt) : new Date(),
+    });
+    await newRecord.save();
 
     // 返回保存成功和文件路径
     res.json({ success: true, message: "PDF内容保存成功", pdfPath });

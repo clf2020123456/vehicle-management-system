@@ -224,6 +224,12 @@ function App() {
 
         // 生成 PDF 的 Base64 字符串
         const pdfDataUri = doc.output("datauristring");
+        const now = new Date();
+        const timestamp = now.toISOString().replace(/[-:T]/g, "").slice(0, 14); // "20250607_020945"
+        const filename = `diagnosis_${
+          selectedPlate || "unknown"
+        }_${timestamp}.pdf`;
+        const createdAt = now.toISOString();
         const base64PDF = pdfDataUri.split(",")[1];
 
         // 发送到后端保存
@@ -231,7 +237,10 @@ function App() {
           userId: null,
           pdfContent: base64PDF,
           plate: selectedPlate,
+          filename,
+          createdAt,
         });
+
         if (saveResult.data?.success) {
           console.log("✅ PDF已成功保存到服务器：" + saveResult.data.pdfPath);
         } else {
