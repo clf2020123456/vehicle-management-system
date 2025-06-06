@@ -196,8 +196,6 @@ function getUserInputs(inputs) {
 }
 
 // 车辆尾气诊断及生成PDF接口
-const pdfDir = "public/generated-pdfs";
-
 app.post("/api/evaluate-and-generate-pdf", async (req, res) => {
   console.log("Received data for evaluation and PDF generation:", req.body);
 
@@ -358,41 +356,25 @@ ${lowData}
 
     doc.fontSize(14).text("检测结果：");
     doc.fontSize(12).text(faultDescription);
-    // 先结束文档流
     doc.end();
 
-    // 等待 bufferStream 完成写入
-    await new Promise((resolve, reject) => {
-      bufferStream.on("finish", resolve);
-      bufferStream.on("error", reject);
-    });
+    bufferStream.on("finish", async () => {
+      const pdfBuffer = bufferStream.getContents();
 
-    const pdfBuffer = bufferStream.getContents();
+      // 保存 PDF 到数据库
+      const newPdfRecord = new AiChatDiagnosisPdf({
+        userId: req.body.userId,
+        pdfContent: pdfBuffer,
+      });
+      await newPdfRecord.save();
 
-    // 生成保存 PDF 的文件夹路径
-    await fs.mkdir(pdfDir, { recursive: true });
-
-    // 生成唯一文件名
-    const timestamp = Date.now();
-    // 生成文件名，包含车牌和当前日期（中文格式）
-    const dateObj = new Date();
-    const dateStr = `${dateObj.getFullYear()}年${
-      dateObj.getMonth() + 1
-    }月${dateObj.getDate()}日`;
-    const safePlate = req.body.plate
-      ? req.body.plate.replace(/[^a-zA-Z0-9]/g, "_")
-      : "未知车牌";
-    const pdfPath = `${pdfDir}/诊断报告_${safePlate}_${dateStr}_${timestamp}.pdf`;
-
-    // 将 PDF Buffer 写入文件
-    await fs.writeFile(pdfPath, pdfBuffer);
-
-    // 返回诊断结果和 PDF 文件路径
-    res.json({
-      results,
-      summary,
-      aiExplanation,
-      pdfPath: pdfPath,
+      // 返回诊断结果和 PDF 记录 ID
+      res.json({
+        results,
+        summary,
+        aiExplanation,
+        pdfId: newPdfRecord._id,
+      });
     });
   } catch (error) {
     console.error("Error processing evaluation and PDF generation:", error);
@@ -981,31 +963,18 @@ const AiChatDiagnosisPdf = mongoose.model(
 
 app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
   try {
-    const { userId, pdfContent, plate } = req.body;
+    const { userId, pdfContent } = req.body;
     if (!pdfContent) {
       return res.status(400).json({ success: false, message: "缺少PDF内容" });
     }
     // 将Base64字符串转换为Buffer
     const pdfBuffer = Buffer.from(pdfContent, "base64");
-
-    // 生成保存 PDF 的文件夹路径
-    const pdfDir = "public/generated-pdfs";
-    // 确保文件夹存在
-    await fs.mkdir(pdfDir, { recursive: true });
-
-    // 生成文件名，包含车牌和当前日期（中文格式）
-    const dateObj = new Date();
-    const dateStr = `${dateObj.getFullYear()}年${
-      dateObj.getMonth() + 1
-    }月${dateObj.getDate()}日`;
-    const safePlate = plate ? plate.replace(/[^a-zA-Z0-9]/g, "_") : "未知车牌";
-    const pdfPath = `${pdfDir}/诊断报告_${safePlate}_${dateStr}.pdf`;
-
-    // 将 PDF Buffer 写入文件
-    await fs.writeFile(pdfPath, pdfBuffer);
-
-    // 返回保存成功和文件路径
-    res.json({ success: true, message: "PDF内容保存成功", pdfPath });
+    const newPdfRecord = new AiChatDiagnosisPdf({
+      userId,
+      pdfContent: pdfBuffer,
+    });
+    await newPdfRecord.save();
+    res.json({ success: true, message: "PDF内容保存成功" });
   } catch (err) {
     console.error("保存PDF内容异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
