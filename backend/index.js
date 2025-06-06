@@ -196,6 +196,8 @@ function getUserInputs(inputs) {
 }
 
 // 车辆尾气诊断及生成PDF接口
+const pdfDir = "public/generated-pdfs";
+
 app.post("/api/evaluate-and-generate-pdf", async (req, res) => {
   console.log("Received data for evaluation and PDF generation:", req.body);
 
@@ -368,8 +370,6 @@ ${lowData}
     const pdfBuffer = bufferStream.getContents();
 
     // 生成保存 PDF 的文件夹路径
-    const pdfDir = "public/generated-pdfs";
-    // 确保文件夹存在
     await fs.mkdir(pdfDir, { recursive: true });
 
     // 生成唯一文件名
