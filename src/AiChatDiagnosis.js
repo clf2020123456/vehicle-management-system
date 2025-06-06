@@ -55,10 +55,11 @@ function App() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const response = await apiBase.post("/api/evaluate", {
+      const response = await apiBase.post("/api/evaluate-and-generate-pdf", {
         plate: selectedPlate,
         highSpeedInputs: highInputs,
         lowSpeedInputs: lowInputs,
+        userId: null, // 如果有用户ID，可以传递
       });
       const data = response.data;
 
@@ -71,6 +72,7 @@ function App() {
       } else {
         setResult("网络信号📶不好，请换个环境再试试");
       }
+      // 可以根据需要使用 data.pdfId 进行后续操作
     } catch (error) {
       console.error("Error:", error);
       setResult("Failed to communicate with server.");

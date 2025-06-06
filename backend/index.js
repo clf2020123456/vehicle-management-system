@@ -9,6 +9,9 @@ const { autoDetect } = require("@serialport/bindings-cpp");
 const SerialPort = require("serialport");
 const Readline = require("@serialport/parser-readline");
 
+const PDFDocument = require("pdfkit");
+const streamBuffers = require("stream-buffers");
+
 // 阿里云短信 SDK（新版 Tea DSL 风格）
 const dysmsapi20170525 = require("@alicloud/dysmsapi20170525");
 const OpenApi = require("@alicloud/openapi-client");
@@ -186,9 +189,9 @@ function getUserInputs(inputs) {
   };
 }
 
-// 车辆尾气诊断接口
-app.post("/api/evaluate", async (req, res) => {
-  console.log("Received data from frontend:", req.body);
+// 车辆尾气诊断及生成PDF接口
+app.post("/api/evaluate-and-generate-pdf", async (req, res) => {
+  console.log("Received data for evaluation and PDF generation:", req.body);
 
   try {
     // 读取分类故障详情文件
@@ -321,22 +324,57 @@ ${lowData}
     // 向 DeepSeek AI 请求诊断说明
     const aiExplanation = await askDeepSeek(summary);
 
-    // 返回结果给前端
-    const responseData = {
-      results,
-      summary,
-      aiExplanation,
-    };
+    // 生成 PDF 文档
+    const doc = new PDFDocument();
+    const bufferStream = new streamBuffers.WritableStreamBuffer();
 
-    console.log(
-      "Sending response to frontend:\n",
-      JSON.stringify(responseData, null, 2)
-    );
-    res.json(responseData);
+    doc.pipe(bufferStream);
+
+    doc.fontSize(18).text("AI 车辆诊断报告", { align: "center" });
+    doc.moveDown();
+
+    doc.fontSize(12).text(`车牌号: ${req.body.plate || "未选择"}`);
+    doc.moveDown();
+
+    doc.fontSize(14).text("诊断说明：");
+    doc.fontSize(12).text(aiExplanation);
+    doc.moveDown();
+
+    doc.fontSize(14).text("高怠速排放数据：");
+    doc.fontSize(12).text(highData);
+    doc.moveDown();
+
+    doc.fontSize(14).text("低怠速排放数据：");
+    doc.fontSize(12).text(lowData);
+    doc.moveDown();
+
+    doc.fontSize(14).text("检测结果：");
+    doc.fontSize(12).text(faultDescription);
+    doc.end();
+
+    bufferStream.on("finish", async () => {
+      const pdfBuffer = bufferStream.getContents();
+
+      // 保存 PDF 到数据库
+      const newPdfRecord = new AiChatDiagnosisPdf({
+        userId: req.body.userId,
+        pdfContent: pdfBuffer,
+      });
+      await newPdfRecord.save();
+
+      // 返回诊断结果和 PDF 记录 ID
+      res.json({
+        results,
+        summary,
+        aiExplanation,
+        pdfId: newPdfRecord._id,
+      });
+    });
   } catch (error) {
-    // 错误处理，返回给前端
-    console.error("Error processing file:", error);
-    res.status(500).send("Error processing file: " + error.message);
+    console.error("Error processing evaluation and PDF generation:", error);
+    res
+      .status(500)
+      .send("Error processing evaluation and PDF generation: " + error.message);
   }
 });
 
