@@ -54,7 +54,7 @@ const AiDiagnosis = () => {
               pdfList.map((pdf, index) => (
                 <tr key={pdf._id} className="border-b">
                   <td className="p-2">{index + 1}</td>
-                  <td className="p-2">{pdf.userName || "-"}</td>
+                  <td className="p-2">{pdf.userId || "-"}</td>
                   <td className="p-2">{pdf.plate || "-"}</td>
                   <td className="p-2">
                     {pdf.filename ? (
