@@ -356,30 +356,35 @@ ${lowData}
 
     doc.fontSize(14).text("检测结果：");
     doc.fontSize(12).text(faultDescription);
+    // 先结束文档流
     doc.end();
 
-    bufferStream.on("finish", async () => {
-      const pdfBuffer = bufferStream.getContents();
+    // 等待 bufferStream 完成写入
+    await new Promise((resolve, reject) => {
+      bufferStream.on("finish", resolve);
+      bufferStream.on("error", reject);
+    });
 
-      // 生成保存 PDF 的文件夹路径
-      const pdfDir = "public/generated-pdfs";
-      // 确保文件夹存在
-      await fs.mkdir(pdfDir, { recursive: true });
+    const pdfBuffer = bufferStream.getContents();
 
-      // 生成唯一文件名
-      const timestamp = Date.now();
-      const pdfPath = `${pdfDir}/diagnosis_${timestamp}.pdf`;
+    // 生成保存 PDF 的文件夹路径
+    const pdfDir = "public/generated-pdfs";
+    // 确保文件夹存在
+    await fs.mkdir(pdfDir, { recursive: true });
 
-      // 将 PDF Buffer 写入文件
-      await fs.writeFile(pdfPath, pdfBuffer);
+    // 生成唯一文件名
+    const timestamp = Date.now();
+    const pdfPath = `${pdfDir}/diagnosis_${timestamp}.pdf`;
 
-      // 返回诊断结果和 PDF 文件路径
-      res.json({
-        results,
-        summary,
-        aiExplanation,
-        pdfPath: pdfPath,
-      });
+    // 将 PDF Buffer 写入文件
+    await fs.writeFile(pdfPath, pdfBuffer);
+
+    // 返回诊断结果和 PDF 文件路径
+    res.json({
+      results,
+      summary,
+      aiExplanation,
+      pdfPath: pdfPath,
     });
   } catch (error) {
     console.error("Error processing evaluation and PDF generation:", error);
