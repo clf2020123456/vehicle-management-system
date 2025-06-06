@@ -59,7 +59,7 @@ function App() {
         plate: selectedPlate,
         highSpeedInputs: highInputs,
         lowSpeedInputs: lowInputs,
-        userId: null, // 如果有用户ID，可以传递
+        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
       });
       const data = response.data;
 
@@ -234,7 +234,7 @@ function App() {
 
         // 发送到后端保存
         const saveResult = await apiBase.post("/api/ai-chat-diagnosis-pdf", {
-          userId: null,
+          userId: localStorage.getItem("loginUser"),
           pdfContent: base64PDF,
           plate: selectedPlate,
           filename,
@@ -420,7 +420,7 @@ function App() {
       const pdfBase64 = doc.output("datauristring").split(",")[1];
       try {
         await apiBase.post("/api/ai-chat-diagnosis-pdf", {
-          userId: null, // 如果有用户ID，可以传递
+          userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
           pdfContent: pdfBase64,
         });
         console.log("PDF内容已成功发送到后端保存");
