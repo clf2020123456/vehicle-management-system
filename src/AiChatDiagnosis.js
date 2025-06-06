@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { jsPDF } from "jspdf";
 import Chart from "chart.js/auto";
+import apiBase from "./env/apiBase";
 
 function App() {
   const [highInputs, setHighInputs] = useState({
@@ -54,7 +55,7 @@ function App() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:4000/api/evaluate", {
+      const response = await fetch(`${apiBase}/api/evaluate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -239,7 +240,7 @@ function App() {
       // 新增：将PDF内容发送到后端保存
       const pdfBase64 = doc.output("datauristring").split(",")[1];
       try {
-        await fetch("http://localhost:4000/api/ai-chat-diagnosis-pdf", {
+        await fetch(`${apiBase}/api/ai-chat-diagnosis-pdf`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
