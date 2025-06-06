@@ -979,12 +979,21 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     }
     // 将Base64字符串转换为Buffer
     const pdfBuffer = Buffer.from(pdfContent, "base64");
-    const newPdfRecord = new AiChatDiagnosisPdf({
-      userId,
-      pdfContent: pdfBuffer,
-    });
-    await newPdfRecord.save();
-    res.json({ success: true, message: "PDF内容保存成功" });
+
+    // 生成保存 PDF 的文件夹路径
+    const pdfDir = "public/generated-pdfs";
+    // 确保文件夹存在
+    await fs.mkdir(pdfDir, { recursive: true });
+
+    // 生成唯一文件名
+    const timestamp = Date.now();
+    const pdfPath = `${pdfDir}/diagnosis_${timestamp}.pdf`;
+
+    // 将 PDF Buffer 写入文件
+    await fs.writeFile(pdfPath, pdfBuffer);
+
+    // 返回保存成功和文件路径
+    res.json({ success: true, message: "PDF内容保存成功", pdfPath });
   } catch (err) {
     console.error("保存PDF内容异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
