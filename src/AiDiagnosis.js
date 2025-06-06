@@ -1,30 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import apiBase from "./env/apiBase";
 
 const AiDiagnosis = () => {
-  const [data] = useState([
-    { id: 900, name: "统计模板管理", type: "分页列表" },
-    { id: 1001, name: "企业设备", type: "分页列表" },
-    { id: 1002, name: "DPF清洗记录", type: "分页列表" },
-    { id: 1003, name: "DPF使用统计", type: "分页列表" },
-    { id: 1004, name: "DPF账户", type: "分页列表" },
-    { id: 1005, name: "企业列表", type: "分页列表" },
-    { id: 1006, name: "M站车里数据记录", type: "分页列表" },
-    { id: 2000, name: "商品交易记录", type: "分页列表" },
-    { id: 2001, name: "按企业统计", type: "分页列表" },
-    { id: 2002, name: "按商品统计", type: "分页列表" },
-    { id: 3000, name: "销售推荐关系", type: "分页列表" },
-    { id: 5000, name: "车辆品牌厂家", type: "List列表" },
-    { id: 5001, name: "车系", type: "分页列表" },
-    { id: 5002, name: "车型参数", type: "分页列表" },
-  ]);
+  const [pdfList, setPdfList] = useState([]);
+
+  const fetchPdfList = async () => {
+    try {
+      const response = await apiBase.get("/api/ai-chat-diagnosis-pdfs");
+      if (response.data.success) {
+        setPdfList(response.data.data);
+      }
+    } catch (error) {
+      console.error("获取AI诊断PDF列表失败:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPdfList();
+  }, []);
 
   return (
     <div className="p-6 flex flex-col max-h-[80vh]">
       <h1 className="text-xl font-bold mb-4 flex-shrink-0">AI诊断结果</h1>
 
       <div className="mb-4 flex justify-end flex-shrink-0">
-        <button className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
-          导出
+        <button
+          onClick={fetchPdfList}
+          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+          刷新
         </button>
       </div>
 
@@ -32,23 +36,44 @@ const AiDiagnosis = () => {
         <table className="w-full text-sm text-left text-gray-700">
           <thead>
             <tr className="bg-gray-100 text-gray-800 font-semibold">
-              <th className="p-2">ID</th>
-              <th className="p-2">名称</th>
-              <th className="p-2">列表类型</th>
+              <th className="p-2">序号</th>
+              <th className="p-2">创建时间</th>
               <th className="p-2">操作</th>
             </tr>
           </thead>
           <tbody>
-            {data.map((item) => (
-              <tr key={item.id} className="border-b">
-                <td className="p-2">{item.id}</td>
-                <td className="p-2">{item.name}</td>
-                <td className="p-2">{item.type}</td>
-                <td className="p-2 text-blue-600 cursor-pointer hover:underline">
-                  刷新
+            {pdfList.length === 0 ? (
+              <tr>
+                <td colSpan="3" className="text-center py-4 text-gray-500">
+                  暂无数据
                 </td>
               </tr>
-            ))}
+            ) : (
+              pdfList.map((pdf, index) => (
+                <tr key={pdf._id} className="border-b">
+                  <td className="p-2">{index + 1}</td>
+                  <td className="p-2">
+                    {new Date(pdf.createdAt).toLocaleString()}
+                  </td>
+                  <td className="p-2">
+                    <a
+                      href={`data:application/pdf;base64,${btoa(
+                        new Uint8Array(pdf.pdfContent.data).reduce(
+                          (data, byte) => data + String.fromCharCode(byte),
+                          ""
+                        )
+                      )}`}
+                      download={`AI诊断报告_${index + 1}.pdf`}
+                      className="text-blue-600 hover:underline"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      下载
+                    </a>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
