@@ -236,6 +236,22 @@ function App() {
         y += 7;
       });
 
+      // 新增：将PDF内容发送到后端保存
+      const pdfBase64 = doc.output("datauristring").split(",")[1];
+      try {
+        await fetch("http://localhost:4000/api/ai-chat-diagnosis-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: null, // 如果有用户ID，可以传递
+            pdfContent: pdfBase64,
+          }),
+        });
+        console.log("PDF内容已成功发送到后端保存");
+      } catch (err) {
+        console.error("发送PDF内容到后端失败:", err);
+      }
+
       doc.save(
         `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
           .toLocaleDateString()

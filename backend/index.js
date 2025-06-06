@@ -907,6 +907,31 @@ app.post("/api/open-serialport", (req, res) => {
   });
 });
 
+const aiChatDiagnosisPdfSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  pdfContent: { type: String, required: true }, // 存储PDF内容，建议Base64编码字符串
+  createdAt: { type: Date, default: Date.now },
+});
+const AiChatDiagnosisPdf = mongoose.model(
+  "AiChatDiagnosisPdf",
+  aiChatDiagnosisPdfSchema
+);
+
+app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
+  try {
+    const { userId, pdfContent } = req.body;
+    if (!pdfContent) {
+      return res.status(400).json({ success: false, message: "缺少PDF内容" });
+    }
+    const newPdfRecord = new AiChatDiagnosisPdf({ userId, pdfContent });
+    await newPdfRecord.save();
+    res.json({ success: true, message: "PDF内容保存成功" });
+  } catch (err) {
+    console.error("保存PDF内容异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
