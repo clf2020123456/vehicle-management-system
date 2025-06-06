@@ -53,6 +53,10 @@ function App() {
   };
 
   const handleSubmit = async () => {
+    if (!selectedPlate) {
+      alert("请选择车牌号后再发送");
+      return;
+    }
     setLoading(true);
     try {
       const response = await apiBase.post("/api/evaluate-and-generate-pdf", {
