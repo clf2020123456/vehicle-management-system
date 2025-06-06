@@ -97,11 +97,17 @@ app.use((req, res, next) => {
 
 async function askDeepSeek(question) {
   try {
-    const response = await axios.post("http://localhost:11434/api/chat", {
-      model: "deepseek-r1:1.5b",
-      messages: [{ role: "user", content: question }],
-      stream: false,
-    });
+    const response = await axios.post(
+      "http://localhost:11434/api/chat",
+      {
+        model: "deepseek-r1:1.5b",
+        messages: [{ role: "user", content: question }],
+        stream: false,
+      },
+      {
+        timeout: 0, // 禁用超时，允许无限等待
+      }
+    );
 
     const fullReply = response.data.message.content;
     console.log("\n🤖 DeepSeek 完整回复：\n" + fullReply + "\n");

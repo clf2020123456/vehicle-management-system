@@ -75,7 +75,7 @@ function App() {
       // 可以根据需要使用 data.pdfId 进行后续操作
     } catch (error) {
       console.error("Error:", error);
-      setResult("Failed to communicate with server.");
+      setResult("网络信号不佳，请检查您的网络连接后重试。");
     } finally {
       setLoading(false);
     }
