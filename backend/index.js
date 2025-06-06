@@ -84,8 +84,8 @@ app.use(
   })
 );
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 app.use((req, res, next) => {
   console.log(`请求路径: ${req.path}`);
@@ -909,7 +909,7 @@ app.post("/api/open-serialport", (req, res) => {
 
 const aiChatDiagnosisPdfSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  pdfContent: { type: String, required: true }, // 存储PDF内容，建议Base64编码字符串
+  pdfContent: { type: Buffer, required: true }, // 存储PDF内容，改为二进制Buffer
   createdAt: { type: Date, default: Date.now },
 });
 const AiChatDiagnosisPdf = mongoose.model(
@@ -923,7 +923,12 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     if (!pdfContent) {
       return res.status(400).json({ success: false, message: "缺少PDF内容" });
     }
-    const newPdfRecord = new AiChatDiagnosisPdf({ userId, pdfContent });
+    // 将Base64字符串转换为Buffer
+    const pdfBuffer = Buffer.from(pdfContent, "base64");
+    const newPdfRecord = new AiChatDiagnosisPdf({
+      userId,
+      pdfContent: pdfBuffer,
+    });
     await newPdfRecord.save();
     res.json({ success: true, message: "PDF内容保存成功" });
   } catch (err) {
