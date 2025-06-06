@@ -996,6 +996,19 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
   }
 });
 
+app.get("/api/ai-chat-diagnosis-pdfs", async (req, res) => {
+  try {
+    const pdfs = await AiChatDiagnosisPdf.find(
+      {},
+      "userName plate filename createdAt"
+    ).sort({ createdAt: -1 });
+    res.json({ success: true, data: pdfs });
+  } catch (err) {
+    console.error("查询 AI 诊断 PDF 列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });

@@ -37,14 +37,16 @@ const AiDiagnosis = () => {
           <thead>
             <tr className="bg-gray-100 text-gray-800 font-semibold">
               <th className="p-2">序号</th>
+              <th className="p-2">用户名</th>
+              <th className="p-2">车牌号</th>
+              <th className="p-2">文件名</th>
               <th className="p-2">创建时间</th>
-              <th className="p-2">操作</th>
             </tr>
           </thead>
           <tbody>
             {pdfList.length === 0 ? (
               <tr>
-                <td colSpan="3" className="text-center py-4 text-gray-500">
+                <td colSpan="5" className="text-center py-4 text-gray-500">
                   暂无数据
                 </td>
               </tr>
@@ -52,24 +54,25 @@ const AiDiagnosis = () => {
               pdfList.map((pdf, index) => (
                 <tr key={pdf._id} className="border-b">
                   <td className="p-2">{index + 1}</td>
+                  <td className="p-2">{pdf.userName || "-"}</td>
+                  <td className="p-2">{pdf.plate || "-"}</td>
                   <td className="p-2">
-                    {new Date(pdf.createdAt).toLocaleString()}
+                    {pdf.filename ? (
+                      <a
+                        href={`/generated-pdfs/${pdf.filename}`}
+                        download={pdf.filename}
+                        className="text-blue-600 hover:underline"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {pdf.filename}
+                      </a>
+                    ) : (
+                      "-"
+                    )}
                   </td>
                   <td className="p-2">
-                    <a
-                      href={`data:application/pdf;base64,${btoa(
-                        new Uint8Array(pdf.pdfContent.data).reduce(
-                          (data, byte) => data + String.fromCharCode(byte),
-                          ""
-                        )
-                      )}`}
-                      download={`AI诊断报告_${index + 1}.pdf`}
-                      className="text-blue-600 hover:underline"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      下载
-                    </a>
+                    {new Date(pdf.createdAt).toLocaleString()}
                   </td>
                 </tr>
               ))
