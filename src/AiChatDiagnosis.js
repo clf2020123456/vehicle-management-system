@@ -55,7 +55,7 @@ function App() {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${apiBase.defaults.baseURL}/evaluate`, {
+      const response = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -240,7 +240,7 @@ function App() {
       // 新增：将PDF内容发送到后端保存
       const pdfBase64 = doc.output("datauristring").split(",")[1];
       try {
-        await fetch(`${apiBase.defaults.baseURL}/ai-chat-diagnosis-pdf`, {
+        await fetch("/api/ai-chat-diagnosis-pdf", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
