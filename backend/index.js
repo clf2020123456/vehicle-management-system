@@ -868,6 +868,7 @@ const deviceSchema = new mongoose.Schema({
   name: String,
   brand: String,
   channelCount: { type: Number, required: true },
+  portName: { type: String, required: true },
   time: String,
   createdAt: { type: Date, default: Date.now },
 });

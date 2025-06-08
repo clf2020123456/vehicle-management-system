@@ -9,6 +9,18 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
   const [deviceBrand, setDeviceBrand] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [loadingPorts, setLoadingPorts] = useState(false);
+  const getVIDPIDString = async (port) => {
+    if (port.getInfo) {
+      const info = await port.getInfo(); // ✅ 等待 Promise resolve
+      const vid = info.usbVendorId?.toString(16).toUpperCase().padStart(4, "0");
+      const pid = info.usbProductId
+        ?.toString(16)
+        .toUpperCase()
+        .padStart(4, "0");
+      return `VID:${vid || "----"} PID:${pid || "----"}`;
+    }
+    return "VID:---- PID:----";
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -49,12 +61,14 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
     }
     const selectedIndex = parseInt(selectedPortId.replace("port-", ""));
     const selectedPortObj = serialPorts[selectedIndex];
+    const portName = await getVIDPIDString(selectedPortObj);
     const newDevice = {
       type: "通信模块",
       id: deviceNumber,
       name: deviceName,
       brand: deviceBrand,
       channelCount: selectedPortObj ? 1 : 0,
+      portName: portName, // ✅ 用已解析的结果
       time: new Date().toISOString().slice(0, 19).replace("T", " "),
     };
 
