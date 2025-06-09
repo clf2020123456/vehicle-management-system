@@ -148,6 +148,12 @@ const InspectionList = () => {
   const [voiceList, setVoiceList] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
 
+  // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式
+  const [modalStatus, setModalStatus] = useState("normal");
+
+  // 新增：下一页 modal 显示控制
+  const [showNextPageModal, setShowNextPageModal] = useState(false);
+
   // 加载 voice 列表并选定音色
   useEffect(() => {
     function updateVoices() {
@@ -278,6 +284,43 @@ const InspectionList = () => {
       .catch((err) => {
         console.error("获取车牌列表失败:", err);
       });
+  }, []);
+
+  // 新增：轮询 TCP 命令，检查 A1005F 和 A1FF60
+  useEffect(() => {
+    let pollingInterval = null;
+
+    function pollTcpMessages() {
+      fetch("/tcp-messages")
+        .then((res) => res.text())
+        .then((html) => {
+          // 解析 html，提取最新消息
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, "text/html");
+          const lis = doc.querySelectorAll("ul li");
+          if (lis.length === 0) return;
+          const lastMsg = lis[lis.length - 1].textContent || "";
+          // 判断是否包含 A1005F 或 A1FF60
+          if (lastMsg.includes("A1005F")) {
+            // 预热状态
+            setModalStatus("preheating");
+            setShowModal(true);
+          } else if (lastMsg.includes("A1FF60")) {
+            // 预热完成
+            setModalStatus("preheatDone");
+            setShowModal(true);
+          }
+        })
+        .catch((err) => {
+          console.error("轮询 TCP 消息失败:", err);
+        });
+    }
+
+    pollingInterval = setInterval(pollTcpMessages, 3000);
+
+    return () => {
+      if (pollingInterval) clearInterval(pollingInterval);
+    };
   }, []);
 
   const handleFieldChange = (tab, field, value) => {
@@ -483,117 +526,182 @@ const InspectionList = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative">
-            <h3 className="text-xl font-bold mb-4 text-center">
-              {(selectedTab === "before"
-                ? fieldsBefore.energy
-                : fieldsAfter.energy) === "汽油车"
-                ? "汽油车检测步骤"
-                : (selectedTab === "before"
-                    ? fieldsBefore.energy
-                    : fieldsAfter.energy) === "天然气车"
-                ? "天然气车检测步骤"
-                : "柴油车检测步骤"}
-            </h3>
-            {/* 声音开关 */}
-            <div className="flex items-center mb-4">
-              <input
-                type="checkbox"
-                id="sound-switch"
-                checked={soundEnabled}
-                onChange={() => setSoundEnabled((prev) => !prev)}
-                className="form-checkbox h-4 w-4 text-blue-600"
-              />
-              <label
-                htmlFor="sound-switch"
-                className="ml-2 text-gray-700 select-none"
-              >
-                朗读声音 {soundEnabled ? "开" : "关"}
-              </label>
-            </div>
-            <table className="w-full mb-6 border">
-              <thead>
-                <tr>
-                  <th className="border px-2 py-1">步骤编号</th>
-                  <th className="border px-2 py-1">操作阶段</th>
-                  <th className="border px-2 py-1">语音提示内容</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="border px-2 py-1 text-center">
-                    {(selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车" ||
-                    (selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "天然气车"
-                      ? gasolineSteps[currentStep].code
-                      : dieselSteps[currentStep].code}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {(selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车" ||
-                    (selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "天然气车"
-                      ? gasolineSteps[currentStep].stage
-                      : dieselSteps[currentStep].stage}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {(selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "汽油车" ||
-                    (selectedTab === "before"
-                      ? fieldsBefore.energy
-                      : fieldsAfter.energy) === "天然气车"
-                      ? gasolineSteps[currentStep].tip
-                      : dieselSteps[currentStep].tip}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <div className="flex justify-between">
-              <button
-                onClick={() => setShowModal(false)}
-                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
-              >
-                关闭
-              </button>
-              <div className="flex space-x-2">
-                {currentStep > 0 && (
+            {modalStatus === "preheating" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  表示正在预热状态
+                </h3>
+                <div className="flex justify-center">
                   <button
-                    onClick={() =>
-                      setCurrentStep((prev) => Math.max(prev - 1, 0))
-                    }
-                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
                   >
-                    上一步
+                    关闭
                   </button>
-                )}
-                {(
-                  (selectedTab === "before"
-                    ? fieldsBefore.energy
-                    : fieldsAfter.energy) === "汽油车"
-                    ? currentStep < gasolineSteps.length - 1
-                    : currentStep < dieselSteps.length - 1
-                ) ? (
+                </div>
+              </>
+            )}
+            {modalStatus === "preheatDone" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  0 已经完成预热，可以执行下一步操作
+                </h3>
+                <div className="flex justify-center space-x-4">
                   <button
-                    onClick={() => setCurrentStep((prev) => prev + 1)}
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    关闭
+                  </button>
+                  <button
+                    onClick={() => {
+                      // 发送 A0015F 命令，进入下一页并显示实时检测模式 modal
+                      fetch("/api/send-tcp-command-next", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                      })
+                        .then((res) => res.json())
+                        .then((data) => {
+                          console.log("发送下一步TCP命令结果:", data);
+                          // 进入下一页逻辑，假设用 window.location.href
+                          setShowNextPageModal(true);
+                        })
+                        .catch((err) => {
+                          console.error("发送下一步TCP命令失败:", err);
+                        });
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
                     下一步
                   </button>
-                ) : (
+                </div>
+              </>
+            )}
+            {modalStatus === "normal" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  {(selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy) === "汽油车"
+                    ? "汽油车检测步骤"
+                    : (selectedTab === "before"
+                        ? fieldsBefore.energy
+                        : fieldsAfter.energy) === "天然气车"
+                    ? "天然气车检测步骤"
+                    : "柴油车检测步骤"}
+                </h3>
+                {/* 声音开关 */}
+                <div className="flex items-center mb-4">
+                  <input
+                    type="checkbox"
+                    id="sound-switch"
+                    checked={soundEnabled}
+                    onChange={() => setSoundEnabled((prev) => !prev)}
+                    className="form-checkbox h-4 w-4 text-blue-600"
+                  />
+                  <label
+                    htmlFor="sound-switch"
+                    className="ml-2 text-gray-700 select-none"
+                  >
+                    朗读声音 {soundEnabled ? "开" : "关"}
+                  </label>
+                </div>
+                <table className="w-full mb-6 border">
+                  <thead>
+                    <tr>
+                      <th className="border px-2 py-1">步骤编号</th>
+                      <th className="border px-2 py-1">操作阶段</th>
+                      <th className="border px-2 py-1">语音提示内容</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="border px-2 py-1 text-center">
+                        {(selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "汽油车" ||
+                        (selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "天然气车"
+                          ? gasolineSteps[currentStep].code
+                          : dieselSteps[currentStep].code}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {(selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "汽油车" ||
+                        (selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "天然气车"
+                          ? gasolineSteps[currentStep].stage
+                          : dieselSteps[currentStep].stage}
+                      </td>
+                      <td className="border px-2 py-1">
+                        {(selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "汽油车" ||
+                        (selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy) === "天然气车"
+                          ? gasolineSteps[currentStep].tip
+                          : dieselSteps[currentStep].tip}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="flex justify-between">
                   <button
                     onClick={() => setShowModal(false)}
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
                   >
-                    完成
+                    关闭
                   </button>
-                )}
-              </div>
-            </div>
+                  <div className="flex space-x-2">
+                    {currentStep > 0 && (
+                      <button
+                        onClick={() =>
+                          setCurrentStep((prev) => Math.max(prev - 1, 0))
+                        }
+                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                      >
+                        上一步
+                      </button>
+                    )}
+                    {(
+                      (selectedTab === "before"
+                        ? fieldsBefore.energy
+                        : fieldsAfter.energy) === "汽油车"
+                        ? currentStep < gasolineSteps.length - 1
+                        : currentStep < dieselSteps.length - 1
+                    ) ? (
+                      <button
+                        onClick={() => setCurrentStep((prev) => prev + 1)}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        下一步
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setShowModal(false)}
+                        className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                      >
+                        完成
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
