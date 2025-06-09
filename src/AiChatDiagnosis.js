@@ -247,12 +247,24 @@ function App() {
           lowIdleCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
           lowIdleO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
           lowIdleLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
-          nitrogenOxides:
-            repairLevelDetails?.detectionData?.[0]?.nitrogenOxides || null,
-          dieselSmoke:
-            repairLevelDetails?.detectionData?.[0]?.dieselSmoke || null,
-          engineCoolantTemp:
-            repairLevelDetails?.detectionData?.[0]?.engineCoolantTemp || null,
+          nitrogenOxides: highInputs.CO ? Number(highInputs.CO) : null,
+          dieselSmoke: lowInputs.CO ? Number(lowInputs.CO) : null,
+          engineCoolantTemp: highInputs.HC ? Number(highInputs.HC) : null,
+          lasthighIdleCO: highInputs.CO ? Number(highInputs.CO) : null,
+          lasthighIdleHC: highInputs.HC ? Number(highInputs.HC) : null,
+          lasthighIdleNO: highInputs.NO ? Number(highInputs.NO) : null,
+          lasthighIdleCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
+          lasthighIdleO2: highInputs.O2 ? Number(highInputs.O2) : null,
+          lasthighIdleLambda: highInputs.λ ? Number(highInputs.λ) : null,
+          lastlowIdleCO: lowInputs.CO ? Number(lowInputs.CO) : null,
+          lastlowIdleHC: lowInputs.HC ? Number(lowInputs.HC) : null,
+          lastlowIdleNO: lowInputs.NO ? Number(lowInputs.NO) : null,
+          lastlowIdleCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
+          lastlowIdleO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
+          lastlowIdleLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
+          lastnitrogenOxides: highInputs.NO ? Number(highInputs.NO) : null,
+          lastdieselSmoke: lowInputs.HC ? Number(lowInputs.HC) : null,
+          lastengineCoolantTemp: highInputs.CO2 ? Number(highInputs.CO2) : null,
         };
         console.log("发送到 117.144.93.12 的消息内容:", testMessage);
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
@@ -645,6 +657,7 @@ function App() {
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="bg-white shadow-md rounded-lg p-8">
           {/* 返回按钮 */}
+
           <button
             onClick={handleBack}
             className="mb-3 px-5 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
