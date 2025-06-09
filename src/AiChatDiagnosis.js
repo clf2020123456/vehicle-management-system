@@ -242,13 +242,69 @@ function App() {
 
         const testMessage = {
           ENTID: repairLevelDetails?.enterpriseRegNo || "", // 企业编码
-          ENTNAME: repairLevelDetails?.enterpriseName || "", // 企业名称
-          CHEPZT: selectedPlate ? selectedPlate.charAt(0) : "", // 车牌字头代码
+          ENTNAME: encodeURIComponent(repairLevelDetails?.enterpriseName || ""), // 企业名称
+          CHEPZT: (() => {
+            const prefixMap = {
+              转: 42,
+              新: 15, // ✅ 新疆
+              架: 44,
+              注: 45,
+              晋: 2,
+              京: 4,
+              津: 5,
+              冀: 6,
+              蒙: 7,
+              黑: 8,
+              吉: 9,
+              辽: 10,
+              陕: 11,
+              甘: 12,
+              宁: 13,
+              青: 14,
+              川: 16,
+              渝: 17,
+              藏: 18,
+              桂: 21,
+              粤: 22,
+              琼: 23,
+              豫: 24,
+              鄂: 25,
+              湘: 26,
+              闽: 27,
+              赣: 28,
+              沪: 29,
+              浙: 30,
+              皖: 31,
+              苏: 32,
+              鲁: 33,
+              贵: 39,
+              云: 41,
+            };
+            const prefix = selectedPlate ? selectedPlate.charAt(0) : "";
+            return prefixMap[prefix] || 0;
+          })(), // 车牌字头代码
           CHEPHM: selectedPlate || "", // 车牌号码
-          CHEZXM: repairLevelDetails?.ownerName || "", // 车主姓名
+          CHEZXM: encodeURIComponent(repairLevelDetails?.ownerName || ""), // 车主姓名
           CHEZLXFS: repairLevelDetails?.ownerContact || "", // 车主联系方式
-          CHEPYS: repairLevelDetails?.plateColor || "", // 车牌颜色代码
-          RANLLX: repairLevelDetails?.energyType || "", // 燃料类型
+          CHEPYS: (() => {
+            const colorMap = {
+              蓝牌: 1,
+              白牌: 4,
+              黑牌: 3,
+              黄绿: 6,
+              绿渐: 97,
+              其他: 9,
+            };
+            return colorMap[repairLevelDetails?.plateColor?.trim()] || 96;
+          })(), // 车牌颜色代码
+          RANLLX: (() => {
+            const fuelMap = {
+              汽油车: "A",
+              柴油车: "B",
+              天然气车: "E",
+            };
+            return fuelMap[repairLevelDetails?.energyType?.trim()] || "Z"; // 默认Z代表其他
+          })(), // 燃料类型
           JIANSCHJ: new Date().toISOString(), // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
           DENGJSHJ: repairLevelDetails?.createdAt || "", // 登记时间
           GZHMSH: faultDescription || "", // 故障描述（来自 AI）
@@ -289,7 +345,9 @@ function App() {
           ZHILHCYCYD: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后柴油车烟度（示例数据）
           ZHILHFDJLQYWD: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后发动机冷却液温度（示例数据）
 
-          EXPLANATION: explanation?.replace(/\s+/g, " ").trim() || "", // AI诊断原文（去除换行空格）
+          EXPLANATION: encodeURIComponent(
+            explanation?.replace(/\s+/g, " ").trim() || ""
+          ), // AI诊断原文（去除换行空格）
         };
 
         console.log("🟢 发送到 RabbitMQ 的消息:", testMessage);
@@ -304,9 +362,11 @@ function App() {
             "Socket closed abruptly during opening handshake"
           )
         ) {
-          alert("发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。");
+          console.error(
+            "发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。"
+          );
         } else {
-          alert("发送失败，请检查网络或联系管理员。");
+          console.error("发送失败，请检查网络或联系管理员。");
         }
       }
 
