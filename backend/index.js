@@ -456,6 +456,8 @@ const repairLevelSchema = new mongoose.Schema({
   firstRegisterDate: String,
   engineDisplacement: String,
   orderNumber: String,
+  ownerName: String, // 新增车主姓名字段
+  ownerContact: String, // 新增车主联系方式字段
   createdAt: { type: Date, default: Date.now },
 });
 const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
@@ -480,6 +482,14 @@ app.post("/api/repair-level-register", async (req, res) => {
 
     // 自动生成订单号，格式：RL + 时间戳（毫秒）
     repairData.orderNumber = "RL" + Date.now();
+
+    // 新增车主姓名和联系方式字段
+    if (repairData.ownerName) {
+      repairData.ownerName = repairData.ownerName;
+    }
+    if (repairData.ownerContact) {
+      repairData.ownerContact = repairData.ownerContact;
+    }
 
     const newRepair = new RepairLevel(repairData);
     await newRepair.save();
@@ -624,6 +634,38 @@ app.get("/api/repair-levels", async (req, res) => {
     });
   } catch (err) {
     console.error("查询维修登记异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 新增接口：根据车牌查询最新一条维修登记详情及车主姓名
+app.get("/api/repair-level-details", async (req, res) => {
+  try {
+    const { plate } = req.query;
+    if (!plate) {
+      return res.status(400).json({ success: false, message: "缺少车牌参数" });
+    }
+    const repairRecord = await RepairLevel.findOne({
+      plate: plate.trim(),
+    }).sort({ createdAt: -1 });
+    if (!repairRecord) {
+      return res
+        .status(404)
+        .json({ success: false, message: "未找到该车牌的维修登记记录" });
+    }
+    const user = await User.findById(repairRecord.userId);
+    res.json({
+      success: true,
+      data: {
+        plate: repairRecord.plate,
+        plateColor: repairRecord.plateColor,
+        energyType: repairRecord.energyType,
+        createdAt: repairRecord.createdAt,
+        ownerName: user ? user.name : null,
+      },
+    });
+  } catch (err) {
+    console.error("查询维修登记详情异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
