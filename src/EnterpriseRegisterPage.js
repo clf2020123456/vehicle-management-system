@@ -67,10 +67,10 @@ const EnterpriseRegisterPage = () => {
     const phonePattern = /^1[3-9]\d{9}$/;
     if (
       !phone ||
-      !name ||
+      !enterpriseName ||
       !password ||
       !confirmPassword ||
-      !enterpriseName ||
+      !name ||
       !enterpriseRegNo
     ) {
       setErrorMsg("请填写所有字段");
@@ -99,10 +99,10 @@ const EnterpriseRegisterPage = () => {
     try {
       const res = await apiBase.post("/api/register", {
         phone,
-        name,
+        enterpriseName,
         password,
         code: verificationCode,
-        enterpriseName,
+        name,
         enterpriseRegNo,
       });
       if (res.data.success) {
@@ -185,14 +185,14 @@ const EnterpriseRegisterPage = () => {
             </button>
           </div>
 
-          {/* 真实姓名 */}
+          {/* 联系人姓名 */}
           <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
             <span className="px-3 text-gray-500">
               <FontAwesomeIcon icon={faUser} className="w-5 h-5" />
             </span>
             <input
               type="text"
-              value={name}
+              value={enterpriseName}
               onChange={(e) => setName(e.target.value)}
               placeholder="请输入联系人姓名"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
@@ -207,7 +207,7 @@ const EnterpriseRegisterPage = () => {
             </span>
             <input
               type="text"
-              value={enterpriseName}
+              value={name}
               onChange={(e) => setEnterpriseName(e.target.value)}
               placeholder="请输入企业名称"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
