@@ -102,7 +102,7 @@ const LoginPage = () => {
               className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
               tabIndex={-1}
             >
-              {showPassword ? "🙈" : "👁️"}
+              <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
             </button>
           </div>
 

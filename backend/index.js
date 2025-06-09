@@ -422,13 +422,14 @@ db.once("open", () => {
   console.log("已连接到 MongoDB 数据库");
 });
 
-// 定义用户模型
 const userSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   password: { type: String, required: true },
   role: { type: String, default: "user" }, // 新增角色字段，默认普通用户，改为vip
   createdAt: { type: Date, default: Date.now }, // 新增注册时间字段，默认当前时间
+  enterpriseName: { type: String }, // 新增企业名称字段，非必填
+  enterpriseRegNo: { type: String }, // 新增企业工商登记号字段，非必填
 });
 const User = mongoose.model("User", userSchema);
 
