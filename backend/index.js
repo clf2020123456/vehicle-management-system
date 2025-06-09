@@ -1,3 +1,6 @@
+// 引入 RabbitMQ 发送模块
+const { sendMessage } = require("./rabbitmqSender");
+
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");

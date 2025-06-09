@@ -1,0 +1,35 @@
+const amqp = require("amqplib");
+
+const RABBITMQ_CONFIG = {
+  protocol: "amqp",
+  hostname: "117.144.93.12",
+  port: 5672,
+  username: "car-repair",
+  password: "CR@123456",
+  vhost: "car-repair",
+};
+
+const EXCHANGE_NAME = "M_INSPECTION";
+const ROUTING_KEY = "M_INSPECTION";
+
+async function sendMessage(message) {
+  try {
+    const connection = await amqp.connect(RABBITMQ_CONFIG);
+    const channel = await connection.createChannel();
+
+    await channel.assertExchange(EXCHANGE_NAME, "direct", { durable: true });
+
+    const msgBuffer = Buffer.from(JSON.stringify(message), "utf-8");
+    channel.publish(EXCHANGE_NAME, ROUTING_KEY, msgBuffer);
+
+    await channel.close();
+    await connection.close();
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to send message to RabbitMQ:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+module.exports = { sendMessage };
