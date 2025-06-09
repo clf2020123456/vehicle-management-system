@@ -6,6 +6,7 @@ import apiBase from "./env/apiBase";
 
 const LoginPage = () => {
   const [phone, setPhone] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [loginSuccess, setLoginSuccess] = useState(false);
@@ -79,17 +80,25 @@ const LoginPage = () => {
           </div>
 
           {/* 密码 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-6">
+          <div className="relative flex items-center border-b-2 border-gray-200 py-2 mb-6">
             <span className="px-3 text-gray-500">
               <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="请输入密码"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+              tabIndex={-1}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
           </div>
 
           {/* 提示信息 */}
