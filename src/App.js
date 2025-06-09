@@ -10,6 +10,7 @@ import Layout from "./Layout";
 import RegisterPage from "./RegisterPage";
 import EnterpriseRegisterPage from "./EnterpriseRegisterPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
+import Dashboard from "./Dashboard";
 import Inspection from "./Inspection";
 import InspectionList from "./InspectionList";
 import StoreManagement from "./StoreManagement";

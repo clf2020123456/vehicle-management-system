@@ -8,6 +8,7 @@ const DeviceManagement = () => {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [serialPortModalOpen, setSerialPortModalOpen] = useState(false);
   const [deviceList, setDeviceList] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;

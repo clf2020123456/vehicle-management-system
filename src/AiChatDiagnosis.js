@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { jsPDF } from "jspdf";
 import Chart from "chart.js/auto";
 import apiBase from "./env/apiBase";
 
