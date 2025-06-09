@@ -7,29 +7,122 @@ const Inspection = () => {
   const [plateNumber, setPlateNumber] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const fetchData = async (plate = "") => {
+  const fetchData = async (plate = "", pageNum = 1) => {
     try {
       const response = await API_BASE.get("/api/repair-levels", {
-        params: { plate },
+        params: { plate, page: pageNum, pageSize },
       });
       if (response.data && response.data.success) {
         setData(response.data.data);
+        setPage(response.data.pagination.page);
+        setTotalPages(response.data.pagination.totalPages);
       } else {
         setData([]);
+        setTotalPages(1);
       }
     } catch (error) {
       console.error("获取维修登记数据失败:", error);
       setData([]);
+      setTotalPages(1);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    fetchData("", 1);
   }, []);
 
   const handleSearch = () => {
-    fetchData(plateNumber);
+    setPage(1);
+    fetchData(plateNumber, 1);
+  };
+
+  const handlePageClick = (pageNum) => {
+    if (pageNum !== page && pageNum >= 1 && pageNum <= totalPages) {
+      setPage(pageNum);
+      fetchData(plateNumber, pageNum);
+    }
+  };
+
+  const renderPageNumbers = () => {
+    const pages = [];
+    const maxPageButtons = 5;
+    let startPage = Math.max(1, page - Math.floor(maxPageButtons / 2));
+    let endPage = startPage + maxPageButtons - 1;
+
+    if (endPage > totalPages) {
+      endPage = totalPages;
+      startPage = Math.max(1, endPage - maxPageButtons + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(
+        <span
+          key={i}
+          className={`cursor-pointer px-2 py-1 border rounded ${
+            i === page
+              ? "bg-blue-100 text-blue-700"
+              : "hover:bg-gray-200 text-gray-700"
+          }`}
+          onClick={() => handlePageClick(i)}
+        >
+          {i}
+        </span>
+      );
+    }
+
+    if (startPage > 1) {
+      pages.unshift(
+        <span
+          key="start-ellipsis"
+          className="px-2 py-1 border rounded cursor-default"
+        >
+          ...
+        </span>
+      );
+      pages.unshift(
+        <span
+          key={1}
+          className={`cursor-pointer px-2 py-1 border rounded ${
+            page === 1
+              ? "bg-blue-100 text-blue-700"
+              : "hover:bg-gray-200 text-gray-700"
+          }`}
+          onClick={() => handlePageClick(1)}
+        >
+          1
+        </span>
+      );
+    }
+
+    if (endPage < totalPages) {
+      pages.push(
+        <span
+          key="end-ellipsis"
+          className="px-2 py-1 border rounded cursor-default"
+        >
+          ...
+        </span>
+      );
+      pages.push(
+        <span
+          key={totalPages}
+          className={`cursor-pointer px-2 py-1 border rounded ${
+            page === totalPages
+              ? "bg-blue-100 text-blue-700"
+              : "hover:bg-gray-200 text-gray-700"
+          }`}
+          onClick={() => handlePageClick(totalPages)}
+        >
+          {totalPages}
+        </span>
+      );
+    }
+
+    return pages;
   };
 
   return (
@@ -93,13 +186,7 @@ const Inspection = () => {
 
       {/* 分页 */}
       <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2">
-        <span className="cursor-pointer px-2 py-1 border rounded bg-blue-100 text-blue-700">
-          1
-        </span>
-        <span className="cursor-pointer px-2 py-1 border rounded">2</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">3</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">...</span>
-        <span className="cursor-pointer px-2 py-1 border rounded">17360</span>
+        {renderPageNumbers()}
       </div>
 
       {/* 弹出详情模态框 */}

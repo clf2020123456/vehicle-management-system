@@ -581,14 +581,31 @@ app.post("/api/reset-password", async (req, res) => {
 app.get("/api/repair-levels", async (req, res) => {
   console.log("收到 /api/repair-levels 请求，查询参数：", req.query);
   try {
-    const { plate } = req.query;
+    const { plate, page = 1, pageSize = 10 } = req.query;
     let query = {};
     if (plate) {
       const normalized = plate.trim();
       query.plate = { $regex: `^${normalized}$`, $options: "i" }; // 宽松匹配
     }
-    const repairLevels = await RepairLevel.find(query).sort({ createdAt: -1 });
-    res.json({ success: true, data: repairLevels });
+    const pageNum = parseInt(page, 10);
+    const sizeNum = parseInt(pageSize, 10);
+
+    const totalCount = await RepairLevel.countDocuments(query);
+    const repairLevels = await RepairLevel.find(query)
+      .sort({ createdAt: -1 })
+      .skip((pageNum - 1) * sizeNum)
+      .limit(sizeNum);
+
+    res.json({
+      success: true,
+      data: repairLevels,
+      pagination: {
+        total: totalCount,
+        page: pageNum,
+        pageSize: sizeNum,
+        totalPages: Math.ceil(totalCount / sizeNum),
+      },
+    });
   } catch (err) {
     console.error("查询维修登记异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
