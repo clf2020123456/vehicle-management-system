@@ -370,6 +370,61 @@ ${lowData}
         pdfId: newPdfRecord._id,
       });
     });
+
+    // 新增：保存检测数据到 repairlevels 的 detectionData 数组
+    if (req.body.highSpeedInputs && req.body.lowSpeedInputs) {
+      const detectionEntry = {
+        highCO: req.body.highSpeedInputs.CO
+          ? Number(req.body.highSpeedInputs.CO)
+          : null,
+        highHC: req.body.highSpeedInputs.HC
+          ? Number(req.body.highSpeedInputs.HC)
+          : null,
+        highNO: req.body.highSpeedInputs.NO
+          ? Number(req.body.highSpeedInputs.NO)
+          : null,
+        highCO2: req.body.highSpeedInputs.CO2
+          ? Number(req.body.highSpeedInputs.CO2)
+          : null,
+        highO2: req.body.highSpeedInputs.O2
+          ? Number(req.body.highSpeedInputs.O2)
+          : null,
+        highLambda: req.body.highSpeedInputs.λ
+          ? Number(req.body.highSpeedInputs.λ)
+          : null,
+        lowCO: req.body.lowSpeedInputs.CO
+          ? Number(req.body.lowSpeedInputs.CO)
+          : null,
+        lowHC: req.body.lowSpeedInputs.HC
+          ? Number(req.body.lowSpeedInputs.HC)
+          : null,
+        lowNO: req.body.lowSpeedInputs.NO
+          ? Number(req.body.lowSpeedInputs.NO)
+          : null,
+        lowCO2: req.body.lowSpeedInputs.CO2
+          ? Number(req.body.lowSpeedInputs.CO2)
+          : null,
+        lowO2: req.body.lowSpeedInputs.O2
+          ? Number(req.body.lowSpeedInputs.O2)
+          : null,
+        lowLambda: req.body.lowSpeedInputs.λ
+          ? Number(req.body.lowSpeedInputs.λ)
+          : null,
+        nitrogenOxides: req.body.nitrogenOxides
+          ? Number(req.body.nitrogenOxides)
+          : null,
+        dieselSmoke: req.body.dieselSmoke ? Number(req.body.dieselSmoke) : null,
+        engineCoolantTemp: req.body.engineCoolantTemp
+          ? Number(req.body.engineCoolantTemp)
+          : null,
+        detectionTime: new Date(),
+      };
+
+      await RepairLevel.updateOne(
+        { plate: req.body.plate },
+        { $push: { detectionData: detectionEntry } }
+      );
+    }
   } catch (error) {
     console.error("Error processing evaluation and PDF generation:", error);
     res
