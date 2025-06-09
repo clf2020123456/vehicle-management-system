@@ -169,7 +169,26 @@ const Inspection = () => {
                 <td className="p-2">{row.engineNo}</td>
                 <td className="p-2">{row.model}</td>
                 <td className="p-2">{row.year}</td>
-                <td className="p-2">{row.energyType}</td>
+                <td className="p-2">
+                  {row.energyType === "汽油车" && (
+                    <span className="text-yellow-600 font-semibold">
+                      {row.energyType}
+                    </span>
+                  )}
+                  {row.energyType === "天然气" && (
+                    <span className="text-green-600 font-semibold">
+                      {row.energyType}
+                    </span>
+                  )}
+                  {row.energyType === "柴油车" && (
+                    <span className="text-blue-600 font-semibold">
+                      {row.energyType}
+                    </span>
+                  )}
+                  {!["汽油车", "天然气", "柴油车"].includes(row.energyType) && (
+                    <span>{row.energyType}</span>
+                  )}
+                </td>
                 <td className="p-2">
                   <button
                     className="px-2 py-1 text-blue-600 hover:underline"
