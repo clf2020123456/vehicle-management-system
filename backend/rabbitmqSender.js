@@ -22,7 +22,14 @@ async function sendMessage(message) {
     const msgString = JSON.stringify(message);
     console.log("发送到 117.144.93.12 的消息内容:", msgString);
     const msgBuffer = Buffer.from(msgString, "utf-8");
-    channel.publish(EXCHANGE_NAME, ROUTING_KEY, msgBuffer);
+    const publishResult = channel.publish(
+      EXCHANGE_NAME,
+      ROUTING_KEY,
+      msgBuffer
+    );
+    if (!publishResult) {
+      console.warn("RabbitMQ publish returned false, message may be buffered");
+    }
 
     await channel.close();
     await connection.close();
@@ -30,6 +37,7 @@ async function sendMessage(message) {
     return { success: true };
   } catch (error) {
     console.error("Failed to send message to RabbitMQ:", error);
+    console.error(error.stack);
     return { success: false, error: error.message };
   }
 }
