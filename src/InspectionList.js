@@ -236,40 +236,25 @@ const InspectionList = () => {
   const handlePlateChange = (e) => {
     const plate = e.target.value.trim();
     setSelectedPlate(plate);
-    fetch(`${API_BASE}/api/repair-levels?plate=${encodeURIComponent(plate)}`)
-      .then(async (res) => {
-        if (!res.ok) {
-          const text = await res.text();
-          throw new Error(`HTTP ${res.status}: ${text}`);
-        }
-        return res.json();
-      })
-      .then((data) => {
-        console.log("repair-levels 接口返回数据:", data);
-        if (data.success && data.data && data.data.length > 0) {
-          const latest = data.data[0];
-          const baseFields = {
-            plate: latest.plate || "",
-            vin: latest.vin || "",
-            engine: latest.engineNo || "",
-            model: latest.model || "",
-            year: latest.year || "",
-            mileage: latest.mileage || "",
-            energy: latest.energyType || "",
-            drive: latest.driveType || "",
-          };
-          setFieldsBefore(baseFields);
-          setFieldsAfter(baseFields);
-        } else {
-          setFieldsBefore((prev) => ({ ...defaultFields, plate }));
-          setFieldsAfter((prev) => ({ ...defaultFields, plate }));
-        }
-      })
-      .catch((err) => {
-        console.error("获取维修登记数据失败:", err);
-        setFieldsBefore((prev) => ({ ...defaultFields, plate }));
-        setFieldsAfter((prev) => ({ ...defaultFields, plate }));
-      });
+    // 从 plateOptions 中找到对应的完整信息
+    const selectedInfo = plateOptions.find((item) => item.plate === plate);
+    if (selectedInfo) {
+      const baseFields = {
+        plate: selectedInfo.plate || "",
+        vin: selectedInfo.vin || "",
+        engine: selectedInfo.engineNo || "",
+        model: selectedInfo.model || "",
+        year: selectedInfo.year || "",
+        mileage: selectedInfo.mileage || "",
+        energy: selectedInfo.energyType || "",
+        drive: selectedInfo.driveType || "",
+      };
+      setFieldsBefore(baseFields);
+      setFieldsAfter(baseFields);
+    } else {
+      setFieldsBefore((prev) => ({ ...defaultFields, plate }));
+      setFieldsAfter((prev) => ({ ...defaultFields, plate }));
+    }
   };
 
   // 组件加载时请求车牌列表
