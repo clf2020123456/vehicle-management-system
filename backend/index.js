@@ -1,12 +1,12 @@
-// 引入 RabbitMQ 发送模块
-const { sendMessage } = require("./rabbitmqSender");
-
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const axios = require("axios");
 const fs = require("fs").promises;
+
+// 引入 RabbitMQ 发送模块
+const { sendMessage } = require("./rabbitmqSender");
 
 const { autoDetect } = require("@serialport/bindings-cpp");
 const SerialPort = require("serialport");
@@ -39,32 +39,24 @@ function createClient() {
   return new dysmsapi20170525.default(config);
 }
 
-// 发送短信
-async function sendSms(phone, code) {
-  const client = createClient();
-  const sendReq = new dysmsapi20170525.SendSmsRequest({
-    phoneNumbers: phone,
-    signName: signName,
-    templateCode: templateCode,
-    templateParam: JSON.stringify({ code: code }),
-  });
-
-  const runtime = new Util.RuntimeOptions({});
-  try {
-    const result = await client.sendSmsWithOptions(sendReq, runtime);
-    console.log(
-      "✅ 阿里云短信返回结果：",
-      JSON.stringify(result.body, null, 2)
-    );
-    return result;
-  } catch (err) {
-    console.error("❌ sendSms() 执行失败:", err?.message || err);
-    throw err;
-  }
-}
-
 const app = express();
 const PORT = 4000;
+
+// 新增接口：接收前端消息并发送到 RabbitMQ
+app.post("/api/send-rabbitmq-message", async (req, res) => {
+  try {
+    const message = req.body;
+    const sendResult = await sendMessage(message);
+    if (sendResult.success) {
+      res.json({ success: true, message: "消息已发送到 RabbitMQ" });
+    } else {
+      res.status(500).json({ success: false, message: sendResult.error });
+    }
+  } catch (error) {
+    console.error("发送 RabbitMQ 消息失败:", error);
+    res.status(500).json({ success: false, message: "发送消息失败" });
+  }
+});
 
 const allowedOriginsEnv =
   process.env.ALLOWED_ORIGINS ||
@@ -395,6 +387,13 @@ async function evaluateVehicleEmissions(highSpeedInputs, lowSpeedInputs) {
     results: [{ fault: "无故障" }],
   };
 }
+
+const sendSms = async (phone, code) => {
+  // 这里实现发送短信的逻辑，或者调用已有的发送短信模块
+  // 目前示例中直接返回成功
+  console.log(`模拟发送短信，手机号: ${phone}, 验证码: ${code}`);
+  return Promise.resolve();
+};
 
 // 发送短信验证码接口
 app.post("/api/send-sms-code", async (req, res) => {

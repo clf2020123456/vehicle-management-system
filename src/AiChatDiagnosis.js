@@ -77,6 +77,21 @@ function App() {
         setResult("网络信号📶不好，请换个环境再试试");
       }
 
+      // 新增：调用后端接口发送消息到 RabbitMQ
+      try {
+        const testMessage = {
+          plate: selectedPlate,
+          highSpeedInputs: highInputs,
+          lowSpeedInputs: lowInputs,
+          userId: localStorage.getItem("loginUser"),
+          timestamp: new Date().toISOString(),
+        };
+        await apiBase.post("/api/send-rabbitmq-message", testMessage);
+        console.log("✅ 测试消息已发送到 RabbitMQ");
+      } catch (err) {
+        console.error("❌ 发送测试消息到 RabbitMQ 失败:", err);
+      }
+
       // 新增：使用 jsPDF 在前端生成 PDF 并上传到后端保存
       try {
         const { jsPDF } = await import("jspdf");
