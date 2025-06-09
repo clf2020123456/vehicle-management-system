@@ -139,11 +139,35 @@ function App() {
       // 新增：调用后端接口发送消息到 RabbitMQ
       try {
         const testMessage = {
-          plate: selectedPlate,
-          highSpeedInputs: highInputs,
-          lowSpeedInputs: lowInputs,
-          userId: localStorage.getItem("loginUser"),
-          timestamp: new Date().toISOString(),
+          enterpriseRegNo: repairLevelDetails?.enterpriseRegNo || "",
+          enterpriseName: repairLevelDetails?.enterpriseName || "",
+          platePrefixCode: selectedPlate ? selectedPlate.charAt(0) : "",
+          plateNumber: selectedPlate || "",
+          ownerName: repairLevelDetails?.ownerName || "",
+          ownerContact: repairLevelDetails?.ownerContact || "",
+          plateColor: repairLevelDetails?.plateColor || "",
+          fuelType: repairLevelDetails?.energyType || "",
+          detectionTime: new Date().toISOString(),
+          registrationTime: repairLevelDetails?.createdAt || "",
+          faultDescription: result || "",
+          highIdleCO: highInputs.CO ? Number(highInputs.CO) : null,
+          highIdleHC: highInputs.HC ? Number(highInputs.HC) : null,
+          highIdleNO: highInputs.NO ? Number(highInputs.NO) : null,
+          highIdleCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
+          highIdleO2: highInputs.O2 ? Number(highInputs.O2) : null,
+          highIdleLambda: highInputs.λ ? Number(highInputs.λ) : null,
+          lowIdleCO: lowInputs.CO ? Number(lowInputs.CO) : null,
+          lowIdleHC: lowInputs.HC ? Number(lowInputs.HC) : null,
+          lowIdleNO: lowInputs.NO ? Number(lowInputs.NO) : null,
+          lowIdleCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
+          lowIdleO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
+          lowIdleLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
+          nitrogenOxides:
+            repairLevelDetails?.detectionData?.[0]?.nitrogenOxides || null,
+          dieselSmoke:
+            repairLevelDetails?.detectionData?.[0]?.dieselSmoke || null,
+          engineCoolantTemp:
+            repairLevelDetails?.detectionData?.[0]?.engineCoolantTemp || null,
         };
         console.log("发送到 117.144.93.12 的消息内容:", testMessage);
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
