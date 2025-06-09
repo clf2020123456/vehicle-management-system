@@ -5,6 +5,8 @@ import {
   faLock,
   faPhone,
   faKey,
+  faEye,
+  faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import apiBase from "./env/apiBase";
@@ -150,7 +152,7 @@ const ForgotPasswordPage = () => {
               className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
               tabIndex={-1}
             >
-              {showPassword ? "🙈" : "👁️"}
+              <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
             </button>
           </div>
 
@@ -172,7 +174,9 @@ const ForgotPasswordPage = () => {
               className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
               tabIndex={-1}
             >
-              {showConfirmPassword ? "🙈" : "👁️"}
+              <FontAwesomeIcon
+                icon={showConfirmPassword ? faEyeSlash : faEye}
+              />
             </button>
           </div>
 
