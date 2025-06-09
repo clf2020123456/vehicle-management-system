@@ -24,13 +24,29 @@ function App() {
   const [selectedPlate, setSelectedPlate] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const plateOptions = [
+  const [plateOptions, setPlateOptions] = React.useState([
     { label: "请选择车牌", value: "" },
-    { label: "粤A12345", value: "粤A12345" },
-    { label: "沪B67890", value: "沪B67890" },
-    { label: "京C88888", value: "京C88888" },
-    { label: "浙D00001", value: "浙D00001" },
-  ];
+  ]);
+
+  React.useEffect(() => {
+    const fetchPlates = async () => {
+      try {
+        const response = await apiBase.get("/api/plates");
+        if (response.data.success && Array.isArray(response.data.data)) {
+          const options = response.data.data
+            .map((item) => item.plate)
+            .filter((plate) => plate && plate.trim() !== "")
+            .map((plate) => ({ label: plate, value: plate }));
+          setPlateOptions([{ label: "请选择车牌", value: "" }, ...options]);
+        } else {
+          console.error("获取车牌列表失败，返回数据格式错误");
+        }
+      } catch (error) {
+        console.error("获取车牌列表异常:", error);
+      }
+    };
+    fetchPlates();
+  }, []);
 
   const descriptions = {
     CO: "一氧化碳浓度 (% v/v)",
