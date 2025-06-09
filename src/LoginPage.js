@@ -47,6 +47,8 @@ const LoginPage = () => {
             navigate("/user-home/user-tab");
           } else if (res.data.role === "enterprise_user") {
             navigate("/user-home/enterprise-tab");
+          } else if (res.data.role === "vip") {
+            navigate("/user-home/enterprise-tab");
           } else {
             navigate("/user-home");
           }
