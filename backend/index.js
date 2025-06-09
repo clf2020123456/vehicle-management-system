@@ -662,6 +662,7 @@ app.get("/api/repair-level-details", async (req, res) => {
         energyType: repairRecord.energyType,
         createdAt: repairRecord.createdAt,
         ownerName: user ? user.name : null,
+        ownerContact: repairRecord.ownerContact || null,
       },
     });
   } catch (err) {

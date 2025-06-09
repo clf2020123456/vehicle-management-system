@@ -22,6 +22,7 @@ function App() {
   });
   const [result, setResult] = useState("");
   const [selectedPlate, setSelectedPlate] = useState("");
+  const [repairLevelDetails, setRepairLevelDetails] = useState(null);
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [plateOptions, setPlateOptions] = React.useState([
@@ -529,6 +530,19 @@ function App() {
               ))}
             </select>
           </div>
+          {repairLevelDetails && (
+            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-900">
+              <h3 className="text-lg font-semibold mb-2">车辆登记信息</h3>
+              <p>
+                登记时间:{" "}
+                {new Date(repairLevelDetails.createdAt).toLocaleString()}
+              </p>
+              <p>车主姓名: {repairLevelDetails.ownerName || "-"}</p>
+              <p>车主联系方式: {repairLevelDetails.ownerContact || "-"}</p>
+              <p>车牌颜色: {repairLevelDetails.plateColor || "-"}</p>
+              <p>燃料类型: {repairLevelDetails.energyType || "-"}</p>
+            </div>
+          )}
           <div className="space-y-6">
             {[
               {
