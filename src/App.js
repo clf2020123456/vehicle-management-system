@@ -22,6 +22,8 @@ import UserManagement from "./UserManagement";
 import OtherPlatform from "./OtherPlatform";
 import UserHomePage from "./UserHomePage";
 import RepairLevelRegister from "./RepairLevelRegister";
+import UserHomePagePersonal from "./user-home/UserHomePagePersonal";
+import UserHomePageEnterprise from "./user-home/UserHomePageEnterprise";
 
 function isAuthenticated() {
   // 这里简单示例，实际项目中应根据认证状态判断
@@ -51,7 +53,7 @@ function App() {
         index: true,
         element: React.createElement(PrivateRoute, {
           element: React.createElement(Navigate, {
-            to: "/user-home",
+            to: "/user-home/user-tab",
             replace: true,
           }),
         }),
@@ -69,9 +71,15 @@ function App() {
         element: React.createElement(ForgotPasswordPage),
       }),
       React.createElement(Route, {
-        path: "/user-home",
+        path: "/user-home/user-tab",
         element: React.createElement(PrivateRoute, {
-          element: React.createElement(UserHomePage),
+          element: React.createElement(UserHomePagePersonal),
+        }),
+      }),
+      React.createElement(Route, {
+        path: "/user-home/enterprise-tab",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(UserHomePageEnterprise),
         }),
       }),
       React.createElement(Route, {
