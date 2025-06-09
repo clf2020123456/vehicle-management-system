@@ -102,7 +102,11 @@ const RegisterPage = () => {
         }, 1500);
       } else {
         setRegisterSuccess(false);
-        setErrorMsg(res.data.message || "注册失败");
+        if (res.data.message === "手机号已注册") {
+          setErrorMsg("该手机号已被注册，请直接登录或使用其他手机号");
+        } else {
+          setErrorMsg(res.data.message || "注册失败");
+        }
       }
     } catch (err) {
       setRegisterSuccess(false);

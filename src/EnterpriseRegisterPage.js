@@ -113,11 +113,23 @@ const EnterpriseRegisterPage = () => {
         }, 1500);
       } else {
         setRegisterSuccess(false);
-        setErrorMsg(res.data.message || "注册失败");
+        if (res.data.message === "手机号已注册") {
+          setErrorMsg("该手机号已被注册，请直接登录或使用其他手机号");
+        } else {
+          setErrorMsg(res.data.message || "注册失败");
+        }
       }
     } catch (err) {
       setRegisterSuccess(false);
-      setErrorMsg("网络错误，请稍后重试");
+      if (
+        err.response &&
+        err.response.data &&
+        err.response.data.message === "手机号已注册"
+      ) {
+        setErrorMsg("该手机号已被注册，请直接登录或使用其他手机号");
+      } else {
+        setErrorMsg("网络错误，请稍后重试");
+      }
     }
   };
 
