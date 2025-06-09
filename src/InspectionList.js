@@ -138,6 +138,9 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 倒计时状态，初始为0，>0时显示倒计时UI
+  const [countdown, setCountdown] = useState(0);
+
   // 声音开关，默认开启
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -422,8 +425,39 @@ const InspectionList = () => {
                   energy === "汽油车" ||
                   energy === "天然气车"
                 ) {
-                  setShowModal(true);
-                  setCurrentStep(0);
+                  if (energy === "柴油车") {
+                    // 显示倒计时3秒
+                    setCountdown(3);
+                    // 倒计时结束后显示modal并发送TCP命令
+                    const countdownInterval = setInterval(() => {
+                      setCountdown((prev) => {
+                        if (prev <= 1) {
+                          clearInterval(countdownInterval);
+                          setCountdown(0);
+                          setShowModal(true);
+                          setCurrentStep(0);
+                          fetch("/api/send-tcp-command", {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "application/json",
+                            },
+                          })
+                            .then((res) => res.json())
+                            .then((data) => {
+                              console.log("发送TCP命令结果:", data);
+                            })
+                            .catch((err) => {
+                              console.error("发送TCP命令失败:", err);
+                            });
+                          return 0;
+                        }
+                        return prev - 1;
+                      });
+                    }, 1000);
+                  } else {
+                    setShowModal(true);
+                    setCurrentStep(0);
+                  }
                 } else {
                   // 其他能源类型可在此扩展
                 }
@@ -435,6 +469,16 @@ const InspectionList = () => {
           </div>
         </div>
       </div>
+      {/* 倒计时 Modal */}
+      {countdown > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
+            <h3 className="text-2xl font-bold mb-4">倒计时</h3>
+            <div className="text-6xl font-bold text-blue-600">{countdown}</div>
+            <div className="mt-4 text-gray-700">检测即将开始，请稍候...</div>
+          </div>
+        </div>
+      )}
       {/* 检测步骤 Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">

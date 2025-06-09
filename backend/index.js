@@ -1045,6 +1045,35 @@ app.get("/api/ai-chat-diagnosis-pdfs", async (req, res) => {
   }
 });
 
+// 新增接口：发送 TCP 命令 "A15F" 到 8099 端口设备
+app.post("/api/send-tcp-command", (req, res) => {
+  const commandHex = "A15F";
+  const commandBuffer = Buffer.from(commandHex, "hex");
+
+  // 连接到本地 TCP 服务器 8099 端口，发送命令
+  const client = new net.Socket();
+  client.connect(8099, "127.0.0.1", () => {
+    console.log("连接到 TCP 服务器，发送命令:", commandHex);
+    client.write(commandBuffer);
+    console.log('已发送命令 "A15F"');
+  });
+
+  client.on("data", (data) => {
+    console.log("收到 TCP 服务器响应:", data.toString("hex").toUpperCase());
+    client.destroy(); // 关闭连接
+    res.json({ success: true, message: "命令发送成功" });
+  });
+
+  client.on("error", (err) => {
+    console.error("TCP 连接错误:", err);
+    res.status(500).json({ success: false, message: "TCP 连接错误" });
+  });
+
+  client.on("close", () => {
+    console.log("TCP 连接关闭");
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
