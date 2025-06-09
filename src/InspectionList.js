@@ -275,19 +275,15 @@ const InspectionList = () => {
   // 组件加载时请求车牌列表
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/plates`)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((data) => {
-        if (data.success && data.data) {
-          setPlateOptions(data.data);
-          if (data.data.length > 0) {
-            setSelectedPlate(data.data[0].plate);
-            handlePlateChange({ target: { value: data.data[0].plate } });
+    API_BASE.get("/api/plates")
+      .then((response) => {
+        if (response.data && response.data.success) {
+          setPlateOptions(response.data.data);
+          if (response.data.data.length > 0) {
+            setSelectedPlate(response.data.data[0].plate);
+            handlePlateChange({
+              target: { value: response.data.data[0].plate },
+            });
           }
         }
       })
@@ -435,13 +431,9 @@ const InspectionList = () => {
               onChange={handlePlateChange}
               className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
             >
-              {plateOptions.map((option) => (
-                <option
-                  key={`${option.plate}-${option.plateColor}`}
-                  value={option.plate}
-                >
-                  {option.plate}{" "}
-                  {option.plateColor ? `(${option.plateColor})` : ""}
+              {plateOptions.map(({ plate, plateColor }) => (
+                <option key={`${plate}-${plateColor}`} value={plate}>
+                  {plate} {plateColor ? `(${plateColor})` : ""}
                 </option>
               ))}
             </select>
