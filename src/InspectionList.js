@@ -289,75 +289,51 @@ const InspectionList = () => {
     <div className="space-y-4">
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">车牌号：</label>
-        <input
-          type="text"
-          value={fields.plate}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.plate}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">VIN：</label>
-        <input
-          type="text"
-          value={fields.vin}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.vin}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">发动机号：</label>
-        <input
-          type="text"
-          value={fields.engine}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.engine}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">车型：</label>
-        <input
-          type="text"
-          value={fields.model}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.model}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">年份：</label>
-        <input
-          type="text"
-          value={fields.year}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.year}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">行驶里程：</label>
-        <input
-          type="text"
-          value={fields.mileage}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.mileage}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">能源类型：</label>
-        <input
-          type="text"
-          value={fields.energy}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.energy}
+        </div>
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">驱动类型：</label>
-        <input
-          type="text"
-          value={fields.drive}
-          readOnly
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
-        />
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+          {fields.drive}
+        </div>
       </div>
     </div>
   );
