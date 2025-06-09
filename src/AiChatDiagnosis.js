@@ -101,10 +101,27 @@ function App() {
     }
     setLoading(true);
     try {
+      // 构造检测数据对象，字段名与后端 detectionData 数组字段对应
+      const detectionData = {
+        highCO: highInputs.CO ? Number(highInputs.CO) : null,
+        highHC: highInputs.HC ? Number(highInputs.HC) : null,
+        highNO: highInputs.NO ? Number(highInputs.NO) : null,
+        highCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
+        highO2: highInputs.O2 ? Number(highInputs.O2) : null,
+        highLambda: highInputs.λ ? Number(highInputs.λ) : null,
+        lowCO: lowInputs.CO ? Number(lowInputs.CO) : null,
+        lowHC: lowInputs.HC ? Number(lowInputs.HC) : null,
+        lowNO: lowInputs.NO ? Number(lowInputs.NO) : null,
+        lowCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
+        lowO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
+        lowLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
+      };
+
       const response = await apiBase.post("/api/evaluate-and-generate-pdf", {
         plate: selectedPlate,
         highSpeedInputs: highInputs,
         lowSpeedInputs: lowInputs,
+        detectionData: detectionData,
         userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
       });
       const data = response.data;
