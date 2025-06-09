@@ -69,6 +69,31 @@ function App() {
     setSelectedPlate(e.target.value);
   };
 
+  React.useEffect(() => {
+    if (!selectedPlate) {
+      setRepairLevelDetails(null);
+      return;
+    }
+    const fetchRepairLevelDetails = async () => {
+      try {
+        console.log("调用 /api/repair-level-details，车牌号:", selectedPlate);
+        const response = await apiBase.get("/api/repair-level-details", {
+          params: { plate: selectedPlate },
+        });
+        console.log("接口返回数据:", response.data);
+        if (response.data.success) {
+          setRepairLevelDetails(response.data.data);
+        } else {
+          setRepairLevelDetails(null);
+        }
+      } catch (error) {
+        console.error("获取维修登记详情失败:", error);
+        setRepairLevelDetails(null);
+      }
+    };
+    fetchRepairLevelDetails();
+  }, [selectedPlate]);
+
   const handleSubmit = async () => {
     if (!selectedPlate) {
       alert("请选择车牌号后再发送");
