@@ -145,7 +145,6 @@ const InspectionList = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   // 语音播报
-  const [voiceList, setVoiceList] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
 
   // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式

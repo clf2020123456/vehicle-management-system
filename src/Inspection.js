@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import InspectionDetailModal from "./components/InspectionDetailModal"; // 确保路径正确
-import axios from "axios";
 import API_BASE from "./env/apiBase";
 
 const Inspection = () => {

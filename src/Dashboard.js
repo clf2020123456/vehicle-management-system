@@ -12,11 +12,4 @@ const Dashboard = () => {
   );
 };
 
-const Card = ({ title, value }) => (
-  <div className="bg-white shadow rounded p-6">
-    <h3 className="text-gray-600 text-sm">{title}</h3>
-    <p className="text-3xl font-bold mt-2">{value}</p>
-  </div>
-);
-
 export default Dashboard;
