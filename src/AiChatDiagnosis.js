@@ -223,6 +223,23 @@ function App() {
 
       // 新增：调用后端接口发送消息到 RabbitMQ
       try {
+        const data = response.data;
+
+        // 获取原始 DeepSeek 回复
+        const explanation = data.aiExplanation || "";
+
+        // 去掉换行、空格
+        const cleanedExplanation = explanation.replace(/\s+/g, " ").trim();
+
+        // 简化版本用于 UI 展示
+        const faultDescription =
+          cleanedExplanation.replace(/\*/g, "") ||
+          data.results?.[0]?.fault?.replace(/^\d+\./, "") ||
+          data.message ||
+          "网络信号📶不好，请换个环境再试试";
+
+        setResult(faultDescription);
+
         const testMessage = {
           enterpriseRegNo: repairLevelDetails?.enterpriseRegNo || "",
           enterpriseName: repairLevelDetails?.enterpriseName || "",
@@ -265,6 +282,7 @@ function App() {
           lastnitrogenOxides: highInputs.NO ? Number(highInputs.NO) : null,
           lastdieselSmoke: lowInputs.HC ? Number(lowInputs.HC) : null,
           lastengineCoolantTemp: highInputs.CO2 ? Number(highInputs.CO2) : null,
+          explanation: cleanedExplanation,
         };
         console.log("发送到 117.144.93.12 的消息内容:", testMessage);
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
