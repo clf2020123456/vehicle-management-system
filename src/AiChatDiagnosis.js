@@ -241,54 +241,73 @@ function App() {
         setResult(faultDescription);
 
         const testMessage = {
-          enterpriseRegNo: repairLevelDetails?.enterpriseRegNo || "",
-          enterpriseName: repairLevelDetails?.enterpriseName || "",
-          platePrefixCode: selectedPlate ? selectedPlate.charAt(0) : "",
-          plateNumber: selectedPlate || "",
-          ownerName: repairLevelDetails?.ownerName || "",
-          ownerContact: repairLevelDetails?.ownerContact || "",
-          plateColor: repairLevelDetails?.plateColor || "",
-          fuelType: repairLevelDetails?.energyType || "",
-          detectionTime: new Date().toISOString(),
-          registrationTime: repairLevelDetails?.createdAt || "",
-          faultDescription: result || "",
-          highIdleCO: highInputs.CO ? Number(highInputs.CO) : null,
-          highIdleHC: highInputs.HC ? Number(highInputs.HC) : null,
-          highIdleNO: highInputs.NO ? Number(highInputs.NO) : null,
-          highIdleCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
-          highIdleO2: highInputs.O2 ? Number(highInputs.O2) : null,
-          highIdleLambda: highInputs.λ ? Number(highInputs.λ) : null,
-          lowIdleCO: lowInputs.CO ? Number(lowInputs.CO) : null,
-          lowIdleHC: lowInputs.HC ? Number(lowInputs.HC) : null,
-          lowIdleNO: lowInputs.NO ? Number(lowInputs.NO) : null,
-          lowIdleCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
-          lowIdleO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
-          lowIdleLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
-          nitrogenOxides: highInputs.CO ? Number(highInputs.CO) : null,
-          dieselSmoke: lowInputs.CO ? Number(lowInputs.CO) : null,
-          engineCoolantTemp: highInputs.HC ? Number(highInputs.HC) : null,
-          lasthighIdleCO: highInputs.CO ? Number(highInputs.CO) : null,
-          lasthighIdleHC: highInputs.HC ? Number(highInputs.HC) : null,
-          lasthighIdleNO: highInputs.NO ? Number(highInputs.NO) : null,
-          lasthighIdleCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
-          lasthighIdleO2: highInputs.O2 ? Number(highInputs.O2) : null,
-          lasthighIdleLambda: highInputs.λ ? Number(highInputs.λ) : null,
-          lastlowIdleCO: lowInputs.CO ? Number(lowInputs.CO) : null,
-          lastlowIdleHC: lowInputs.HC ? Number(lowInputs.HC) : null,
-          lastlowIdleNO: lowInputs.NO ? Number(lowInputs.NO) : null,
-          lastlowIdleCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
-          lastlowIdleO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
-          lastlowIdleLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
-          lastnitrogenOxides: highInputs.NO ? Number(highInputs.NO) : null,
-          lastdieselSmoke: lowInputs.HC ? Number(lowInputs.HC) : null,
-          lastengineCoolantTemp: highInputs.CO2 ? Number(highInputs.CO2) : null,
-          explanation: cleanedExplanation,
+          ENTID: repairLevelDetails?.enterpriseRegNo || "", // 企业编码
+          ENTNAME: repairLevelDetails?.enterpriseName || "", // 企业名称
+          CHEPZT: selectedPlate ? selectedPlate.charAt(0) : "", // 车牌字头代码
+          CHEPHM: selectedPlate || "", // 车牌号码
+          CHEZXM: repairLevelDetails?.ownerName || "", // 车主姓名
+          CHEZLXFS: repairLevelDetails?.ownerContact || "", // 车主联系方式
+          CHEPYS: repairLevelDetails?.plateColor || "", // 车牌颜色代码
+          RANLLX: repairLevelDetails?.energyType || "", // 燃料类型
+          JIANSCHJ: new Date().toISOString(), // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
+          DENGJSHJ: repairLevelDetails?.createdAt || "", // 登记时间
+          GZHMSH: faultDescription || "", // 故障描述（来自 AI）
+
+          ZHILQGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理前高怠速CO
+          ZHILQGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理前高怠速HC
+          ZHILQGDSNO: highInputs.NO ? Number(highInputs.NO) : null, // 治理前高怠速NO
+          ZHILQGDSCO2: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理前高怠速CO2
+          ZHILQGDSO2: highInputs.O2 ? Number(highInputs.O2) : null, // 治理前高怠速O2
+          ZHILQGDSLMD: highInputs.λ ? Number(highInputs.λ) : null, // 治理前高怠速λ
+
+          ZHILQDDSCO: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理前低怠速CO
+          ZHILQDDSHC: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理前低怠速HC
+          ZHILQDDSNO: lowInputs.NO ? Number(lowInputs.NO) : null, // 治理前低怠速NO
+          ZHILQDDSCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null, // 治理前低怠速CO2
+          ZHILQDDSO2: lowInputs.O2 ? Number(lowInputs.O2) : null, // 治理前低怠速O2
+          ZHILQDDSLMD: lowInputs.λ ? Number(lowInputs.λ) : null, // 治理前低怠速λ
+
+          ZHILQDYHHW: highInputs.NO ? Number(highInputs.NO) : null, // 治理前氮氧化合物（示例数据）
+          ZHILQCYCYD: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理前柴油车烟度（示例数据）
+          ZHILQFDJLQYWD: highInputs.HC ? Number(highInputs.HC) : null, // 治理前发动机冷却液温度（示例数据）
+
+          ZHILHGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理后高怠速CO
+          ZHILHGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理后高怠速HC
+          ZHILHGDSNO: highInputs.NO ? Number(highInputs.NO) : null, // 治理后高怠速NO
+          ZHILHGDSCO2: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后高怠速CO2
+          ZHILHGDSO2: highInputs.O2 ? Number(highInputs.O2) : null, // 治理后高怠速O2
+          ZHILHGDSLMD: highInputs.λ ? Number(highInputs.λ) : null, // 治理后高怠速λ
+
+          ZHILHDDSCO: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理后低怠速CO
+          ZHILHDDSHC: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后低怠速HC
+          ZHILHDDSNO: lowInputs.NO ? Number(lowInputs.NO) : null, // 治理后低怠速NO
+          ZHILHDDSCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null, // 治理后低怠速CO2
+          ZHILHDDSO2: lowInputs.O2 ? Number(lowInputs.O2) : null, // 治理后低怠速O2
+          ZHILHDDSLMD: lowInputs.λ ? Number(lowInputs.λ) : null, // 治理后低怠速λ
+
+          ZHILHDYHHW: highInputs.NO ? Number(highInputs.NO) : null, // 治理后氮氧化合物（示例数据）
+          ZHILHCYCYD: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后柴油车烟度（示例数据）
+          ZHILHFDJLQYWD: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后发动机冷却液温度（示例数据）
+
+          EXPLANATION: explanation?.replace(/\s+/g, " ").trim() || "", // AI诊断原文（去除换行空格）
         };
-        console.log("发送到 117.144.93.12 的消息内容:", testMessage);
+
+        console.log("🟢 发送到 RabbitMQ 的消息:", testMessage);
+
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
-        console.log("✅ 测试消息已发送到 RabbitMQ");
+        console.log("✅ 测试消息已成功发送");
       } catch (err) {
-        console.error("❌ 发送测试消息到 RabbitMQ 失败:", err);
+        console.error("❌ 发送测试消息失败:", err);
+
+        if (
+          err.message?.includes(
+            "Socket closed abruptly during opening handshake"
+          )
+        ) {
+          alert("发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。");
+        } else {
+          alert("发送失败，请检查网络或联系管理员。");
+        }
       }
 
       // 新增：使用 jsPDF 在前端生成 PDF 并上传到后端保存
