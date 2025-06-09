@@ -615,23 +615,28 @@ app.get("/api/repair-levels", async (req, res) => {
 app.get("/api/plates", async (req, res) => {
   console.log("收到 /api/plates 请求");
   try {
-    const plates = await RepairLevel.aggregate([
+    const plates = await RepairLevel.find(
+      {},
       {
-        $group: {
-          _id: { plate: "$plate", plateColor: "$plateColor" },
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          plate: "$_id.plate",
-          plateColor: "$_id.plateColor",
-        },
-      },
-      {
-        $sort: { plate: 1 },
-      },
-    ]);
+        plate: 1,
+        plateColor: 1,
+        vin: 1,
+        engineNo: 1,
+        model: 1,
+        brand: 1,
+        factoryDate: 1,
+        usage: 1,
+        inspectionNo: 1,
+        year: 1,
+        mileage: 1,
+        energyType: 1,
+        driveType: 1,
+        maxWeight: 1,
+        firstRegisterDate: 1,
+        engineDisplacement: 1,
+        _id: 0,
+      }
+    ).sort({ plate: 1 });
     res.json({ success: true, data: plates });
   } catch (err) {
     console.error("查询车牌列表异常：", err);
