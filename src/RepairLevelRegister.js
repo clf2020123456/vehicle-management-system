@@ -20,6 +20,8 @@ function RepairLevelRegister(props) {
     maxWeight: "",
     firstRegisterDate: "",
     engineDisplacement: "",
+    ownerName: "",
+    ownerContact: "",
   });
 
   function handleChange(e) {
@@ -32,6 +34,10 @@ function RepairLevelRegister(props) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (!form.ownerName || form.ownerName.trim() === "") {
+      alert("车主姓名为必填项");
+      return;
+    }
     // 从localStorage读取当前登录用户手机号
     const loginUserPhone = localStorage.getItem("loginUser");
     const submitData = { ...form, phone: loginUserPhone };
@@ -263,6 +269,15 @@ function RepairLevelRegister(props) {
                   "engineDisplacement",
                   "text",
                   "请输入发动机排量"
+                ),
+                renderInput("车主姓名", "ownerName", "text", "请输入车主姓名", {
+                  required: true,
+                }),
+                renderInput(
+                  "车主联系方式",
+                  "ownerContact",
+                  "text",
+                  "请输入车主联系方式（选填）"
                 ),
               ]
             ),
