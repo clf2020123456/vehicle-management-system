@@ -19,7 +19,9 @@ async function sendMessage(message) {
 
     await channel.assertExchange(EXCHANGE_NAME, "direct", { durable: true });
 
-    const msgBuffer = Buffer.from(JSON.stringify(message), "utf-8");
+    const msgString = JSON.stringify(message);
+    console.log("发送到 117.144.93.12 的消息内容:", msgString);
+    const msgBuffer = Buffer.from(msgString, "utf-8");
     channel.publish(EXCHANGE_NAME, ROUTING_KEY, msgBuffer);
 
     await channel.close();
