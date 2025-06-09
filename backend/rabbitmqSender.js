@@ -3,7 +3,7 @@ const amqp = require("amqplib");
 const RABBITMQ_CONFIG = {
   protocol: "amqp",
   hostname: "117.144.93.12",
-  port: 5672,
+  port: 15672,
   username: "car-repair",
   password: "CR@123456",
   vhost: "car-repair",
