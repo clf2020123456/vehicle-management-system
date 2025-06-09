@@ -748,6 +748,37 @@ app.get("/api/repair-level-details", async (req, res) => {
   }
 });
 
+app.get("/api/repair-level-last-detection", async (req, res) => {
+  try {
+    const { plate } = req.query;
+    if (!plate) {
+      return res.status(400).json({ success: false, message: "缺少车牌参数" });
+    }
+    const repairRecord = await RepairLevel.findOne({
+      plate: plate.trim(),
+    })
+      .sort({ createdAt: -1 })
+      .select("detectionData");
+    if (!repairRecord) {
+      return res
+        .status(404)
+        .json({ success: false, message: "未找到该车牌的维修登记记录" });
+    }
+    const detectionDataArray = repairRecord.detectionData || [];
+    const lastDetectionData =
+      detectionDataArray.length > 0
+        ? detectionDataArray[detectionDataArray.length - 1]
+        : null;
+    res.json({
+      success: true,
+      data: lastDetectionData,
+    });
+  } catch (err) {
+    console.error("查询最新检测数据异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.get("/api/plates", async (req, res) => {
   console.log("收到 /api/plates 请求");
   try {

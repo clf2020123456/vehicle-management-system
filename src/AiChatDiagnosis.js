@@ -72,6 +72,22 @@ function App() {
   React.useEffect(() => {
     if (!selectedPlate) {
       setRepairLevelDetails(null);
+      setHighInputs({
+        CO: "",
+        HC: "",
+        NO: "",
+        CO2: "",
+        O2: "",
+        λ: "",
+      });
+      setLowInputs({
+        CO: "",
+        HC: "",
+        NO: "",
+        CO2: "",
+        O2: "",
+        λ: "",
+      });
       return;
     }
     const fetchRepairLevelDetails = async () => {
@@ -80,7 +96,7 @@ function App() {
         const response = await apiBase.get("/api/repair-level-details", {
           params: { plate: selectedPlate },
         });
-        console.log("接口返回数据:", response.data);
+        console.log("维修登记详情接口返回数据:", response.data);
         if (response.data.success) {
           setRepairLevelDetails(response.data.data);
         } else {
@@ -91,7 +107,76 @@ function App() {
         setRepairLevelDetails(null);
       }
     };
+
+    const fetchLastDetectionData = async () => {
+      try {
+        console.log(
+          "调用 /api/repair-level-last-detection，车牌号:",
+          selectedPlate
+        );
+        const response = await apiBase.get("/api/repair-level-last-detection", {
+          params: { plate: selectedPlate },
+        });
+        console.log("最新检测数据接口返回数据:", response.data);
+        if (response.data.success && response.data.data) {
+          const lastData = response.data.data;
+          setHighInputs({
+            CO: lastData.highCO !== null ? String(lastData.highCO) : "",
+            HC: lastData.highHC !== null ? String(lastData.highHC) : "",
+            NO: lastData.highNO !== null ? String(lastData.highNO) : "",
+            CO2: lastData.highCO2 !== null ? String(lastData.highCO2) : "",
+            O2: lastData.highO2 !== null ? String(lastData.highO2) : "",
+            λ: lastData.highLambda !== null ? String(lastData.highLambda) : "",
+          });
+          setLowInputs({
+            CO: lastData.lowCO !== null ? String(lastData.lowCO) : "",
+            HC: lastData.lowHC !== null ? String(lastData.lowHC) : "",
+            NO: lastData.lowNO !== null ? String(lastData.lowNO) : "",
+            CO2: lastData.lowCO2 !== null ? String(lastData.lowCO2) : "",
+            O2: lastData.lowO2 !== null ? String(lastData.lowO2) : "",
+            λ: lastData.lowLambda !== null ? String(lastData.lowLambda) : "",
+          });
+        } else {
+          setHighInputs({
+            CO: "",
+            HC: "",
+            NO: "",
+            CO2: "",
+            O2: "",
+            λ: "",
+          });
+          setLowInputs({
+            CO: "",
+            HC: "",
+            NO: "",
+            CO2: "",
+            O2: "",
+            λ: "",
+          });
+        }
+      } catch (error) {
+        console.error("获取最新检测数据失败:", error);
+        setHighInputs({
+          CO: "",
+          HC: "",
+          NO: "",
+          CO2: "",
+          O2: "",
+          λ: "",
+        });
+        setLowInputs({
+          CO: "",
+          HC: "",
+          NO: "",
+          CO2: "",
+          O2: "",
+          λ: "",
+        });
+      }
+    };
+
     fetchRepairLevelDetails();
+    fetchLastDetectionData();
   }, [selectedPlate]);
 
   const handleSubmit = async () => {
