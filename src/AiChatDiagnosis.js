@@ -566,6 +566,8 @@ function App() {
               <p>车主联系方式: {repairLevelDetails.ownerContact || "-"}</p>
               <p>车牌颜色: {repairLevelDetails.plateColor || "-"}</p>
               <p>燃料类型: {repairLevelDetails.energyType || "-"}</p>
+              <p>企业名称: {repairLevelDetails.enterpriseName || "-"}</p>
+              <p>工商登记号: {repairLevelDetails.enterpriseRegNo || "-"}</p>
             </div>
           )}
           <div className="space-y-6">

@@ -663,6 +663,8 @@ app.get("/api/repair-level-details", async (req, res) => {
         createdAt: repairRecord.createdAt,
         ownerName: user ? user.name : null,
         ownerContact: repairRecord.ownerContact || null,
+        enterpriseName: user ? user.enterpriseName || null : null,
+        enterpriseRegNo: user ? user.enterpriseRegNo || null : null,
       },
     });
   } catch (err) {
