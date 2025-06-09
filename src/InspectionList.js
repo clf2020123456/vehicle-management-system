@@ -301,8 +301,8 @@ const InspectionList = () => {
         <input
           type="text"
           value={fields.vin}
-          onChange={(e) => handleFieldChange(tab, "vin", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
       <div className="flex items-center">
@@ -310,8 +310,8 @@ const InspectionList = () => {
         <input
           type="text"
           value={fields.engine}
-          onChange={(e) => handleFieldChange(tab, "engine", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
       <div className="flex items-center">
@@ -319,8 +319,8 @@ const InspectionList = () => {
         <input
           type="text"
           value={fields.model}
-          onChange={(e) => handleFieldChange(tab, "model", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
       <div className="flex items-center">
@@ -328,8 +328,8 @@ const InspectionList = () => {
         <input
           type="text"
           value={fields.year}
-          onChange={(e) => handleFieldChange(tab, "year", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
       <div className="flex items-center">
@@ -337,55 +337,26 @@ const InspectionList = () => {
         <input
           type="text"
           value={fields.mileage}
-          onChange={(e) => handleFieldChange(tab, "mileage", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">能源类型：</label>
-        <div className="flex space-x-4 whitespace-nowrap">
-          <label className="flex items-center">
-            <input
-              type="radio"
-              name={`energy-${tab}`}
-              value="柴油车"
-              checked={fields.energy === "柴油车"}
-              onChange={() => handleFieldChange(tab, "energy", "柴油车")}
-              className="form-radio h-4 w-4 text-blue-600"
-            />
-            <span className="ml-2 text-gray-700">柴油车</span>
-          </label>
-          <label className="flex items-center">
-            <input
-              type="radio"
-              name={`energy-${tab}`}
-              value="汽油车"
-              checked={fields.energy === "汽油车"}
-              onChange={() => handleFieldChange(tab, "energy", "汽油车")}
-              className="form-radio h-4 w-4 text-blue-600"
-            />
-            <span className="ml-2 text-gray-700">汽油车</span>
-          </label>
-          <label className="flex items-center">
-            <input
-              type="radio"
-              name={`energy-${tab}`}
-              value="天然气车"
-              checked={fields.energy === "天然气车"}
-              onChange={() => handleFieldChange(tab, "energy", "天然气车")}
-              className="form-radio h-4 w-4 text-blue-600"
-            />
-            <span className="ml-2 text-gray-700">天然气车</span>
-          </label>
-        </div>
+        <input
+          type="text"
+          value={fields.energy}
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
+        />
       </div>
       <div className="flex items-center">
         <label className="w-24 text-gray-700 font-medium">驱动类型：</label>
         <input
           type="text"
           value={fields.drive}
-          onChange={(e) => handleFieldChange(tab, "drive", e.target.value)}
-          className="w-64 px-4 py-2 border border-gray-300 rounded-lg text-gray-700"
+          readOnly
+          className="w-64 px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-700"
         />
       </div>
     </div>
