@@ -43,7 +43,13 @@ const LoginPage = () => {
         localStorage.setItem("role", res.data.role); // 保存用户角色
         localStorage.setItem("loginUser", phone); // 保存登录手机号，供其他页面使用
         setTimeout(() => {
-          navigate("/user-home");
+          if (res.data.role === "user") {
+            navigate("/user-home/user-tab");
+          } else if (res.data.role === "enterprise_user") {
+            navigate("/user-home/enterprise-tab");
+          } else {
+            navigate("/user-home");
+          }
         }, 1000);
       } else {
         setErrorMsg(res.data.message || "手机号或密码错误");
