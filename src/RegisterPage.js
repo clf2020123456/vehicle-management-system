@@ -14,7 +14,9 @@ const RegisterPage = () => {
   const [verificationCode, setVerificationCode] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [registerSuccess, setRegisterSuccess] = useState(false);
   const [sending, setSending] = useState(false);
@@ -182,31 +184,47 @@ const RegisterPage = () => {
           </div>
 
           {/* 密码 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
+          <div className="relative flex items-center border-b-2 border-gray-200 py-2 mb-4">
             <span className="px-3 text-gray-500">
               <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="请输入密码"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+              tabIndex={-1}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
           </div>
 
           {/* 确认密码 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-6">
+          <div className="relative flex items-center border-b-2 border-gray-200 py-2 mb-6">
             <span className="px-3 text-gray-500">
               <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
-              type="password"
+              type={showConfirmPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="请再次输入密码"
               className="w-full px-4 py-2 text-gray-700 focus:outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+              tabIndex={-1}
+            >
+              {showConfirmPassword ? "🙈" : "👁️"}
+            </button>
           </div>
 
           {/* 提示信息 */}
