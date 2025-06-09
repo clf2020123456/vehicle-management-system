@@ -145,6 +145,7 @@ function App() {
           userId: localStorage.getItem("loginUser"),
           timestamp: new Date().toISOString(),
         };
+        console.log("发送到 117.144.93.12 的消息内容:", testMessage);
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
         console.log("✅ 测试消息已发送到 RabbitMQ");
       } catch (err) {
