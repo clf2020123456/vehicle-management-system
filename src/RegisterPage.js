@@ -122,7 +122,7 @@ const RegisterPage = () => {
         </div>
         <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
           <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
-            注册
+            个人注册
           </h2>
 
           {/* 手机号 */}

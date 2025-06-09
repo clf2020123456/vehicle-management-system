@@ -8,6 +8,7 @@ import {
 import LoginPage from "./LoginPage";
 import Layout from "./Layout";
 import RegisterPage from "./RegisterPage";
+import EnterpriseRegisterPage from "./EnterpriseRegisterPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import Dashboard from "./Dashboard";
 import Inspection from "./Inspection";
@@ -58,6 +59,10 @@ function App() {
       React.createElement(Route, {
         path: "register",
         element: React.createElement(RegisterPage),
+      }),
+      React.createElement(Route, {
+        path: "enterprise-register",
+        element: React.createElement(EnterpriseRegisterPage),
       }),
       React.createElement(Route, {
         path: "forgot-password",

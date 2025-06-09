@@ -491,9 +491,9 @@ app.post("/api/repair-level-register", async (req, res) => {
   }
 });
 
-// 注册接口
 app.post("/api/register", async (req, res) => {
-  const { phone, name, password, code } = req.body;
+  const { phone, name, password, code, enterpriseName, enterpriseRegNo } =
+    req.body;
   console.log("收到注册请求，参数：", req.body);
   if (!phone || !name || !password) {
     console.log("参数不完整");
@@ -516,7 +516,20 @@ app.post("/api/register", async (req, res) => {
       console.log("手机号已注册");
       return res.status(409).json({ success: false, message: "手机号已注册" });
     }
-    const newUser = new User({ phone, name, password });
+    let role = "user";
+    let userData = { phone, name, password, role };
+    if (enterpriseName && enterpriseRegNo) {
+      role = "enterprise_user";
+      userData = {
+        phone,
+        name,
+        password,
+        role,
+        enterpriseName,
+        enterpriseRegNo,
+      };
+    }
+    const newUser = new User(userData);
     await newUser.save();
     smsCodeStore.delete(phone);
     console.log("注册成功，用户已保存");

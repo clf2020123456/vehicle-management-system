@@ -117,7 +117,14 @@ const LoginPage = () => {
             onClick={() => navigate("/register")}
             className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300"
           >
-            注册
+            个人注册
+          </button>
+          {/* 企业注册按钮 */}
+          <button
+            onClick={() => navigate("/enterprise-register")}
+            className="w-full bg-green-600 text-white py-3 rounded-lg mt-4 hover:bg-green-700 transition-all duration-300"
+          >
+            企业注册
           </button>
 
           {/* 切换忘记密码页面按钮 */}
