@@ -458,6 +458,26 @@ const repairLevelSchema = new mongoose.Schema({
   orderNumber: String,
   ownerName: String, // 新增车主姓名字段
   ownerContact: String, // 新增车主联系方式字段
+  detectionData: [
+    {
+      highCO: Number,
+      highHC: Number,
+      highNO: Number,
+      highCO2: Number,
+      highO2: Number,
+      highLambda: Number,
+      lowCO: Number,
+      lowHC: Number,
+      lowNO: Number,
+      lowCO2: Number,
+      lowO2: Number,
+      lowLambda: Number,
+      nitrogenOxides: Number,
+      dieselSmoke: Number,
+      engineCoolantTemp: Number,
+      detectionTime: Date,
+    },
+  ],
   createdAt: { type: Date, default: Date.now },
 });
 const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
