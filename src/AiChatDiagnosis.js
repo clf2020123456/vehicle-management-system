@@ -242,7 +242,7 @@ function App() {
 
         const testMessage = {
           ENTID: repairLevelDetails?.enterpriseRegNo || "", // 企业编码
-          ENTNAME: encodeURIComponent(repairLevelDetails?.enterpriseName || ""), // 企业名称
+          ENTNAME: repairLevelDetails?.enterpriseName || "", // 企业名称
           CHEPZT: (() => {
             const prefixMap = {
               转: 42,
@@ -284,7 +284,7 @@ function App() {
             return prefixMap[prefix] || 0;
           })(), // 车牌字头代码
           CHEPHM: selectedPlate ? selectedPlate.slice(1) : "", // 车牌号码
-          CHEZXM: encodeURIComponent(repairLevelDetails?.ownerName || ""), // 车主姓名
+          CHEZXM: repairLevelDetails?.ownerName || "", // 车主姓名
           CHEZLXFS: repairLevelDetails?.ownerContact || "", // 车主联系方式
           CHEPYS: (() => {
             const colorMap = {
@@ -326,9 +326,7 @@ function App() {
               date.getSeconds()
             )}`;
           })(), // 登记时间
-          GZHMSH: encodeURIComponent(
-            explanation?.replace(/\s+/g, " ").trim() || ""
-          ), // AI诊断原文（去除换行空格） // 故障描述（来自 AI）
+          GZHMSH: explanation?.replace(/\s+/g, " ").trim() || "", // AI诊断原文（去除换行空格） // 故障描述（来自 AI）
 
           ZHILQGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理前高怠速CO
           ZHILQGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理前高怠速HC
