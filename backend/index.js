@@ -444,12 +444,29 @@ async function evaluateVehicleEmissions(highSpeedInputs, lowSpeedInputs) {
   };
 }
 
-const sendSms = async (phone, code) => {
-  // 这里实现发送短信的逻辑，或者调用已有的发送短信模块
-  // 目前示例中直接返回成功
-  console.log(`模拟发送短信，手机号: ${phone}, 验证码: ${code}`);
-  return Promise.resolve();
-};
+// 发送短信
+async function sendSms(phone, code) {
+  const client = createClient();
+  const sendReq = new dysmsapi20170525.SendSmsRequest({
+    phoneNumbers: phone,
+    signName: signName,
+    templateCode: templateCode,
+    templateParam: JSON.stringify({ code: code }),
+  });
+
+  const runtime = new Util.RuntimeOptions({});
+  try {
+    const result = await client.sendSmsWithOptions(sendReq, runtime);
+    console.log(
+      "✅ 阿里云短信返回结果：",
+      JSON.stringify(result.body, null, 2)
+    );
+    return result;
+  } catch (err) {
+    console.error("❌ sendSms() 执行失败:", err?.message || err);
+    throw err;
+  }
+}
 
 // 发送短信验证码接口
 app.post("/api/send-sms-code", async (req, res) => {
