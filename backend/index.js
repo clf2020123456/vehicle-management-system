@@ -4,6 +4,11 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const axios = require("axios");
 const fs = require("fs").promises;
+// ✅ 中间件要在所有路由之前设置！
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 // 引入 RabbitMQ 发送模块
 const { sendMessage } = require("./rabbitmqSender");
@@ -39,7 +44,6 @@ function createClient() {
   return new dysmsapi20170525.default(config);
 }
 
-const app = express();
 const PORT = 4000;
 
 // 新增接口：接收前端消息并发送到 RabbitMQ
@@ -81,9 +85,6 @@ app.use(
     credentials: true,
   })
 );
-
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 app.use((req, res, next) => {
   console.log(`请求路径: ${req.path}`);
