@@ -305,8 +305,27 @@ function App() {
             };
             return fuelMap[repairLevelDetails?.energyType?.trim()] || "Z"; // 默认Z代表其他
           })(), // 燃料类型
-          JIANSCHJ: new Date().toISOString(), // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
-          DENGJSHJ: repairLevelDetails?.createdAt || "", // 登记时间
+          JIANSCHJ: (() => {
+            const now = new Date();
+            const pad = (n) => n.toString().padStart(2, "0");
+            const year = now.getFullYear();
+            const month = pad(now.getMonth() + 1);
+            const day = pad(now.getDate());
+            const hours = pad(now.getHours());
+            const minutes = pad(now.getMinutes());
+            const seconds = pad(now.getSeconds());
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+          })(),
+          // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
+          DENGJSHJ: (() => {
+            const date = new Date(repairLevelDetails?.createdAt || new Date());
+            const pad = (n) => n.toString().padStart(2, "0");
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+              date.getDate()
+            )} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
+              date.getSeconds()
+            )}`;
+          })(), // 登记时间
           GZHMSH: encodeURIComponent(
             explanation?.replace(/\s+/g, " ").trim() || ""
           ), // AI诊断原文（去除换行空格） // 故障描述（来自 AI）
