@@ -283,7 +283,7 @@ function App() {
             const prefix = selectedPlate ? selectedPlate.charAt(0) : "";
             return prefixMap[prefix] || 0;
           })(), // 车牌字头代码
-          CHEPHM: selectedPlate || "", // 车牌号码
+          CHEPHM: selectedPlate ? selectedPlate.slice(1) : "", // 车牌号码
           CHEZXM: encodeURIComponent(repairLevelDetails?.ownerName || ""), // 车主姓名
           CHEZLXFS: repairLevelDetails?.ownerContact || "", // 车主联系方式
           CHEPYS: (() => {
@@ -307,7 +307,9 @@ function App() {
           })(), // 燃料类型
           JIANSCHJ: new Date().toISOString(), // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
           DENGJSHJ: repairLevelDetails?.createdAt || "", // 登记时间
-          GZHMSH: faultDescription || "", // 故障描述（来自 AI）
+          GZHMSH: encodeURIComponent(
+            explanation?.replace(/\s+/g, " ").trim() || ""
+          ), // AI诊断原文（去除换行空格） // 故障描述（来自 AI）
 
           ZHILQGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理前高怠速CO
           ZHILQGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理前高怠速HC
@@ -344,10 +346,6 @@ function App() {
           ZHILHDYHHW: highInputs.NO ? Number(highInputs.NO) : null, // 治理后氮氧化合物（示例数据）
           ZHILHCYCYD: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后柴油车烟度（示例数据）
           ZHILHFDJLQYWD: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后发动机冷却液温度（示例数据）
-
-          EXPLANATION: encodeURIComponent(
-            explanation?.replace(/\s+/g, " ").trim() || ""
-          ), // AI诊断原文（去除换行空格）
         };
 
         console.log("🟢 发送到 RabbitMQ 的消息:", testMessage);
