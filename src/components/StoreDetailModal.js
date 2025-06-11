@@ -28,7 +28,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     const fetchDevices = async () => {
       try {
         const response = await apiBase.get("/api/devices");
-        console.log("获取的设备列表数据:", response.data);
         setDevice(response.data);
       } catch (error) {
         console.error("获取设备列表失败:", error);
@@ -36,7 +35,10 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     };
     fetchDevices();
   }, []);
-
+  // 渲染前做过滤
+  const devicesToShow = (device.data || []).filter((dev) =>
+    (store.deviceSerialNumbers || []).includes(dev.id)
+  );
   const [employees, setEmployees] = useState([
     { id: 1, phone: "15957293673", name: "李诗颖", role: "管理员" },
     { id: 2, phone: "17858760039", name: "李诗颖", role: "管理员" },
@@ -258,54 +260,61 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
             {/* 设备标签内容 */}
             {activeTab === "设备" && (
               <div className="flex-1 overflow-auto flex flex-col">
-                {List.map((device) => (
-                  <div key={device.id}>
-                    <div className="flex justify-between items-center mb-5 px-2">
-                      <div className="font-semibold text-2xl text-gray-800">
-                        {device.name}
-                      </div>
-                    </div>
-                    <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
-                      <thead className="bg-gray-100 border-b border-gray-300">
-                        <tr>
-                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            设备序列号
-                          </th>
-                          <th className="p-3 text-gray-700 font-semibold">
-                            操作
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {device.channels.map((ch) => (
-                          <tr key={ch.seq} className="border-t border-gray-300">
-                            <td className="border-r border-gray-300 p-3">
-                              {ch.serialNumber || "-"}
-                            </td>
-                            <td className="p-3">
-                              <div className="space-x-4">
-                                <button
-                                  className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
-                                  onClick={() => {
-                                    if (
-                                      window.confirm("确定要解绑该设备吗？")
-                                    ) {
-                                      setList((prev) =>
-                                        prev.filter((d) => d.id !== device.id)
-                                      );
-                                    }
-                                  }}
-                                >
-                                  解绑设备
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                {devicesToShow.length === 0 ? (
+                  <div className="text-center text-gray-400 p-8">
+                    暂无已绑定设备
                   </div>
-                ))}
+                ) : (
+                  devicesToShow.map((dev, idx) => (
+                    <div key={dev.id}>
+                      <div className="font-semibold text-2xl text-gray-800">
+                        {dev.name || dev.id}
+                      </div>
+                      <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
+                        <thead className="bg-gray-100 border-b border-gray-300">
+                          <tr>
+                            <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                              设备序列号
+                            </th>
+                            <th className="p-3 text-gray-700 font-semibold">
+                              操作
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {device.channels.map((ch) => (
+                            <tr
+                              key={ch.seq}
+                              className="border-t border-gray-300"
+                            >
+                              <td className="border-r border-gray-300 p-3">
+                                {ch.serialNumber || "-"}
+                              </td>
+                              <td className="p-3">
+                                <div className="space-x-4">
+                                  <button
+                                    className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
+                                    onClick={() => {
+                                      if (
+                                        window.confirm("确定要解绑该设备吗？")
+                                      ) {
+                                        setList((prev) =>
+                                          prev.filter((d) => d.id !== device.id)
+                                        );
+                                      }
+                                    }}
+                                  >
+                                    解绑设备
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ))
+                )}
               </div>
             )}
 
