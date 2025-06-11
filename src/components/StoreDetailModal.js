@@ -531,50 +531,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                     </label>
                   </div>
                 </div>
-                <div>
-                  <label className="block mb-1 font-semibold">设备名称</label>
-                  <input
-                    type="text"
-                    value={newDevice.name}
-                    onChange={(e) =>
-                      setNewDevice({ ...newDevice, name: e.target.value })
-                    }
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="如：汽油尾气治理机"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold">通讯协议</label>
-                  <input
-                    type="text"
-                    value={newDevice.protocol}
-                    onChange={(e) =>
-                      setNewDevice({ ...newDevice, protocol: e.target.value })
-                    }
-                    className="w-full border rounded px-3 py-2"
-                    placeholder="如：浙大鸣泉MQW-511"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold">绑定串口</label>
-                  <select
-                    value={newDevice.port}
-                    onChange={(e) =>
-                      setNewDevice({ ...newDevice, port: e.target.value })
-                    }
-                    className="w-full border rounded px-3 py-2"
-                    required
-                  >
-                    <option value="">请选择串口</option>
-                    {serialPorts.map((port, index) => (
-                      <option key={index} value={getPortName(port)}>
-                        {getPortName(port)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+
                 {/* 非工控机才出现 */}
                 {newDevice.deviceType === "非工控机" && (
                   <div>
