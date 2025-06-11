@@ -17,11 +17,24 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     port: "",
   });
   const [device, setDevice] = useState({});
-  // 串口列表状态
+  const [deviceList, setDeviceList] = useState([]);
   const [serialPorts, setSerialPorts] = useState([]);
 
   // 设备列表（本地模拟，实际可用API）
   const [List, setList] = useState([]);
+  useEffect(() => {
+    const fetchAllDevices = async () => {
+      try {
+        const response = await apiBase.get("/api/devices");
+        console.log("所有设备原始数据：", response.data);
+        setDeviceList(response.data.data || []); // 保存完整返回
+      } catch (error) {
+        setDevice({});
+        console.error("获取所有设备失败:", error);
+      }
+    };
+    fetchAllDevices();
+  }, []);
 
   // 组件加载时获取设备列表数据
   useEffect(() => {
@@ -124,9 +137,10 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const handleBindDevice = async (e) => {
     e.preventDefault();
 
+    // 校验
     if (
-      !newDevice.serialNumber ||
-      (newDevice.deviceType === "非工控机" && !newDevice.serialNumber)
+      !newDevice.id ||
+      (newDevice.deviceType === "非工控机" && !newDevice.id)
     ) {
       alert("请填写完整信息");
       return;
@@ -134,8 +148,8 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
 
     try {
       const response = await apiBase.post("/api/devices", {
-        type: "工控机",
-        id: newDevice.serialNumber,
+        type: newDevice.deviceType || "工控机",
+        id: newDevice.id,
         name: newDevice.name,
         brand: "",
         channelCount: 1,
@@ -143,54 +157,42 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       });
 
       if (response.data.success) {
+        // 更新所有设备（建议调用上面那个 setDeviceList，如果你维护了 deviceList）
         const devicesResponse = await apiBase.get("/api/devices");
         if (devicesResponse.data.success) {
-          const devicesList = devicesResponse.data.data.map((dev, index) => ({
-            id: index + 1,
-            name: dev.name,
-            channels: [
-              {
-                seq: 1,
-                channel: "通道1",
-                protocol: dev.brand || "",
-                port: dev.portName || "",
-                serialNumber:
-                  newDevice.deviceType === "非工控机"
-                    ? newDevice.serialNumber
-                    : undefined,
-                deviceType: newDevice.deviceType,
-              },
-            ],
-          }));
-          setList(devicesList);
+          // 更新 deviceList
+          // setDeviceList(devicesResponse.data.data); // 推荐
+
+          // 或者用 setDevice
+          setDevice(devicesResponse.data); // 保存最新原始数据
         }
 
-        if (store && store._id && newDevice.name) {
+        // 更新门店设备号（注意这里存 id 还是 name，后端接口定义）
+        if (store && store._id && newDevice.id) {
           try {
             await apiBase.put(
               `/api/stores/${store._id}/device-serial-numbers`,
               {
-                serialNumber: newDevice.name,
+                serialNumber: newDevice.id, // 假设后端参数名不变，值传 id
               }
             );
 
-            // ✅ 同步更新前端 state
             store.deviceSerialNumbers = store.deviceSerialNumbers || [];
-            if (!store.deviceSerialNumbers.includes(newDevice.name)) {
-              store.deviceSerialNumbers.push(newDevice.name);
+            if (!store.deviceSerialNumbers.includes(newDevice.id)) {
+              store.deviceSerialNumbers.push(newDevice.id);
             }
           } catch (error) {
             console.error("更新门店设备序列号失败:", error);
           }
         }
 
-        // 清空 & 关闭
+        // 清空表单
         setNewDevice({
           name: "",
           protocol: "",
           port: "",
           deviceType: "工控机",
-          serialNumber: "",
+          id: "",
         });
         setShowBindDevice(false);
       } else {
@@ -288,11 +290,23 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                           <td className="p-3">
                             <button
                               className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
-                              onClick={() => {
+                              onClick={async () => {
                                 if (window.confirm("确定要解绑该设备吗？")) {
-                                  setList((prev) =>
-                                    prev.filter((s) => s !== serial)
-                                  );
+                                  // 后端删除设备
+                                  try {
+                                    // 调用删除API，需传门店ID和设备号
+                                    await apiBase.delete(
+                                      `/api/stores/${store._id}/device-serial-numbers/${serial}`
+                                    );
+                                    // 前端同步移除
+                                    setList((prev) =>
+                                      prev.filter((s) => s !== serial)
+                                    );
+                                    // 也可刷新门店数据
+                                    // TODO: 你可以再请求一遍 /api/stores/:id 拿最新数据
+                                  } catch (err) {
+                                    alert("解绑失败，请重试！");
+                                  }
                                 }
                               }}
                             >
@@ -538,20 +552,20 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       type="text"
                       placeholder="搜索设备序列号"
                       className="w-full border rounded px-3 py-2 mb-2"
-                      value={newDevice.serialNumberSearch || ""}
+                      value={newDevice.idSearch || ""}
                       onChange={(e) =>
                         setNewDevice({
                           ...newDevice,
-                          serialNumberSearch: e.target.value,
+                          idSearch: e.target.value,
                         })
                       }
                     />
                     <select
-                      value={newDevice.serialNumber || ""}
+                      value={newDevice.id || ""}
                       onChange={(e) =>
                         setNewDevice({
                           ...newDevice,
-                          serialNumber: e.target.value,
+                          id: e.target.value,
                         })
                       }
                       className="w-full border rounded px-3 py-2"
@@ -561,25 +575,26 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       <option value="" disabled>
                         请选择设备序列号
                       </option>
-                      {List && List.length > 0
-                        ? List.filter((dev) =>
-                            (dev.id || "")
-                              .toString()
-                              .toLowerCase()
-                              .includes(
-                                (
-                                  newDevice.serialNumberSearch || ""
-                                ).toLowerCase()
-                              )
-                          ).map((dev) => (
-                            <option key={dev.id} value={dev.id}>
-                              {dev.id}
-                            </option>
-                          ))
+                      {deviceList && deviceList.length > 0
+                        ? deviceList
+                            .filter((dev) =>
+                              (dev.id || "")
+                                .toString()
+                                .toLowerCase()
+                                .includes(
+                                  (newDevice.idSearch || "").toLowerCase()
+                                )
+                            )
+                            .map((dev) => (
+                              <option key={dev.id} value={dev.id}>
+                                {dev.id}
+                              </option>
+                            ))
                         : null}
                     </select>
                   </div>
                 )}
+
                 <div className="flex justify-end space-x-4 mt-6">
                   <button
                     type="button"

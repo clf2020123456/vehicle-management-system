@@ -191,6 +191,20 @@ function getUserInputs(inputs) {
   };
 }
 
+app.delete(
+  "/api/stores/:storeId/device-serial-numbers/:serialNumber",
+  async (req, res) => {
+    const { storeId, serialNumber } = req.params;
+    // 从数据库找出该门店，移除 serialNumber
+    const store = await Store.findById(storeId);
+    store.deviceSerialNumbers = store.deviceSerialNumbers.filter(
+      (num) => num !== serialNumber
+    );
+    await store.save();
+    res.json({ success: true });
+  }
+);
+
 // 车辆尾气诊断及生成PDF接口
 app.post("/api/evaluate-and-generate-pdf", async (req, res) => {
   console.log("Received data for evaluation and PDF generation:", req.body);
