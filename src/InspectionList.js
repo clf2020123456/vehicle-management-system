@@ -458,51 +458,63 @@ const InspectionList = () => {
               返回
             </button>
             <button
-              onClick={() => {
-                const energy =
-                  selectedTab === "before"
-                    ? fieldsBefore.energy
-                    : fieldsAfter.energy;
-                if (
-                  energy === "柴油车" ||
-                  energy === "汽油车" ||
-                  energy === "天然气车"
-                ) {
-                  if (energy === "柴油车") {
-                    // 显示倒计时3秒
-                    setCountdown(3);
-                    // 倒计时结束后显示modal并发送TCP命令
-                    const countdownInterval = setInterval(() => {
-                      setCountdown((prev) => {
-                        if (prev <= 1) {
-                          clearInterval(countdownInterval);
-                          setCountdown(0);
-                          setShowModal(true);
-                          setCurrentStep(0);
-                          fetch("/api/send-tcp-command", {
-                            method: "POST",
-                            headers: {
-                              "Content-Type": "application/json",
-                            },
-                          })
-                            .then((res) => res.json())
-                            .then((data) => {
-                              console.log("发送TCP命令结果:", data);
+              onClick={async () => {
+                try {
+                  // 请求用户选择串口
+                  const port = await navigator.serial.requestPort();
+                  // 打开串口，设置波特率等参数
+                  await port.open({ baudRate: 9600 });
+                  console.log("串口已打开:", port);
+                  // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
+
+                  const energy =
+                    selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy;
+                  if (
+                    energy === "柴油车" ||
+                    energy === "汽油车" ||
+                    energy === "天然气车"
+                  ) {
+                    if (energy === "柴油车") {
+                      // 显示倒计时3秒
+                      setCountdown(3);
+                      // 倒计时结束后显示modal并发送TCP命令
+                      const countdownInterval = setInterval(() => {
+                        setCountdown((prev) => {
+                          if (prev <= 1) {
+                            clearInterval(countdownInterval);
+                            setCountdown(0);
+                            setShowModal(true);
+                            setCurrentStep(0);
+                            fetch("/api/send-tcp-command", {
+                              method: "POST",
+                              headers: {
+                                "Content-Type": "application/json",
+                              },
                             })
-                            .catch((err) => {
-                              console.error("发送TCP命令失败:", err);
-                            });
-                          return 0;
-                        }
-                        return prev - 1;
-                      });
-                    }, 1000);
+                              .then((res) => res.json())
+                              .then((data) => {
+                                console.log("发送TCP命令结果:", data);
+                              })
+                              .catch((err) => {
+                                console.error("发送TCP命令失败:", err);
+                              });
+                            return 0;
+                          }
+                          return prev - 1;
+                        });
+                      }, 1000);
+                    } else {
+                      setShowModal(true);
+                      setCurrentStep(0);
+                    }
                   } else {
-                    setShowModal(true);
-                    setCurrentStep(0);
+                    // 其他能源类型可在此扩展
                   }
-                } else {
-                  // 其他能源类型可在此扩展
+                } catch (error) {
+                  console.error("串口选择或打开失败:", error);
+                  alert("串口选择或打开失败，请检查设备连接和权限。");
                 }
               }}
               className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200"
