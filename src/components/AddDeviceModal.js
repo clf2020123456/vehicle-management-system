@@ -253,13 +253,17 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
             <label className="text-sm font-medium text-gray-700">
               设备品牌：
             </label>
-            <input
-              type="text"
+            <select
               value={deviceBrand}
               onChange={(e) => setDeviceBrand(e.target.value)}
-              placeholder="请输入设备品牌"
               className="mt-1 w-full px-3 py-2 border rounded"
-            />
+            >
+              <option value="">请选择设备品牌</option>
+              <option value="OBD设备">OBD设备</option>
+              <option value="氮氧设备">氮氧设备</option>
+              <option value="明泉MQW-511">明泉MQW-511</option>
+              <option value="明泉MQY-201">明泉MQY-201</option>
+            </select>
           </div>
 
           {errorMessage && (
