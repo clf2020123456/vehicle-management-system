@@ -212,9 +212,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                         {device.name}
                       </div>
                       <div className="space-x-4">
-                        <button className="border border-gray-400 px-5 py-2 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
-                          详情
-                        </button>
                         <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
                           解绑设备
                         </button>
