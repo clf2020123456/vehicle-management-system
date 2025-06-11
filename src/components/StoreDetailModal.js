@@ -140,6 +140,23 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           }));
           setList(devicesList);
         }
+        // 绑定成功后，调用接口更新门店设备序列号
+        if (store && store._id && newDevice.name) {
+          try {
+            console.log("调用更新门店设备序列号接口，参数：", {
+              storeId: store._id,
+              serialNumber: newDevice.name,
+            });
+            await apiBase.put(
+              `/api/stores/${store._id}/device-serial-numbers`,
+              {
+                serialNumber: newDevice.name,
+              }
+            );
+          } catch (error) {
+            console.error("更新门店设备序列号失败:", error);
+          }
+        }
         setNewDevice({ name: "", protocol: "", port: "" });
         setShowBindDevice(false);
       } else {
@@ -243,9 +260,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                             </td>
                             <td className="p-3">
                               <div className="space-x-4">
-                                <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
-                                  设置
-                                </button>
                                 <button
                                   className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
                                   onClick={() => {

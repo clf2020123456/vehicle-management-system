@@ -950,6 +950,7 @@ const storeSchema = new mongoose.Schema({
   longitude: { type: String },
   creditCode: { type: String, required: true },
   idCard: { type: String, required: true },
+  deviceSerialNumbers: [{ type: String }], // 新增设备序列号数组字段
   note: { type: String },
   createdAt: { type: Date, default: Date.now },
 });
@@ -986,6 +987,34 @@ app.post("/api/stores", async (req, res) => {
     res.json({ success: true, message: "门店添加成功" });
   } catch (err) {
     console.error("门店添加异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 新增接口：更新门店设备序列号数组，添加新序列号
+app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
+  try {
+    const storeId = req.params.id;
+    const { serialNumber } = req.body;
+    if (!serialNumber) {
+      return res
+        .status(400)
+        .json({ success: false, message: "缺少设备序列号" });
+    }
+    const store = await Store.findById(storeId);
+    if (!store) {
+      return res.status(404).json({ success: false, message: "门店不存在" });
+    }
+    if (!store.deviceSerialNumbers) {
+      store.deviceSerialNumbers = [];
+    }
+    if (!store.deviceSerialNumbers.includes(serialNumber)) {
+      store.deviceSerialNumbers.push(serialNumber);
+      await store.save();
+    }
+    res.json({ success: true, message: "设备序列号已添加到门店" });
+  } catch (err) {
+    console.error("更新门店设备序列号异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
