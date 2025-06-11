@@ -38,6 +38,15 @@ function PrivateRoute({ element }) {
   }
 }
 
+function IndexRedirect() {
+  return isAuthenticated()
+    ? React.createElement(Navigate, {
+        to: "/user-home/user-tab",
+        replace: true,
+      })
+    : React.createElement(Navigate, { to: "/login", replace: true });
+}
+
 function App() {
   return React.createElement(
     Router,
@@ -51,12 +60,7 @@ function App() {
       }),
       React.createElement(Route, {
         index: true,
-        element: React.createElement(PrivateRoute, {
-          element: React.createElement(Navigate, {
-            to: "/user-home/user-tab",
-            replace: true,
-          }),
-        }),
+        element: React.createElement(IndexRedirect),
       }),
       React.createElement(Route, {
         path: "register",
