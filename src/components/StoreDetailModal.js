@@ -522,6 +522,18 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                     <label className="block mb-1 font-semibold">
                       设备序列号
                     </label>
+                    <input
+                      type="text"
+                      placeholder="搜索设备序列号"
+                      className="w-full border rounded px-3 py-2 mb-2"
+                      value={newDevice.serialNumberSearch || ""}
+                      onChange={(e) =>
+                        setNewDevice({
+                          ...newDevice,
+                          serialNumberSearch: e.target.value,
+                        })
+                      }
+                    />
                     <select
                       value={newDevice.serialNumber || ""}
                       onChange={(e) =>
@@ -532,6 +544,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       }
                       className="w-full border rounded px-3 py-2"
                       required
+                      size={5}
                     >
                       <option value="" disabled>
                         请选择设备序列号
@@ -540,11 +553,22 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       device.success &&
                       device.data &&
                       device.data.length > 0
-                        ? device.data.map((dev) => (
-                            <option key={dev.id} value={dev.id}>
-                              {dev.id}
-                            </option>
-                          ))
+                        ? device.data
+                            .filter((dev) =>
+                              dev.id
+                                .toString()
+                                .toLowerCase()
+                                .includes(
+                                  (
+                                    newDevice.serialNumberSearch || ""
+                                  ).toLowerCase()
+                                )
+                            )
+                            .map((dev) => (
+                              <option key={dev.id} value={dev.id}>
+                                {dev.id}
+                              </option>
+                            ))
                         : null}
                     </select>
                   </div>
