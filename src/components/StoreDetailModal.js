@@ -16,7 +16,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     protocol: "",
     port: "",
   });
-
+  const [device, setDevice] = useState({});
   // 串口列表状态
   const [serialPorts, setSerialPorts] = useState([]);
 
@@ -38,7 +38,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       try {
         const response = await apiBase.get("/api/devices");
         console.log("获取的设备列表数据:", response.data);
-        setList(response.data);
+        setDevice(response.data);
       } catch (error) {
         console.error("获取设备列表失败:", error);
       }
