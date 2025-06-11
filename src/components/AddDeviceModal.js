@@ -250,7 +250,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              设备名称：
+              设备名称（建议包含公司名与设备名称）：
             </label>
             <input
               type="text"
