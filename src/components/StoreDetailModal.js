@@ -20,7 +20,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [serialPorts, setSerialPorts] = useState([]);
 
   // 设备列表（本地模拟，实际可用API）
-  const [devices, setDevices] = useState([
+  const [devicesList, setDevicesList] = useState([
     {
       id: 1,
       name: "汽油尾气治理机(SN:YZH-E0607)",
@@ -106,7 +106,9 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       return;
     }
     const newId =
-      devices.length > 0 ? Math.max(...devices.map((d) => d.id)) + 1 : 1;
+      devicesList.length > 0
+        ? Math.max(...devicesList.map((d) => d.id)) + 1
+        : 1;
     const deviceToAdd = {
       id: newId,
       name: newDevice.name,
@@ -119,7 +121,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         },
       ],
     };
-    setDevices((prev) => [...prev, deviceToAdd]);
+    setDevicesList((prev) => [...prev, deviceToAdd]);
     setNewDevice({ name: "", protocol: "", port: "" });
     setShowBindDevice(false);
   };
@@ -191,7 +193,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
             {/* 设备标签内容 */}
             {activeTab === "设备" && (
               <div className="flex-1 overflow-auto flex flex-col">
-                {devices.map((device) => (
+                {devicesList.map((device) => (
                   <div key={device.id}>
                     <div className="flex justify-between items-center mb-5 px-2">
                       <div className="font-semibold text-2xl text-gray-800">
@@ -464,8 +466,8 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   }
                   // 绑定逻辑不变
                   const newId =
-                    devices.length > 0
-                      ? Math.max(...devices.map((d) => d.id)) + 1
+                    devicesList.length > 0
+                      ? Math.max(...devicesList.map((d) => d.id)) + 1
                       : 1;
                   const deviceToAdd = {
                     id: newId,
@@ -484,7 +486,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       },
                     ],
                   };
-                  setDevices((prev) => [...prev, deviceToAdd]);
+                  setDevicesList((prev) => [...prev, deviceToAdd]);
                   setNewDevice({
                     name: "",
                     protocol: "",
