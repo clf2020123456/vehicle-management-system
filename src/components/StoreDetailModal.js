@@ -232,26 +232,12 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       <div className="font-semibold text-2xl text-gray-800">
                         {device.name}
                       </div>
-                      <div className="space-x-4">
-                        <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
-                          解绑设备
-                        </button>
-                      </div>
                     </div>
                     <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
                       <thead className="bg-gray-100 border-b border-gray-300">
                         <tr>
                           <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
                             序号
-                          </th>
-                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            通道
-                          </th>
-                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            通讯协议(绑定设备)
-                          </th>
-                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            串口号
                           </th>
                           <th className="p-3 text-gray-700 font-semibold">
                             操作
@@ -264,38 +250,15 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                             <td className="border-r border-gray-300 p-3">
                               {ch.seq}
                             </td>
-                            <td className="border-r border-gray-300 p-3">
-                              {ch.channel}
-                            </td>
-                            <td className="border-r border-gray-300 p-3">
-                              <select
-                                className="border rounded px-3 py-2 w-full text-sm"
-                                defaultValue={ch.protocol}
-                              >
-                                <option value="">
-                                  {ch.protocol || "请选择"}
-                                </option>
-                              </select>
-                            </td>
-                            <td className="border-r border-gray-300 p-3">
-                              <select
-                                className="border rounded px-3 py-2 w-full text-sm"
-                                defaultValue={ch.port}
-                              >
-                                <option value="">
-                                  {ch.port || "请选择串口"}
-                                </option>
-                                {serialPorts.map((port, index) => (
-                                  <option key={index} value={getPortName(port)}>
-                                    {getPortName(port)}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
                             <td className="p-3">
-                              <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
-                                设置
-                              </button>
+                              <div className="space-x-4">
+                                <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
+                                  设置
+                                </button>
+                                <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
+                                  解绑设备
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
