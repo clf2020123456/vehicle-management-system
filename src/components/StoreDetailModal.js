@@ -254,11 +254,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               <div className="flex-1 overflow-auto flex flex-col">
                 {List.map((device) => (
                   <div key={device.id}>
-                    <div className="flex justify-between items-center mb-5 px-2">
-                      <div className="font-semibold text-2xl text-gray-800">
-                        {device.name}
-                      </div>
-                    </div>
                     <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
                       <thead className="bg-gray-100 border-b border-gray-300">
                         <tr>
