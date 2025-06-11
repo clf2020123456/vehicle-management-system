@@ -234,7 +234,8 @@ const UserManagement = () => {
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
               >
                 <option value="">请选择角色</option>
-                <option value="user">普通用户</option>
+                <option value="user">个人用户</option>
+                <option value="enterprise_user">企业用户</option>
                 <option value="vip">管理员</option>
               </select>
             </div>
