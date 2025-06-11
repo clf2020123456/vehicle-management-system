@@ -114,28 +114,49 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   };
 
   // 新设备提交处理
-  const handleBindDevice = (e) => {
+  const handleBindDevice = async (e) => {
     e.preventDefault();
     if (!newDevice.name || !newDevice.protocol || !newDevice.port) {
       alert("请填写完整信息");
       return;
     }
-    const newId = List.length > 0 ? Math.max(...List.map((d) => d.id)) + 1 : 1;
-    const deviceToAdd = {
-      id: newId,
-      name: newDevice.name,
-      channels: [
-        {
-          seq: 1,
-          channel: "通道1",
-          protocol: newDevice.protocol,
-          port: newDevice.port,
-        },
-      ],
-    };
-    setList((prev) => [...prev, deviceToAdd]);
-    setNewDevice({ name: "", protocol: "", port: "" });
-    setShowBindDevice(false);
+    try {
+      // 调用后端接口绑定设备
+      const response = await apiBase.post("/api/devices", {
+        type: "工控机", // 这里根据实际情况调整
+        id: newDevice.name, // 这里暂用name作为id，实际应有唯一id生成逻辑
+        name: newDevice.name,
+        brand: "",
+        channelCount: 1,
+        portName: newDevice.port,
+      });
+      if (response.data.success) {
+        // 绑定成功后刷新设备列表
+        const devicesResponse = await apiBase.get("/api/devices");
+        if (devicesResponse.data.success) {
+          // 这里将后端设备数据转换为前端List格式
+          const devicesList = devicesResponse.data.data.map((dev, index) => ({
+            id: index + 1,
+            name: dev.name,
+            channels: [
+              {
+                seq: 1,
+                channel: "通道1",
+                protocol: dev.brand || "",
+                port: dev.portName || "",
+              },
+            ],
+          }));
+          setList(devicesList);
+        }
+        setNewDevice({ name: "", protocol: "", port: "" });
+        setShowBindDevice(false);
+      } else {
+        alert("绑定设备失败：" + response.data.message);
+      }
+    } catch (error) {
+      alert("绑定设备异常：" + error.message);
+    }
   };
 
   return (
@@ -464,9 +485,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (
-                    !newDevice.name ||
-                    !newDevice.protocol ||
-                    !newDevice.port ||
+                    !newDevice.serialNumber ||
                     (newDevice.deviceType === "非工控机" &&
                       !newDevice.serialNumber)
                   ) {
