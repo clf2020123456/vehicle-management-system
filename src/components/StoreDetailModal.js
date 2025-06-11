@@ -248,7 +248,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                         {device.channels.map((ch) => (
                           <tr key={ch.seq} className="border-t border-gray-300">
                             <td className="border-r border-gray-300 p-3">
-                              {ch.seq}
+                              {ch.serialNumber || "-"}
                             </td>
                             <td className="p-3">
                               <div className="space-x-4">
