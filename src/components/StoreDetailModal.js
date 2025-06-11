@@ -3,17 +3,24 @@ import React, { useState, useEffect } from "react";
 const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [activeTab, setActiveTab] = useState("设备");
   const [showAddEmployee, setShowAddEmployee] = useState(false);
+  const [showBindDevice, setShowBindDevice] = useState(false);
   const [newEmployee, setNewEmployee] = useState({
     phone: "",
     name: "",
     role: "",
   });
+  // 新设备表单
+  const [newDevice, setNewDevice] = useState({
+    name: "",
+    protocol: "",
+    port: "",
+  });
 
   // 串口列表状态
   const [serialPorts, setSerialPorts] = useState([]);
 
-  // 模拟设备数据，实际可从接口获取
-  const devices = [
+  // 设备列表（本地模拟，实际可用API）
+  const [devices, setDevices] = useState([
     {
       id: 1,
       name: "汽油尾气治理机(SN:YZH-E0607)",
@@ -22,7 +29,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         { seq: 2, channel: "通道2", protocol: "", port: "" },
       ],
     },
-  ];
+  ]);
 
   const [employees, setEmployees] = useState([
     { id: 1, phone: "15957293673", name: "李诗颖", role: "管理员" },
@@ -48,7 +55,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       })
         .then((res) => {
           if (res.ok) {
-            // 删除成功，更新本地状态
             setEmployees((prev) => prev.filter((emp) => emp.id !== id));
           } else {
             alert("删除失败");
@@ -61,7 +67,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   };
 
   const handleAddEmployee = () => {
-    // 这里可以调用后端接口保存员工信息，当前模拟添加
     const newId =
       employees.length > 0 ? Math.max(...employees.map((e) => e.id)) + 1 : 1;
     const employeeToAdd = { id: newId, ...newEmployee };
@@ -86,12 +91,37 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
 
   // 获取串口的名称或路径作为显示文本
   const getPortName = (port) => {
-    // Web Serial API 端口对象没有标准名称属性，尝试用 USB 设备信息或自定义属性
     if (port.getInfo) {
       const info = port.getInfo();
       return `VID:${info.usbVendorId || "?"} PID:${info.usbProductId || "?"}`;
     }
     return "未知串口";
+  };
+
+  // 新设备提交处理
+  const handleBindDevice = (e) => {
+    e.preventDefault();
+    if (!newDevice.name || !newDevice.protocol || !newDevice.port) {
+      alert("请填写完整信息");
+      return;
+    }
+    const newId =
+      devices.length > 0 ? Math.max(...devices.map((d) => d.id)) + 1 : 1;
+    const deviceToAdd = {
+      id: newId,
+      name: newDevice.name,
+      channels: [
+        {
+          seq: 1,
+          channel: "通道1",
+          protocol: newDevice.protocol,
+          port: newDevice.port,
+        },
+      ],
+    };
+    setDevices((prev) => [...prev, deviceToAdd]);
+    setNewDevice({ name: "", protocol: "", port: "" });
+    setShowBindDevice(false);
   };
 
   return (
@@ -101,14 +131,13 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           门店详情
         </h2>
 
-        {/* 主体内容区域 */}
         <div className="flex gap-6 flex-1 min-h-0">
           {/* 左侧基础资料 */}
-          <div className="rounded-lg w-1/3   overflow-auto">
-            <div className="  border border-gray-300  font-semibold mb-3 text-lg text-gray-700 px-4 py-2 border-b border-gray-300 rounded-t-lg bg-gradient-to-r from-blue-100 to-blue-50">
+          <div className="rounded-lg w-1/3 overflow-auto">
+            <div className="border border-gray-300 font-semibold mb-3 text-lg text-gray-700 px-4 py-2 border-b border-gray-300 rounded-t-lg bg-gradient-to-r from-blue-100 to-blue-50">
               基础资料
             </div>
-            <div className="  border border-gray-300  text-sm text-gray-800 px-6 py-5 space-y-5 bg-white rounded-b-lg  ">
+            <div className="border border-gray-300 text-sm text-gray-800 px-6 py-5 space-y-5 bg-white rounded-b-lg">
               <div className="flex items-center border-b border-gray-300 pb-3">
                 <div className="w-1/3 font-semibold text-blue-700">名称</div>
                 <div className="flex-1 text-gray-900">{store.name}</div>
@@ -147,87 +176,105 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               ))}
               <button
                 className="ml-auto border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200 max-h-10 overflow-hidden"
+                onClick={() => setShowBindDevice(true)}
+              >
+                绑定新设备
+              </button>
+              <button
+                className="border border-gray-400 px-3 py-1 rounded-md hover:bg-gray-100 text-xs font-semibold transition-colors duration-200 max-h-10 overflow-hidden ml-2"
                 onClick={requestNewPort}
               >
                 选择新串口
               </button>
             </div>
 
-            {/* 标签内容 */}
+            {/* 设备标签内容 */}
             {activeTab === "设备" && (
               <div className="flex-1 overflow-auto flex flex-col">
-                <div className="flex justify-between items-center mb-5 px-2">
-                  <div className="font-semibold text-2xl text-gray-800">
-                    {devices[0].name}
+                {devices.map((device) => (
+                  <div key={device.id}>
+                    <div className="flex justify-between items-center mb-5 px-2">
+                      <div className="font-semibold text-2xl text-gray-800">
+                        {device.name}
+                      </div>
+                      <div className="space-x-4">
+                        <button className="border border-gray-400 px-5 py-2 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
+                          详情
+                        </button>
+                        <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
+                          解绑设备
+                        </button>
+                      </div>
+                    </div>
+                    <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
+                      <thead className="bg-gray-100 border-b border-gray-300">
+                        <tr>
+                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                            序号
+                          </th>
+                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                            通道
+                          </th>
+                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                            通讯协议(绑定设备)
+                          </th>
+                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                            串口号
+                          </th>
+                          <th className="p-3 text-gray-700 font-semibold">
+                            操作
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {device.channels.map((ch) => (
+                          <tr key={ch.seq} className="border-t border-gray-300">
+                            <td className="border-r border-gray-300 p-3">
+                              {ch.seq}
+                            </td>
+                            <td className="border-r border-gray-300 p-3">
+                              {ch.channel}
+                            </td>
+                            <td className="border-r border-gray-300 p-3">
+                              <select
+                                className="border rounded px-3 py-2 w-full text-sm"
+                                defaultValue={ch.protocol}
+                              >
+                                <option value="">
+                                  {ch.protocol || "请选择"}
+                                </option>
+                              </select>
+                            </td>
+                            <td className="border-r border-gray-300 p-3">
+                              <select
+                                className="border rounded px-3 py-2 w-full text-sm"
+                                defaultValue={ch.port}
+                              >
+                                <option value="">
+                                  {ch.port || "请选择串口"}
+                                </option>
+                                {serialPorts.map((port, index) => (
+                                  <option key={index} value={getPortName(port)}>
+                                    {getPortName(port)}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="p-3">
+                              <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
+                                设置
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                  <div className="space-x-4">
-                    <button className="border border-gray-400 px-5 py-2 rounded-md hover:bg-gray-100 text-sm font-semibold transition-colors duration-200">
-                      详情
-                    </button>
-                    <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
-                      解绑设备
-                    </button>
-                  </div>
-                </div>
-
-                <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden">
-                  <thead className="bg-gray-100 border-b border-gray-300">
-                    <tr>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        序号
-                      </th>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        通道
-                      </th>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        通讯协议(绑定设备)
-                      </th>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        串口号
-                      </th>
-                      <th className="p-3 text-gray-700 font-semibold">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {devices[0].channels.map((ch) => (
-                      <tr key={ch.seq} className="border-t border-gray-300">
-                        <td className="border-r border-gray-300 p-3">
-                          {ch.seq}
-                        </td>
-                        <td className="border-r border-gray-300 p-3">
-                          {ch.channel}
-                        </td>
-                        <td className="border-r border-gray-300 p-3">
-                          <select className="border rounded px-3 py-2 w-full text-sm">
-                            <option value="">{ch.protocol || "请选择"}</option>
-                            {/* 这里可以添加更多选项 */}
-                          </select>
-                        </td>
-                        <td className="border-r border-gray-300 p-3">
-                          <select
-                            className="border rounded px-3 py-2 w-full text-sm"
-                            defaultValue={ch.port}
-                          >
-                            <option value="">{ch.port || "请选择串口"}</option>
-                            {serialPorts.map((port, index) => (
-                              <option key={index} value={getPortName(port)}>
-                                {getPortName(port)}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="p-3">
-                          <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
-                            设置
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                ))}
               </div>
             )}
 
+            {/* 员工标签内容 */}
             {activeTab === "员工" && (
               <div className="flex-1 overflow-auto flex flex-col">
                 <div className="flex justify-between items-center mb-4 px-2">
@@ -273,7 +320,6 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                             className="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
                             onClick={() => {
                               if (window.confirm("确定要删除该员工吗？")) {
-                                // 调用删除接口，示例使用 fetch
                                 fetch(`/store/employee/${emp.id}`, {
                                   method: "DELETE",
                                 })
@@ -397,6 +443,76 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
             )}
           </div>
         </div>
+
+        {/* 绑定新设备弹窗 */}
+        {showBindDevice && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
+            <div className="bg-white p-6 rounded-lg shadow-xl w-96">
+              <h3 className="text-xl font-semibold mb-4">绑定新设备</h3>
+              <form onSubmit={handleBindDevice} className="space-y-4">
+                <div>
+                  <label className="block mb-1 font-semibold">设备名称</label>
+                  <input
+                    type="text"
+                    value={newDevice.name}
+                    onChange={(e) =>
+                      setNewDevice({ ...newDevice, name: e.target.value })
+                    }
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="如：汽油尾气治理机"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold">通讯协议</label>
+                  <input
+                    type="text"
+                    value={newDevice.protocol}
+                    onChange={(e) =>
+                      setNewDevice({ ...newDevice, protocol: e.target.value })
+                    }
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="如：浙大鸣泉MQW-511"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold">绑定串口</label>
+                  <select
+                    value={newDevice.port}
+                    onChange={(e) =>
+                      setNewDevice({ ...newDevice, port: e.target.value })
+                    }
+                    className="w-full border rounded px-3 py-2"
+                    required
+                  >
+                    <option value="">请选择串口</option>
+                    {serialPorts.map((port, index) => (
+                      <option key={index} value={getPortName(port)}>
+                        {getPortName(port)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex justify-end space-x-4 mt-6">
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded border hover:bg-gray-100"
+                    onClick={() => setShowBindDevice(false)}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    绑定
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* 底部关闭按钮 */}
         <div className="mt-4 flex justify-end w-full">
