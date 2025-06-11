@@ -237,7 +237,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       <thead className="bg-gray-100 border-b border-gray-300">
                         <tr>
                           <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            序号
+                            设备序列号
                           </th>
                           <th className="p-3 text-gray-700 font-semibold">
                             操作
