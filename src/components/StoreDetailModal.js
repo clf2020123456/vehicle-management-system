@@ -27,18 +27,27 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   useEffect(() => {
     const fetchDevices = async () => {
       try {
-        const response = await apiBase.get("/api/devices");
+        const response = await apiBase.get("/api/stores");
+        console.log("接口返回:", response.data);
+
         if (
           response.data &&
           response.data.success &&
           Array.isArray(response.data.data)
         ) {
-          setList(response.data.data); // 直接保存数组
+          // 平铺所有门店的 deviceSerialNumbers
+          const allSerials = response.data.data.flatMap(
+            (store) => store.deviceSerialNumbers || []
+          );
+          console.log("所有门店的 deviceSerialNumbers:", allSerials);
+
+          setList(allSerials);
         } else {
           setList([]);
         }
       } catch (error) {
         setList([]);
+        console.error("请求出错:", error);
       }
     };
     fetchDevices();
@@ -271,19 +280,18 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   </thead>
                   <tbody>
                     {List && List.length > 0 ? (
-                      List.map((dev) => (
-                        <tr key={dev.id} className="border-t border-gray-300">
+                      List.map((serial) => (
+                        <tr key={serial} className="border-t border-gray-300">
                           <td className="border-r border-gray-300 p-3">
-                            {dev.id || "-"}
+                            {serial}
                           </td>
-
                           <td className="p-3">
                             <button
                               className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
                               onClick={() => {
                                 if (window.confirm("确定要解绑该设备吗？")) {
                                   setList((prev) =>
-                                    prev.filter((d) => d.id !== dev.id)
+                                    prev.filter((s) => s !== serial)
                                   );
                                 }
                               }}
