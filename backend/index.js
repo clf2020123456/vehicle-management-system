@@ -1131,14 +1131,12 @@ app.post("/api/devices", async (req, res) => {
   try {
     const { id, type, name, brand, channelCount, portName } = req.body;
 
-    // ✅ 检查设备是否已存在
-    const existingDevice = await Device.findOne({ id });
-    if (existingDevice) {
+    const existing = await Device.findOne({ id });
+    if (existing) {
       console.log("⚠️ 设备已存在，跳过创建:", id);
       return res.status(200).json({ success: true, message: "设备已存在" });
     }
 
-    // ✅ 创建新设备
     const newDevice = new Device({
       id,
       type,
