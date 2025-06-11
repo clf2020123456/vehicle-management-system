@@ -118,15 +118,16 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
 
     try {
       const response = await apiBase.post("/api/devices", {
-        type: "工控机",
-        id: newDevice.serialNumber,
+        type: newDevice.deviceType,
+        id: newDevice.serialNumber, // 唯一标识
         name: newDevice.name,
-        brand: "",
+        brand: newDevice.brand || "",
         channelCount: 1,
-        portName: newDevice.port,
+        portName: newDevice.port || "COM1",
       });
 
       if (response.data.success) {
+        // 成功后重新拉取设备列表
         const devicesResponse = await apiBase.get("/api/devices");
         if (devicesResponse.data.success) {
           const devicesList = devicesResponse.data.data.map((dev, index) => ({
@@ -149,26 +150,27 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           setList(devicesList);
         }
 
-        if (store && store._id && newDevice.name) {
+        // 更新门店绑定关系
+        if (store && store._id && newDevice.serialNumber) {
           try {
             await apiBase.put(
               `/api/stores/${store._id}/device-serial-numbers`,
               {
-                serialNumber: newDevice.name,
+                serialNumber: newDevice.serialNumber,
               }
             );
 
-            // ✅ 同步更新前端 state
+            // 同步前端状态
             store.deviceSerialNumbers = store.deviceSerialNumbers || [];
-            if (!store.deviceSerialNumbers.includes(newDevice.name)) {
-              store.deviceSerialNumbers.push(newDevice.name);
+            if (!store.deviceSerialNumbers.includes(newDevice.serialNumber)) {
+              store.deviceSerialNumbers.push(newDevice.serialNumber);
             }
           } catch (error) {
             console.error("更新门店设备序列号失败:", error);
           }
         }
 
-        // 清空 & 关闭
+        // 清空输入与关闭弹窗
         setNewDevice({
           name: "",
           protocol: "",
@@ -181,7 +183,11 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         alert("绑定设备失败：" + response.data.message);
       }
     } catch (error) {
-      alert("绑定设备异常：" + error.message);
+      if (error.response?.status === 409) {
+        alert("设备已存在，请勿重复绑定");
+      } else {
+        alert("绑定设备异常：" + error.message);
+      }
     }
   };
 

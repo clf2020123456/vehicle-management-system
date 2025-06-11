@@ -1126,25 +1126,30 @@ const Device = mongoose.model("Device", deviceSchema);
 
 const crypto = require("crypto");
 
+// devices.js 中的 POST 接口
 app.post("/api/devices", async (req, res) => {
   try {
-    const deviceData = req.body;
-    if (!deviceData.type || !deviceData.id || !deviceData.channelCount) {
-      return res
-        .status(400)
-        .json({ success: false, message: "缺少必填设备信息" });
+    const { id, type, name, brand, channelCount, portName } = req.body;
+
+    const existing = await Device.findOne({ id });
+    if (existing) {
+      console.log("⚠️ 设备已存在，跳过创建:", id);
+      return res.status(200).json({ success: true, message: "设备已存在" });
     }
-    // channelCount 前端传的是字符串，转换为数字
-    deviceData.channelCount = Number(deviceData.channelCount);
-    const existingDevice = await Device.findOne({ id: deviceData.id });
-    if (existingDevice) {
-      return res.status(409).json({ success: false, message: "设备号已存在" });
-    }
-    const newDevice = new Device(deviceData);
+
+    const newDevice = new Device({
+      id,
+      type,
+      name,
+      brand,
+      channelCount,
+      portName,
+    });
+
     await newDevice.save();
-    res.json({ success: true, message: "设备添加成功" });
+    res.status(201).json({ success: true, message: "设备创建成功" });
   } catch (err) {
-    console.error("设备添加异常：", err);
+    console.error("❌ 创建设备异常:", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
