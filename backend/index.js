@@ -991,11 +991,13 @@ app.post("/api/stores", async (req, res) => {
   }
 });
 
-// 新增接口：更新门店设备序列号数组，添加新序列号
 app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
   try {
     const storeId = req.params.id;
     const { serialNumber } = req.body;
+    console.log(
+      `收到更新门店设备序列号请求，storeId=${storeId}, serialNumber=${serialNumber}`
+    );
     if (!serialNumber) {
       return res
         .status(400)
@@ -1003,6 +1005,7 @@ app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
     }
     const store = await Store.findById(storeId);
     if (!store) {
+      console.log("门店不存在");
       return res.status(404).json({ success: false, message: "门店不存在" });
     }
     if (!store.deviceSerialNumbers) {
@@ -1011,6 +1014,9 @@ app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
     if (!store.deviceSerialNumbers.includes(serialNumber)) {
       store.deviceSerialNumbers.push(serialNumber);
       await store.save();
+      console.log("设备序列号已添加到门店并保存");
+    } else {
+      console.log("设备序列号已存在于门店");
     }
     res.json({ success: true, message: "设备序列号已添加到门店" });
   } catch (err) {

@@ -147,12 +147,16 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               storeId: store._id,
               serialNumber: newDevice.name,
             });
-            await apiBase.put(
-              `/api/stores/${store._id}/device-serial-numbers`,
-              {
+            apiBase
+              .put(`/api/stores/${store._id}/device-serial-numbers`, {
                 serialNumber: newDevice.name,
-              }
-            );
+              })
+              .then(() => {
+                console.log("更新门店设备序列号成功");
+              })
+              .catch((error) => {
+                console.error("更新门店设备序列号失败:", error);
+              });
           } catch (error) {
             console.error("更新门店设备序列号失败:", error);
           }
