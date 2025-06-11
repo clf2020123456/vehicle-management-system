@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import apiBase from "../env/apiBase";
 
 const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [activeTab, setActiveTab] = useState("设备");
@@ -30,6 +31,20 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       ],
     },
   ]);
+
+  // 组件加载时获取设备列表数据
+  useEffect(() => {
+    const fetchDevices = async () => {
+      try {
+        const response = await apiBase.get("/api/devices");
+        console.log("获取的设备列表数据:", response.data);
+        setList(response.data);
+      } catch (error) {
+        console.error("获取设备列表失败:", error);
+      }
+    };
+    fetchDevices();
+  }, []);
 
   const [employees, setEmployees] = useState([
     { id: 1, phone: "15957293673", name: "李诗颖", role: "管理员" },
