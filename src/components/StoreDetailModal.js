@@ -566,11 +566,16 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       <option value="" disabled>
                         请选择设备序列号
                       </option>
-                      {List.map((device) => (
-                        <option key={device.id} value={device.id}>
-                          {device.id}
-                        </option>
-                      ))}
+                      {device &&
+                      device.success &&
+                      device.data &&
+                      device.data.length > 0
+                        ? device.data.map((dev) => (
+                            <option key={dev.id} value={dev.id}>
+                              {dev.id}
+                            </option>
+                          ))
+                        : null}
                     </select>
                   </div>
                 )}
