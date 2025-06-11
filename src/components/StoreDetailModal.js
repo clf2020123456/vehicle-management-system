@@ -263,14 +263,9 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                   <thead className="bg-gray-100 border-b border-gray-300">
                     <tr>
                       <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        设备名称
-                      </th>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
                         设备序列号
                       </th>
-                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                        端口
-                      </th>
+
                       <th className="p-3 text-gray-700 font-semibold">操作</th>
                     </tr>
                   </thead>
@@ -279,14 +274,9 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       List.map((dev) => (
                         <tr key={dev.id} className="border-t border-gray-300">
                           <td className="border-r border-gray-300 p-3">
-                            {dev.name || "-"}
+                            {dev.id || "-"}
                           </td>
-                          <td className="border-r border-gray-300 p-3">
-                            {dev.id || dev.serialNumber || "-"}
-                          </td>
-                          <td className="border-r border-gray-300 p-3">
-                            {dev.portName || "-"}
-                          </td>
+
                           <td className="p-3">
                             <button
                               className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
