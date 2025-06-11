@@ -28,10 +28,17 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     const fetchDevices = async () => {
       try {
         const response = await apiBase.get("/api/devices");
-        console.log("获取的设备列表数据:", response.data);
-        setDevice(response.data);
+        if (
+          response.data &&
+          response.data.success &&
+          Array.isArray(response.data.data)
+        ) {
+          setList(response.data.data); // 直接保存数组
+        } else {
+          setList([]);
+        }
       } catch (error) {
-        console.error("获取设备列表失败:", error);
+        setList([]);
       }
     };
     fetchDevices();
@@ -252,49 +259,62 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
             {/* 设备标签内容 */}
             {activeTab === "设备" && (
               <div className="flex-1 overflow-auto flex flex-col">
-                {List.map((device) => (
-                  <div key={device.id}>
-                    <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
-                      <thead className="bg-gray-100 border-b border-gray-300">
-                        <tr>
-                          <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
-                            设备序列号
-                          </th>
-                          <th className="p-3 text-gray-700 font-semibold">
-                            操作
-                          </th>
+                <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
+                  <thead className="bg-gray-100 border-b border-gray-300">
+                    <tr>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        设备名称
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        设备序列号
+                      </th>
+                      <th className="border-r border-gray-300 p-3 text-gray-700 font-semibold">
+                        端口
+                      </th>
+                      <th className="p-3 text-gray-700 font-semibold">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {List && List.length > 0 ? (
+                      List.map((dev) => (
+                        <tr key={dev.id} className="border-t border-gray-300">
+                          <td className="border-r border-gray-300 p-3">
+                            {dev.name || "-"}
+                          </td>
+                          <td className="border-r border-gray-300 p-3">
+                            {dev.id || dev.serialNumber || "-"}
+                          </td>
+                          <td className="border-r border-gray-300 p-3">
+                            {dev.portName || "-"}
+                          </td>
+                          <td className="p-3">
+                            <button
+                              className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
+                              onClick={() => {
+                                if (window.confirm("确定要解绑该设备吗？")) {
+                                  setList((prev) =>
+                                    prev.filter((d) => d.id !== dev.id)
+                                  );
+                                }
+                              }}
+                            >
+                              解绑设备
+                            </button>
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {device.channels.map((ch) => (
-                          <tr key={ch.seq} className="border-t border-gray-300">
-                            <td className="border-r border-gray-300 p-3">
-                              {ch.serialNumber || "-"}
-                            </td>
-                            <td className="p-3">
-                              <div className="space-x-4">
-                                <button
-                                  className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
-                                  onClick={() => {
-                                    if (
-                                      window.confirm("确定要解绑该设备吗？")
-                                    ) {
-                                      setList((prev) =>
-                                        prev.filter((d) => d.id !== device.id)
-                                      );
-                                    }
-                                  }}
-                                >
-                                  解绑设备
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ))}
+                      ))
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="text-center p-3 text-gray-400"
+                        >
+                          暂无设备
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             )}
 
@@ -543,26 +563,21 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                       <option value="" disabled>
                         请选择设备序列号
                       </option>
-                      {device &&
-                      device.success &&
-                      device.data &&
-                      device.data.length > 0
-                        ? device.data
-                            .filter((dev) =>
-                              dev.id
-                                .toString()
-                                .toLowerCase()
-                                .includes(
-                                  (
-                                    newDevice.serialNumberSearch || ""
-                                  ).toLowerCase()
-                                )
-                            )
-                            .map((dev) => (
-                              <option key={dev.id} value={dev.id}>
-                                {dev.id}
-                              </option>
-                            ))
+                      {List && List.length > 0
+                        ? List.filter((dev) =>
+                            (dev.id || "")
+                              .toString()
+                              .toLowerCase()
+                              .includes(
+                                (
+                                  newDevice.serialNumberSearch || ""
+                                ).toLowerCase()
+                              )
+                          ).map((dev) => (
+                            <option key={dev.id} value={dev.id}>
+                              {dev.id}
+                            </option>
+                          ))
                         : null}
                     </select>
                   </div>
