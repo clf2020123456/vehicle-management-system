@@ -35,7 +35,26 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     };
     fetchAllDevices();
   }, []);
-
+  const fetchDevices = async () => {
+    try {
+      const response = await apiBase.get("/api/stores");
+      if (
+        response.data &&
+        response.data.success &&
+        Array.isArray(response.data.data)
+      ) {
+        const allSerials = response.data.data.flatMap(
+          (store) => store.deviceSerialNumbers || []
+        );
+        setList(allSerials);
+      } else {
+        setList([]);
+      }
+    } catch (error) {
+      setList([]);
+      console.error("请求出错:", error);
+    }
+  };
   // 组件加载时获取设备列表数据
   useEffect(() => {
     const fetchDevices = async () => {
@@ -185,7 +204,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
             console.error("更新门店设备序列号失败:", error);
           }
         }
-
+        await fetchDevices();
         // 清空表单
         setNewDevice({
           name: "",
