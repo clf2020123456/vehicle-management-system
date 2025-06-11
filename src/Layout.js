@@ -75,7 +75,7 @@ const Layout = () => {
                 className:
                   "ml-6 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition-all duration-300",
                 onClick: function () {
-                  navigate("/user-home/enterprise-tab");
+                  navigate("/user-home");
                 },
               },
               "返回"
