@@ -246,7 +246,18 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                                 <button className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 text-sm font-semibold transition-colors duration-200">
                                   设置
                                 </button>
-                                <button className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200">
+                                <button
+                                  className="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition-colors duration-200"
+                                  onClick={() => {
+                                    if (
+                                      window.confirm("确定要解绑该设备吗？")
+                                    ) {
+                                      setList((prev) =>
+                                        prev.filter((d) => d.id !== device.id)
+                                      );
+                                    }
+                                  }}
+                                >
                                   解绑设备
                                 </button>
                               </div>
