@@ -996,31 +996,39 @@ app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
     const storeId = req.params.id;
     const { serialNumber } = req.body;
     console.log(
-      `收到更新门店设备序列号请求，storeId=${storeId}, serialNumber=${serialNumber}`
+      `🛠️ 收到更新门店设备序列号请求，storeId=${storeId}, serialNumber=${serialNumber}`
     );
+
     if (!serialNumber) {
       return res
         .status(400)
         .json({ success: false, message: "缺少设备序列号" });
     }
+
     const store = await Store.findById(storeId);
     if (!store) {
-      console.log("门店不存在");
+      console.log("❌ 门店不存在");
       return res.status(404).json({ success: false, message: "门店不存在" });
     }
+
     if (!store.deviceSerialNumbers) {
       store.deviceSerialNumbers = [];
     }
+
+    console.log("➡️ 当前设备序列号列表:", store.deviceSerialNumbers);
+
     if (!store.deviceSerialNumbers.includes(serialNumber)) {
       store.deviceSerialNumbers.push(serialNumber);
       await store.save();
-      console.log("设备序列号已添加到门店并保存");
+      console.log("✅ 成功添加并保存：", serialNumber);
+      console.log("✅ 保存成功后的门店数据：", store);
     } else {
-      console.log("设备序列号已存在于门店");
+      console.log("⚠️ 设备序列号已存在:", serialNumber);
     }
+
     res.json({ success: true, message: "设备序列号已添加到门店" });
   } catch (err) {
-    console.error("更新门店设备序列号异常：", err);
+    console.error("❌ 更新门店设备序列号异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });

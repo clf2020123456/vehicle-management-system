@@ -107,25 +107,28 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   // 新设备提交处理
   const handleBindDevice = async (e) => {
     e.preventDefault();
-    if (!newDevice.name || !newDevice.protocol || !newDevice.port) {
+
+    if (
+      !newDevice.serialNumber ||
+      (newDevice.deviceType === "非工控机" && !newDevice.serialNumber)
+    ) {
       alert("请填写完整信息");
       return;
     }
+
     try {
-      // 调用后端接口绑定设备
       const response = await apiBase.post("/api/devices", {
-        type: "工控机", // 这里根据实际情况调整
-        id: newDevice.name, // 这里暂用name作为id，实际应有唯一id生成逻辑
+        type: "工控机",
+        id: newDevice.name,
         name: newDevice.name,
         brand: "",
         channelCount: 1,
         portName: newDevice.port,
       });
+
       if (response.data.success) {
-        // 绑定成功后刷新设备列表
         const devicesResponse = await apiBase.get("/api/devices");
         if (devicesResponse.data.success) {
-          // 这里将后端设备数据转换为前端List格式
           const devicesList = devicesResponse.data.data.map((dev, index) => ({
             id: index + 1,
             name: dev.name,
@@ -135,33 +138,44 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                 channel: "通道1",
                 protocol: dev.brand || "",
                 port: dev.portName || "",
+                serialNumber:
+                  newDevice.deviceType === "非工控机"
+                    ? newDevice.serialNumber
+                    : undefined,
+                deviceType: newDevice.deviceType,
               },
             ],
           }));
           setList(devicesList);
         }
-        // 绑定成功后，调用接口更新门店设备序列号
+
         if (store && store._id && newDevice.name) {
           try {
-            console.log("调用更新门店设备序列号接口，参数：", {
-              storeId: store._id,
-              serialNumber: newDevice.name,
-            });
-            apiBase
-              .put(`/api/stores/${store._id}/device-serial-numbers`, {
+            await apiBase.put(
+              `/api/stores/${store._id}/device-serial-numbers`,
+              {
                 serialNumber: newDevice.name,
-              })
-              .then(() => {
-                console.log("更新门店设备序列号成功");
-              })
-              .catch((error) => {
-                console.error("更新门店设备序列号失败:", error);
-              });
+              }
+            );
+
+            // ✅ 同步更新前端 state
+            store.deviceSerialNumbers = store.deviceSerialNumbers || [];
+            if (!store.deviceSerialNumbers.includes(newDevice.name)) {
+              store.deviceSerialNumbers.push(newDevice.name);
+            }
           } catch (error) {
             console.error("更新门店设备序列号失败:", error);
           }
         }
-        setNewDevice({ name: "", protocol: "", port: "" });
+
+        // 清空 & 关闭
+        setNewDevice({
+          name: "",
+          protocol: "",
+          port: "",
+          deviceType: "工控机",
+          serialNumber: "",
+        });
         setShowBindDevice(false);
       } else {
         alert("绑定设备失败：" + response.data.message);
@@ -464,51 +478,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
             <div className="bg-white p-6 rounded-lg shadow-xl w-96">
               <h3 className="text-xl font-semibold mb-4">绑定新设备</h3>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (
-                    !newDevice.serialNumber ||
-                    (newDevice.deviceType === "非工控机" &&
-                      !newDevice.serialNumber)
-                  ) {
-                    alert("请填写完整信息");
-                    return;
-                  }
-                  // 绑定逻辑不变
-                  const newId =
-                    List.length > 0
-                      ? Math.max(...List.map((d) => d.id)) + 1
-                      : 1;
-                  const deviceToAdd = {
-                    id: newId,
-                    name: newDevice.name,
-                    channels: [
-                      {
-                        seq: 1,
-                        channel: "通道1",
-                        protocol: newDevice.protocol,
-                        port: newDevice.port,
-                        serialNumber:
-                          newDevice.deviceType === "非工控机"
-                            ? newDevice.serialNumber
-                            : undefined,
-                        deviceType: newDevice.deviceType,
-                      },
-                    ],
-                  };
-                  setList((prev) => [...prev, deviceToAdd]);
-                  setNewDevice({
-                    name: "",
-                    protocol: "",
-                    port: "",
-                    deviceType: "工控机",
-                    serialNumber: "",
-                  });
-                  setShowBindDevice(false);
-                }}
-                className="space-y-4"
-              >
+              <form onSubmit={handleBindDevice} className="space-y-4">
                 <div>
                   <label className="block mb-1 font-semibold">设备类型</label>
                   <div className="flex gap-4">
