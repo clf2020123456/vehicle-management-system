@@ -21,16 +21,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
   const [serialPorts, setSerialPorts] = useState([]);
 
   // 设备列表（本地模拟，实际可用API）
-  const [List, setList] = useState([
-    {
-      id: 1,
-      name: "汽油尾气治理机(SN:YZH-E0607)",
-      channels: [
-        { seq: 1, channel: "通道1", protocol: "浙大鸣泉MQW-511", port: "COM1" },
-        { seq: 2, channel: "通道2", protocol: "", port: "" },
-      ],
-    },
-  ]);
+  const [List, setList] = useState([]);
 
   // 组件加载时获取设备列表数据
   useEffect(() => {
