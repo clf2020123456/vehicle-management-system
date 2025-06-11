@@ -449,7 +449,88 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60">
             <div className="bg-white p-6 rounded-lg shadow-xl w-96">
               <h3 className="text-xl font-semibold mb-4">绑定新设备</h3>
-              <form onSubmit={handleBindDevice} className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (
+                    !newDevice.name ||
+                    !newDevice.protocol ||
+                    !newDevice.port ||
+                    (newDevice.deviceType === "非工控机" &&
+                      !newDevice.serialNumber)
+                  ) {
+                    alert("请填写完整信息");
+                    return;
+                  }
+                  // 绑定逻辑不变
+                  const newId =
+                    devices.length > 0
+                      ? Math.max(...devices.map((d) => d.id)) + 1
+                      : 1;
+                  const deviceToAdd = {
+                    id: newId,
+                    name: newDevice.name,
+                    channels: [
+                      {
+                        seq: 1,
+                        channel: "通道1",
+                        protocol: newDevice.protocol,
+                        port: newDevice.port,
+                        serialNumber:
+                          newDevice.deviceType === "非工控机"
+                            ? newDevice.serialNumber
+                            : undefined,
+                        deviceType: newDevice.deviceType,
+                      },
+                    ],
+                  };
+                  setDevices((prev) => [...prev, deviceToAdd]);
+                  setNewDevice({
+                    name: "",
+                    protocol: "",
+                    port: "",
+                    deviceType: "工控机",
+                    serialNumber: "",
+                  });
+                  setShowBindDevice(false);
+                }}
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block mb-1 font-semibold">设备类型</label>
+                  <div className="flex gap-4">
+                    <label>
+                      <input
+                        type="radio"
+                        name="deviceType"
+                        value="工控机"
+                        checked={newDevice.deviceType !== "非工控机"}
+                        onChange={() =>
+                          setNewDevice((prev) => ({
+                            ...prev,
+                            deviceType: "工控机",
+                          }))
+                        }
+                      />
+                      <span className="ml-2">工控机版本</span>
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name="deviceType"
+                        value="非工控机"
+                        checked={newDevice.deviceType === "非工控机"}
+                        onChange={() =>
+                          setNewDevice((prev) => ({
+                            ...prev,
+                            deviceType: "非工控机",
+                          }))
+                        }
+                      />
+                      <span className="ml-2">非工控机版本</span>
+                    </label>
+                  </div>
+                </div>
                 <div>
                   <label className="block mb-1 font-semibold">设备名称</label>
                   <input
@@ -494,6 +575,27 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                     ))}
                   </select>
                 </div>
+                {/* 非工控机才出现 */}
+                {newDevice.deviceType === "非工控机" && (
+                  <div>
+                    <label className="block mb-1 font-semibold">
+                      设备序列号
+                    </label>
+                    <input
+                      type="text"
+                      value={newDevice.serialNumber || ""}
+                      onChange={(e) =>
+                        setNewDevice({
+                          ...newDevice,
+                          serialNumber: e.target.value,
+                        })
+                      }
+                      className="w-full border rounded px-3 py-2"
+                      placeholder="请输入设备序列号"
+                      required
+                    />
+                  </div>
+                )}
                 <div className="flex justify-end space-x-4 mt-6">
                   <button
                     type="button"
