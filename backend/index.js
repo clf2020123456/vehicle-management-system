@@ -1081,6 +1081,8 @@ const deviceSchema = new mongoose.Schema({
 });
 const Device = mongoose.model("Device", deviceSchema);
 
+const crypto = require("crypto");
+
 app.post("/api/devices", async (req, res) => {
   try {
     const deviceData = req.body;
@@ -1101,6 +1103,29 @@ app.post("/api/devices", async (req, res) => {
   } catch (err) {
     console.error("设备添加异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+// 新增接口：生成唯一16位设备号
+app.get("/api/generate-device-id", async (req, res) => {
+  try {
+    const generateRandomId = () => {
+      return crypto.randomBytes(8).toString("hex").toUpperCase(); // 16位16进制字符串
+    };
+
+    let newId;
+    let exists = true;
+    while (exists) {
+      newId = generateRandomId();
+      const existing = await Device.findOne({ id: newId });
+      if (!existing) {
+        exists = false;
+      }
+    }
+    res.json({ success: true, deviceId: newId });
+  } catch (err) {
+    console.error("生成设备号异常：", err);
+    res.status(500).json({ success: false, message: "生成设备号失败" });
   }
 });
 

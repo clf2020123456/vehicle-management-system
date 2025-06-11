@@ -24,6 +24,19 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
   useEffect(() => {
     if (isOpen) {
+      // 打开modal时请求生成唯一设备号
+      const fetchDeviceId = async () => {
+        try {
+          const response = await apiBase.get("/api/generate-device-id");
+          if (response.data.success) {
+            setDeviceNumber(response.data.deviceId);
+          }
+        } catch (error) {
+          console.error("获取设备号失败:", error);
+        }
+      };
+      fetchDeviceId();
+
       // 强制请求串口权限，必须用户授权才能继续
       requestPortPermission();
     }
@@ -188,14 +201,13 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
 
           <div>
             <label className="text-sm font-medium text-gray-700">
-              * 设备号：
+              * 设备号(自动生成)：
             </label>
             <input
               type="text"
               value={deviceNumber}
-              onChange={(e) => setDeviceNumber(e.target.value)}
-              placeholder="请输入设备号"
-              className="mt-1 w-full px-3 py-2 border rounded"
+              readOnly
+              className="mt-1 w-full px-3 py-2 border rounded bg-gray-100 cursor-not-allowed"
             />
           </div>
 
