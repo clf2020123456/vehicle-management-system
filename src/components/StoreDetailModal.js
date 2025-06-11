@@ -118,16 +118,15 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
 
     try {
       const response = await apiBase.post("/api/devices", {
-        type: newDevice.deviceType,
-        id: newDevice.serialNumber, // 唯一标识
+        type: "工控机",
+        id: newDevice.serialNumber,
         name: newDevice.name,
-        brand: newDevice.brand || "",
+        brand: "",
         channelCount: 1,
-        portName: newDevice.port || "COM1",
+        portName: newDevice.port,
       });
 
       if (response.data.success) {
-        // 成功后重新拉取设备列表
         const devicesResponse = await apiBase.get("/api/devices");
         if (devicesResponse.data.success) {
           const devicesList = devicesResponse.data.data.map((dev, index) => ({
@@ -150,27 +149,26 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
           setList(devicesList);
         }
 
-        // 更新门店绑定关系
-        if (store && store._id && newDevice.serialNumber) {
+        if (store && store._id && newDevice.name) {
           try {
             await apiBase.put(
               `/api/stores/${store._id}/device-serial-numbers`,
               {
-                serialNumber: newDevice.serialNumber,
+                serialNumber: newDevice.name,
               }
             );
 
-            // 同步前端状态
+            // ✅ 同步更新前端 state
             store.deviceSerialNumbers = store.deviceSerialNumbers || [];
-            if (!store.deviceSerialNumbers.includes(newDevice.serialNumber)) {
-              store.deviceSerialNumbers.push(newDevice.serialNumber);
+            if (!store.deviceSerialNumbers.includes(newDevice.name)) {
+              store.deviceSerialNumbers.push(newDevice.name);
             }
           } catch (error) {
             console.error("更新门店设备序列号失败:", error);
           }
         }
 
-        // 清空输入与关闭弹窗
+        // 清空 & 关闭
         setNewDevice({
           name: "",
           protocol: "",
@@ -183,11 +181,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         alert("绑定设备失败：" + response.data.message);
       }
     } catch (error) {
-      if (error.response?.status === 409) {
-        alert("设备已存在，请勿重复绑定");
-      } else {
-        alert("绑定设备异常：" + error.message);
-      }
+      alert("绑定设备异常：" + error.message);
     }
   };
 
@@ -260,6 +254,11 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               <div className="flex-1 overflow-auto flex flex-col">
                 {List.map((device) => (
                   <div key={device.id}>
+                    <div className="flex justify-between items-center mb-5 px-2">
+                      <div className="font-semibold text-2xl text-gray-800">
+                        {device.name}
+                      </div>
+                    </div>
                     <table className="w-full border border-gray-300 text-sm text-left text-gray-700 rounded-md overflow-hidden mb-8">
                       <thead className="bg-gray-100 border-b border-gray-300">
                         <tr>
