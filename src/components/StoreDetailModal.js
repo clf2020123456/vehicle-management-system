@@ -119,7 +119,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
     try {
       const response = await apiBase.post("/api/devices", {
         type: "工控机",
-        id: newDevice.name,
+        id: newDevice.serialNumber,
         name: newDevice.name,
         brand: "",
         channelCount: 1,
