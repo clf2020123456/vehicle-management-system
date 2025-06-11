@@ -552,8 +552,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                     <label className="block mb-1 font-semibold">
                       设备序列号
                     </label>
-                    <input
-                      type="text"
+                    <select
                       value={newDevice.serialNumber || ""}
                       onChange={(e) =>
                         setNewDevice({
@@ -562,9 +561,17 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
                         })
                       }
                       className="w-full border rounded px-3 py-2"
-                      placeholder="请输入设备序列号"
                       required
-                    />
+                    >
+                      <option value="" disabled>
+                        请选择设备序列号
+                      </option>
+                      {List.map((device) => (
+                        <option key={device.id} value={device.id}>
+                          {device.id}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 )}
                 <div className="flex justify-end space-x-4 mt-6">
