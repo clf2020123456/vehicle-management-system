@@ -727,14 +727,13 @@ const InspectionList = () => {
                           let timeoutId = null;
                           let received = false;
 
-                          // 设置超时，10秒未收到期望字节则拒绝
+                          // 设置超时，3秒未收到期望字节则拒绝
                           timeoutId = setTimeout(() => {
-                            if (!received) {
-                              // 超时后显示设备连接异常提示
-                              setCountdown(0);
-                              setModalStatus("connectionError");
-                              reject(new Error("等待响应超时"));
-                            }
+                            // 超时后显示设备连接异常提示
+                            setCountdown(0);
+                            setModalStatus("connectionError"); // 设置为“检查设备是否连接存在异常”
+                            setShowModal(true); // 显示modal
+                            reject(new Error("等待响应超时"));
                           }, 3000);
 
                           (async () => {
@@ -981,6 +980,25 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {modalStatus === "connectionError" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  检查设备是否连接存在异常
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+
             {modalStatus === "prepareHighIdle" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
