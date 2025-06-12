@@ -752,6 +752,9 @@ const InspectionList = () => {
                                     if (byte === 0x15) {
                                       console.log("串口收到特殊字节 0x15");
                                       clearTimeout(timeoutId);
+                                      // 进入失败页面，等待用户确认后退出
+                                      setCountdown(0);
+                                      setModalStatus("preheatFailed");
                                       reject(new Error("收到0x15，流程中断"));
                                       return;
                                     } else if (byte === 0x06) {
