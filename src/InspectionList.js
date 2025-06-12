@@ -468,6 +468,7 @@ const InspectionList = () => {
                   // 打开串口，设置波特率等参数
                   await port.open({ baudRate: 9600 });
                   console.log("串口已打开:", port);
+                  setSerialPort(port); // 新增：保存串口对象，供后续读取使用
                   // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
 
                   const energy =
