@@ -717,10 +717,13 @@ const InspectionList = () => {
                       let received = false;
                       const reader = serialPort.readable.getReader();
 
-                      const countdownInterval = setInterval(() => {
+                      // 使用 useRef 保存定时器ID
+                      let countdownTimerId = null;
+
+                      countdownTimerId = setInterval(() => {
                         setCountdown((prev) => {
                           if (prev <= 1) {
-                            clearInterval(countdownInterval);
+                            clearInterval(countdownTimerId);
                             if (!received) {
                               // 5秒无响应，终止退出
                               setModalStatus("connectionError");
@@ -743,17 +746,17 @@ const InspectionList = () => {
                                 const byte = value[i];
                                 if (byte === 0x15) {
                                   received = true;
-                                  clearInterval(countdownInterval);
+                                  clearInterval(countdownTimerId);
                                   setCountdown(0);
                                   setModalStatus("preheatFailed");
-                                  reader.cancel().catch(() => {});
+                                  await reader.cancel();
                                   return;
                                 } else if (byte === 0x06) {
                                   received = true;
-                                  clearInterval(countdownInterval);
+                                  clearInterval(countdownTimerId);
                                   setCountdown(0);
                                   setModalStatus("preheatSuccess");
-                                  reader.cancel().catch(() => {});
+                                  await reader.cancel();
                                   return;
                                 }
                               }
@@ -761,7 +764,7 @@ const InspectionList = () => {
                           }
                         } catch (error) {
                           console.error("读取串口数据失败:", error);
-                          clearInterval(countdownInterval);
+                          clearInterval(countdownTimerId);
                           setCountdown(0);
                           setModalStatus("connectionError");
                         }
