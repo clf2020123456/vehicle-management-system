@@ -790,9 +790,35 @@ const InspectionList = () => {
                         await writer.write(new Uint8Array([0x03]));
                         console.log("发送字节: 0x03");
 
+                        // 等待接收以0x06开头的19字节数据
+                        const expectedLength = 19;
+                        let receivedBytes = [];
+                        while (receivedBytes.length < expectedLength) {
+                          const { value, done } = await reader.read();
+                          if (done) {
+                            throw new Error("读取结束");
+                          }
+                          if (value && value.length > 0) {
+                            console.log("串口收到数据:", value);
+                            for (let i = 0; i < value.length; i++) {
+                              receivedBytes.push(value[i]);
+                              if (
+                                receivedBytes.length === 1 &&
+                                receivedBytes[0] !== 0x06
+                              ) {
+                                throw new Error("数据开头不是0x06");
+                              }
+                              if (receivedBytes.length === expectedLength) {
+                                break;
+                              }
+                            }
+                          }
+                        }
+                        console.log("接收到完整19字节数据:", receivedBytes);
+
                         setCountdown(0);
-                        setModalStatus("normal");
-                        setShowModal(false);
+                        setModalStatus("insertSamplingGun");
+                        setShowModal(true);
                       } catch (error) {
                         console.error("串口通信异常:", error);
                         setCountdown(0);
