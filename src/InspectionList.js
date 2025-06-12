@@ -752,16 +752,17 @@ const InspectionList = () => {
                                     if (byte === 0x15) {
                                       console.log("串口收到特殊字节 0x15");
                                       clearTimeout(timeoutId);
-                                      // 进入失败页面，等待用户确认后退出
+                                      // 收到0x15时跳转到“没有进入预热状态”页面
                                       setCountdown(0);
-                                      setModalStatus("preheatFailed");
+                                      setModalStatus("preheatFailed"); // 设置为"没有进入预热状态"
+                                      setShowModal(true); // 显示modal
                                       reject(new Error("收到0x15，流程中断"));
                                       return;
                                     } else if (byte === 0x06) {
                                       console.log("串口收到特殊字节 0x06");
                                       received = true;
                                       clearTimeout(timeoutId);
-                                      resolve(0x06);
+                                      resolve(0x06); // 返回正常的响应
                                       return;
                                     }
                                   }
@@ -961,6 +962,7 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+
             {modalStatus === "insertSamplingGunConfirm" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
