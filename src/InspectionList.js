@@ -621,6 +621,44 @@ const InspectionList = () => {
               </>
             )}
 
+            {modalStatus === "zeroingFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  调零失败
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+
+            {modalStatus === "pumpOpenFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  打开泵失败
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+
             {modalStatus === "connectionError" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
@@ -639,6 +677,7 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+
             {modalStatus === "preheatFailed" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
@@ -751,11 +790,19 @@ const InspectionList = () => {
                                     if (byte === 0x15) {
                                       console.log("串口收到特殊字节 0x15");
                                       clearTimeout(timeoutId);
-                                      // 收到0x15时跳转到“没有进入预热状态”页面
-                                      setCountdown(0);
-                                      setModalStatus("preheatFailed"); // 设置为"没有进入预热状态"
-                                      setShowModal(true); // 显示modal
-                                      reject(new Error("收到0x15，流程中断"));
+                                      // 根据不同的命令来显示不同的错误页面
+                                      if (sendByte === 0x0e) {
+                                        // 发送 0x0E 时收到 0x15，显示“调零失败”页面
+                                        setCountdown(0);
+                                        setModalStatus("zeroingFailed"); // 设置为"调零失败"
+                                        setShowModal(true); // 显示modal
+                                      } else if (sendByte === 0x01) {
+                                        // 发送 0x01 时收到 0x15，显示“打开泵失败”页面
+                                        setCountdown(0);
+                                        setModalStatus("pumpOpenFailed"); // 设置为"打开泵失败"
+                                        setShowModal(true); // 显示modal
+                                      }
+                                      reject(new Error(`收到0x15，流程中断`));
                                       return;
                                     } else if (byte === 0x06) {
                                       console.log("串口收到特殊字节 0x06");
