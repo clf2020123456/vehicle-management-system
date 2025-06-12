@@ -133,7 +133,9 @@ const InspectionList = () => {
   const [selectedPlate, setSelectedPlate] = useState("");
   const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
-
+  const [highIdleData, setHighIdleData] = useState(null); // 高怠速数据
+  const [lowIdleData, setLowIdleData] = useState(null); // 低怠速数据
+  const [phase, setPhase] = useState("highIdle");
   // modal 状态
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -250,6 +252,22 @@ const InspectionList = () => {
     }, 1000);
     return () => clearInterval(timer);
   }, [countdown]);
+  function parseInspectionData(receivedBytes) {
+    if (!receivedBytes || receivedBytes.length < 19) return null;
+    function getUint16(high, low) {
+      return (high << 8) | low;
+    }
+    return {
+      HC: getUint16(receivedBytes[1], receivedBytes[2]),
+      CO: getUint16(receivedBytes[3], receivedBytes[4]),
+      CO2: getUint16(receivedBytes[5], receivedBytes[6]),
+      O2: getUint16(receivedBytes[7], receivedBytes[8]),
+      NO: getUint16(receivedBytes[9], receivedBytes[10]),
+      RPM: getUint16(receivedBytes[11], receivedBytes[12]),
+      oilTemp: getUint16(receivedBytes[13], receivedBytes[14]),
+      lambda: getUint16(receivedBytes[15], receivedBytes[16]),
+    };
+  }
 
   const handleTabChange = (tab) => setSelectedTab(tab);
 
@@ -863,8 +881,19 @@ const InspectionList = () => {
                             }
                           }
                         }
-                        console.log("接收到完整19字节数据:", receivedBytes);
-
+                        if (
+                          receivedBytes.length === expectedLength &&
+                          receivedBytes[0] === 0x06
+                        ) {
+                          const parsed = parseInspectionData(receivedBytes); // 解析函数上面已给
+                          if (phase === "highIdle") {
+                            setHighIdleData(parsed);
+                          } else if (phase === "lowIdle") {
+                            setLowIdleData(parsed);
+                          }
+                          // 你可以在这里做日志、页面流程跳转等其他操作
+                          console.log("已保存检测数据：", parsed);
+                        }
                         setCountdown(0);
                         setModalStatus("insertSamplingGunConfirm");
                         setShowModal(true);
