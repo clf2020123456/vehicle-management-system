@@ -729,25 +729,6 @@ const InspectionList = () => {
               </>
             )}
 
-            {modalStatus === "connectionError" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  检查设备是否连接存在异常
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
-                  >
-                    确认
-                  </button>
-                </div>
-              </>
-            )}
-
             {modalStatus === "preheatFailed" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
