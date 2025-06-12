@@ -711,68 +711,93 @@ const InspectionList = () => {
                         }, 1000);
                         return;
                       }
-                      // 串口已打开，显示倒计时5秒，监听串口数据
                       setCountdown(5);
                       setModalStatus("checkConnection");
 
-                      let received = false;
+                      const writer = serialPort.writable.getWriter();
                       const reader = serialPort.readable.getReader();
 
-                      // 使用 useRef 保存定时器ID
-                      let countdownTimerId = null;
+                      // 辅助函数：发送数据并等待接收特定字节
+                      async function sendAndWaitForResponse(sendByte) {
+                        await writer.write(new Uint8Array([sendByte]));
+                        console.log(
+                          `发送字节: 0x${sendByte
+                            .toString(16)
+                            .padStart(2, "0")}`
+                        );
 
-                      countdownTimerId = setInterval(() => {
-                        setCountdown((prev) => {
-                          if (prev <= 1) {
-                            clearInterval(countdownTimerId);
+                        return new Promise((resolve, reject) => {
+                          let timeoutId = null;
+                          let received = false;
+
+                          // 设置超时，10秒未收到期望字节则拒绝
+                          timeoutId = setTimeout(() => {
                             if (!received) {
-                              // 5秒无响应，终止退出
-                              setModalStatus("connectionError");
+                              reject(new Error("等待响应超时"));
                             }
-                            reader.cancel().catch(() => {});
-                            return 0;
-                          }
-                          return prev - 1;
-                        });
-                      }, 1000);
+                          }, 10000);
 
-                      // 监听串口数据
-                      (async () => {
-                        try {
-                          while (true) {
-                            const { value, done } = await reader.read();
-                            if (done) break;
-                            if (value && value.length > 0) {
-                              console.log("串口收到数据:", value);
-                              for (let i = 0; i < value.length; i++) {
-                                const byte = value[i];
-                                if (byte === 0x15) {
-                                  console.log("串口收到特殊字节 0x15");
-                                  received = true;
-                                  clearInterval(countdownTimerId);
-                                  setCountdown(0);
-                                  setModalStatus("preheatFailed");
-                                  await reader.cancel();
-                                  return;
-                                } else if (byte === 0x06) {
-                                  console.log("串口收到特殊字节 0x06");
-                                  received = true;
-                                  clearInterval(countdownTimerId);
-                                  setCountdown(0);
-                                  setModalStatus("preheatSuccess");
-                                  await reader.cancel();
-                                  return;
+                          (async () => {
+                            try {
+                              while (true) {
+                                const { value, done } = await reader.read();
+                                if (done) {
+                                  reject(new Error("读取结束"));
+                                  break;
+                                }
+                                if (value && value.length > 0) {
+                                  console.log("串口收到数据:", value);
+                                  for (let i = 0; i < value.length; i++) {
+                                    const byte = value[i];
+                                    if (byte === 0x15) {
+                                      console.log("串口收到特殊字节 0x15");
+                                      clearTimeout(timeoutId);
+                                      reject(new Error("收到0x15，流程中断"));
+                                      return;
+                                    } else if (byte === 0x06) {
+                                      console.log("串口收到特殊字节 0x06");
+                                      received = true;
+                                      clearTimeout(timeoutId);
+                                      resolve(0x06);
+                                      return;
+                                    }
+                                  }
                                 }
                               }
+                            } catch (error) {
+                              console.error("读取串口数据失败:", error);
+                              clearTimeout(timeoutId);
+                              reject(error);
                             }
-                          }
-                        } catch (error) {
-                          console.error("读取串口数据失败:", error);
-                          clearInterval(countdownTimerId);
-                          setCountdown(0);
-                          setModalStatus("connectionError");
-                        }
-                      })();
+                          })();
+                        });
+                      }
+
+                      try {
+                        // 1. 发送 0x00，等待 0x06
+                        await sendAndWaitForResponse(0x00);
+
+                        // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
+                        await sendAndWaitForResponse(0x0e);
+
+                        // 3. 发送 0x01，等待 0x06 或 0x15，0x15 视为异常中断
+                        await sendAndWaitForResponse(0x01);
+
+                        // 4. 发送 0x03，完成流程
+                        await writer.write(new Uint8Array([0x03]));
+                        console.log("发送字节: 0x03");
+
+                        setCountdown(0);
+                        setModalStatus("normal");
+                        setShowModal(false);
+                      } catch (error) {
+                        console.error("串口通信异常:", error);
+                        setCountdown(0);
+                        setModalStatus("connectionError");
+                      } finally {
+                        reader.releaseLock();
+                        writer.releaseLock();
+                      }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
