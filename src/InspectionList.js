@@ -138,6 +138,9 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 新增：保存打开的串口对象
+  const [serialPort, setSerialPort] = useState(null);
+
   // 倒计时状态，初始为0，>0时显示倒计时UI
   const [countdown, setCountdown] = useState(0);
 
@@ -148,7 +151,7 @@ const InspectionList = () => {
   const [voiceList, setVoiceList] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
 
-  // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式
+  // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式，prepSafety: 检测准备与安全事项，checkConnection: 检查设备连接
   const [modalStatus, setModalStatus] = useState("normal");
 
   // 新增：下一页 modal 显示控制
@@ -513,6 +516,7 @@ const InspectionList = () => {
                       writer.releaseLock();
 
                       setShowModal(true);
+                      setModalStatus("prepSafety");
                       setCurrentStep(0);
                     } else {
                       setShowModal(true);
@@ -604,6 +608,50 @@ const InspectionList = () => {
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
                     下一步
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "prepSafety" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  检测准备与安全事项
+                </h3>
+                <div className="mb-4 text-gray-700 whitespace-pre-line text-sm leading-relaxed">
+                  1、发动机预热 (冷却液温度80°以上)
+                  {"\n"}2、三元催化预热到工作温度
+                  {"\n"}3、关闭空调，灯光等负载设备
+                  {"\n"}4、检查设备滤芯管路连接是否正常
+                  {"\n"}5、排气管与水杯内有无积水
+                </div>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={async () => {
+                      setCurrentStep(0);
+                      setModalStatus("normal");
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          const data = new Uint8Array([0x00]);
+                          await writer.write(data);
+                          writer.releaseLock();
+                        } catch (error) {
+                          console.error("发送00命令失败:", error);
+                        }
+                      }
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    同意并继续
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    取消
                   </button>
                 </div>
               </>
