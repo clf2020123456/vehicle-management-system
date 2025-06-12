@@ -613,18 +613,7 @@ const InspectionList = () => {
                 </div>
               </>
             )}
-            {modalStatus === "checkConnection" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  正在检查设备是否连接存在异常
-                </h3>
-                {countdown > 0 && (
-                  <div className="text-center text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                )}
-              </>
-            )}
+
             {modalStatus === "connectionError" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
@@ -697,7 +686,6 @@ const InspectionList = () => {
                       if (!serialPort) {
                         // 串口未打开，显示倒计时5秒后显示错误页面
                         setCountdown(5);
-                        setModalStatus("checkConnection");
                         const countdownInterval = setInterval(() => {
                           setCountdown((prev) => {
                             if (prev <= 1) {
@@ -712,7 +700,6 @@ const InspectionList = () => {
                         return;
                       }
                       setCountdown(5);
-                      setModalStatus("checkConnection");
 
                       const writer = serialPort.writable.getWriter();
                       const reader = serialPort.readable.getReader();
