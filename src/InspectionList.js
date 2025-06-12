@@ -241,6 +241,15 @@ const InspectionList = () => {
     };
   }, [countdown, modalStatus, serialPort]);
 
+  // 新增：倒计时自动递减
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setInterval(() => {
+      setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [countdown]);
+
   const handleTabChange = (tab) => setSelectedTab(tab);
 
   const handlePlateChange = (e) => {
