@@ -742,9 +742,11 @@ const InspectionList = () => {
                             const { value, done } = await reader.read();
                             if (done) break;
                             if (value && value.length > 0) {
+                              console.log("串口收到数据:", value);
                               for (let i = 0; i < value.length; i++) {
                                 const byte = value[i];
                                 if (byte === 0x15) {
+                                  console.log("串口收到特殊字节 0x15");
                                   received = true;
                                   clearInterval(countdownTimerId);
                                   setCountdown(0);
@@ -752,6 +754,7 @@ const InspectionList = () => {
                                   await reader.cancel();
                                   return;
                                 } else if (byte === 0x06) {
+                                  console.log("串口收到特殊字节 0x06");
                                   received = true;
                                   clearInterval(countdownTimerId);
                                   setCountdown(0);
