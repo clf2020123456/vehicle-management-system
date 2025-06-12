@@ -270,16 +270,19 @@ const InspectionList = () => {
     }
     if (receivedBytes.length === expectedLength && receivedBytes[0] === 0x06) {
       const parsed = parseInspectionData(receivedBytes);
-      console.log("采集到检测数据详细值:", {
-        HC: parsed.HC,
-        CO: parsed.CO,
-        CO2: parsed.CO2,
-        O2: parsed.O2,
-        NO: parsed.NO,
-        RPM: parsed.RPM,
-        oilTemp: parsed.oilTemp,
-        lambda: parsed.lambda,
-      });
+      if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
+        console.log("采集到检测数据详细值:", {
+          HC: parsed.HC,
+          CO: parsed.CO,
+          CO2: parsed.CO2,
+          O2: parsed.O2,
+          NO: parsed.NO,
+          RPM: parsed.RPM,
+          oilTemp: parsed.oilTemp,
+          lambda: parsed.lambda,
+        });
+        window.lastLogTime = Date.now();
+      }
       if (whichPhase === "highIdle") setHighIdleData(parsed);
       else if (whichPhase === "lowIdle") setLowIdleData(parsed);
       console.log("采集到检测数据", whichPhase, parsed);
