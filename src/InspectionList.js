@@ -201,9 +201,9 @@ const InspectionList = () => {
   }, []);
 
   // 监听倒计时变化，自动切换状态和发送串口数据
+  const writerRef = useRef(null);
   useEffect(() => {
     let intervalId = null;
-    let writer = null;
     if (
       countdown > 0 &&
       (modalStatus === "highIdleThrottle" ||
@@ -211,9 +211,11 @@ const InspectionList = () => {
     ) {
       // 进入30秒倒计时时，每秒发送0x03
       if (serialPort) {
-        writer = serialPort.writable.getWriter();
+        if (!writerRef.current || writerRef.current.locked === false) {
+          writerRef.current = serialPort.writable.getWriter();
+        }
         intervalId = setInterval(() => {
-          writer.write(new Uint8Array([0x03])).catch((e) => {
+          writerRef.current.write(new Uint8Array([0x03])).catch((e) => {
             console.error("发送0x03失败:", e);
           });
         }, 1000);
@@ -243,7 +245,10 @@ const InspectionList = () => {
 
     return () => {
       if (intervalId) clearInterval(intervalId);
-      if (writer) writer.releaseLock();
+      if (writerRef.current) {
+        writerRef.current.releaseLock();
+        writerRef.current = null;
+      }
     };
   }, [countdown, modalStatus, serialPort]);
 
