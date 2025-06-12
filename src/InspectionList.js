@@ -219,30 +219,64 @@ const InspectionList = () => {
         }, 1000);
       }
     }
-    if (countdown <= 0) {
-      if (modalStatus === "prepareHighIdle") {
-        // 10秒倒计时结束，进入高怠速加油门页面，倒计时30秒
-        setModalStatus("highIdleThrottle");
-        setCountdown(30);
-      } else if (modalStatus === "highIdleThrottle") {
-        // 30秒倒计时结束，进入松油门怠速页面，倒计时30秒
+
+    // === 新增：倒计时结束时自动采集 ===
+    if (countdown === 0) {
+      if (modalStatus === "highIdleThrottle") {
+        // 高怠速倒计时结束，采集高怠速数据
+        fetchInspectionDataAndSave("highIdle");
+        // 然后进入松油门
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
-        // 30秒倒计时结束，进入拔出取样枪页面
+        // 低怠速倒计时结束，采集低怠速数据
+        fetchInspectionDataAndSave("lowIdle");
+        // 检测流程结束（或进入下一步/弹窗/流程）
         setModalStatus("pullOutSamplingGun");
         setCountdown(0);
+      } else if (modalStatus === "prepareHighIdle") {
+        // 预备高怠速，10秒倒计时完进入高怠速
+        setModalStatus("highIdleThrottle");
+        setCountdown(30);
       }
     }
+
     return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
-      if (writer) {
-        writer.releaseLock();
-      }
+      if (intervalId) clearInterval(intervalId);
+      if (writer) writer.releaseLock();
     };
   }, [countdown, modalStatus, serialPort]);
+
+  // 串口采集函数
+  const fetchInspectionDataAndSave = async (whichPhase) => {
+    const writer = serialPort.writable.getWriter();
+    const reader = serialPort.readable.getReader();
+    await writer.write(new Uint8Array([0x03]));
+    // 读取19字节，跟你前面写法一致
+    const expectedLength = 19;
+    let receivedBytes = [];
+    while (receivedBytes.length < expectedLength) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error("读取结束");
+      if (value && value.length > 0) {
+        for (let i = 0; i < value.length; i++) {
+          receivedBytes.push(value[i]);
+          if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+            throw new Error("数据开头不是0x06");
+          }
+          if (receivedBytes.length === expectedLength) break;
+        }
+      }
+    }
+    if (receivedBytes.length === expectedLength && receivedBytes[0] === 0x06) {
+      const parsed = parseInspectionData(receivedBytes);
+      if (whichPhase === "highIdle") setHighIdleData(parsed);
+      else if (whichPhase === "lowIdle") setLowIdleData(parsed);
+      console.log("采集到检测数据", whichPhase, parsed);
+    }
+    writer.releaseLock();
+    reader.releaseLock();
+  };
 
   // 新增：倒计时自动递减
   useEffect(() => {
