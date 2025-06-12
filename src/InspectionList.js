@@ -624,7 +624,7 @@ const InspectionList = () => {
             {modalStatus === "connectionError" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  串口未打开或不可读，连接异常
+                  检查设备是否连接存在异常
                 </h3>
                 <div className="flex justify-center">
                   <button
@@ -730,9 +730,12 @@ const InspectionList = () => {
                           // 设置超时，10秒未收到期望字节则拒绝
                           timeoutId = setTimeout(() => {
                             if (!received) {
+                              // 超时后显示设备连接异常提示
+                              setCountdown(0);
+                              setModalStatus("connectionError");
                               reject(new Error("等待响应超时"));
                             }
-                          }, 10000);
+                          }, 3000);
 
                           (async () => {
                             try {
