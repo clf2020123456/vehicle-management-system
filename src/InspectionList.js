@@ -645,6 +645,23 @@ const InspectionList = () => {
                 <h3 className="text-xl font-bold mb-4 text-center">
                   设备进入自检模式
                 </h3>
+                {countdown > 0 ? (
+                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                    {countdown}
+                  </div>
+                ) : (
+                  <div className="flex justify-center space-x-4">
+                    <button
+                      onClick={() => {
+                        setShowModal(false);
+                        setModalStatus("normal");
+                      }}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      下一步
+                    </button>
+                  </div>
+                )}
               </>
             )}
             {modalStatus === "preheatDone" && (
