@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import API_BASE from "./env/apiBase";
 
 const defaultFields = {
@@ -154,6 +154,9 @@ const InspectionList = () => {
   // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式，prepSafety: 检测准备与安全事项，checkConnection: 检查设备连接
   const [modalStatus, setModalStatus] = useState("normal");
 
+  // 计时器引用，避免多次创建
+  const timerRef = useRef(null);
+
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
 
@@ -195,53 +198,48 @@ const InspectionList = () => {
     };
   }, []);
 
+  // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
-    if (!showModal) return;
-    if (!soundEnabled) return;
-    // 获取当前 tip 内容
-    const energy =
-      selectedTab === "before" ? fieldsBefore.energy : fieldsAfter.energy;
-    let tip = "";
-    if (energy === "汽油车") {
-      tip = gasolineSteps[currentStep]?.tip || "";
-    } else {
-      tip = dieselSteps[currentStep]?.tip || "";
-    }
-    // 拆分多条提示
-    const tips = tip
-      .split("🔊")
-      .map((t) => t.trim())
-      .filter(Boolean);
-    // 停止前一次朗读
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      // 依次朗读每条提示
-      let idx = 0;
-      function speakNext() {
-        if (idx >= tips.length) return;
-        const utter = new window.SpeechSynthesisUtterance(tips[idx]);
-        utter.lang = "zh-CN";
-        utter.rate = 1;
-        if (selectedVoice) {
-          utter.voice = selectedVoice;
-        }
-        utter.onend = () => {
-          idx++;
-          speakNext();
-        };
-        window.speechSynthesis.speak(utter);
+    let intervalId = null;
+    if (
+      countdown > 0 &&
+      (modalStatus === "highIdleThrottle" ||
+        modalStatus === "releaseThrottleIdle")
+    ) {
+      // 进入30秒倒计时时，每秒发送0x03
+      if (serialPort) {
+        const writer = serialPort.writable.getWriter();
+        intervalId = setInterval(() => {
+          writer.write(new Uint8Array([0x03])).catch((e) => {
+            console.error("发送0x03失败:", e);
+          });
+        }, 1000);
       }
-      speakNext();
     }
-  }, [
-    showModal,
-    currentStep,
-    selectedTab,
-    fieldsBefore.energy,
-    fieldsAfter.energy,
-    selectedVoice,
-    soundEnabled,
-  ]);
+    if (countdown <= 0) {
+      if (modalStatus === "prepareHighIdle") {
+        // 10秒倒计时结束，进入高怠速加油门页面，倒计时30秒
+        setModalStatus("highIdleThrottle");
+        setCountdown(30);
+      } else if (modalStatus === "highIdleThrottle") {
+        // 30秒倒计时结束，进入松油门怠速页面，倒计时30秒
+        setModalStatus("releaseThrottleIdle");
+        setCountdown(30);
+      } else if (modalStatus === "releaseThrottleIdle") {
+        // 30秒倒计时结束，进入拔出取样枪页面
+        setModalStatus("pullOutSamplingGun");
+        setCountdown(0);
+      }
+    }
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        if (serialPort) {
+          serialPort.writable.getWriter().releaseLock();
+        }
+      }
+    };
+  }, [countdown, modalStatus, serialPort]);
 
   const handleTabChange = (tab) => setSelectedTab(tab);
 
@@ -325,14 +323,6 @@ const InspectionList = () => {
       if (pollingInterval) clearInterval(pollingInterval);
     };
   }, []);
-
-  const handleFieldChange = (tab, field, value) => {
-    if (tab === "before") {
-      setFieldsBefore((prev) => ({ ...prev, [field]: value }));
-    } else {
-      setFieldsAfter((prev) => ({ ...prev, [field]: value }));
-    }
-  };
 
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
@@ -817,7 +807,7 @@ const InspectionList = () => {
                         console.log("接收到完整19字节数据:", receivedBytes);
 
                         setCountdown(0);
-                        setModalStatus("insertSamplingGun");
+                        setModalStatus("insertSamplingGunConfirm");
                         setShowModal(true);
                       } catch (error) {
                         console.error("串口通信异常:", error);
@@ -956,6 +946,81 @@ const InspectionList = () => {
                       </button>
                     )}
                   </div>
+                </div>
+              </>
+            )}
+            {modalStatus === "insertSamplingGunConfirm" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  请插入取样枪
+                </h3>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={() => {
+                      setModalStatus("prepareHighIdle");
+                      setCountdown(10);
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    按钮确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "prepareHighIdle" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  准备高怠速检测
+                </h3>
+                {countdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                )}
+              </>
+            )}
+            {modalStatus === "highIdleThrottle" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  缓慢将油门加至2500-3500转，并保持转速
+                </h3>
+                <p className="text-center text-red-600 mb-4">
+                  若转速未达2500，提醒转速未达标可能会影响检验结果。
+                </p>
+                {countdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                )}
+              </>
+            )}
+            {modalStatus === "releaseThrottleIdle" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  松掉油门踏板，保持车辆处于怠速状态。
+                </h3>
+                {countdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                )}
+              </>
+            )}
+            {modalStatus === "pullOutSamplingGun" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  拔出取样枪
+                </h3>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    按钮确认
+                  </button>
                 </div>
               </>
             )}
