@@ -612,6 +612,72 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {modalStatus === "checkConnection" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  正在检查设备是否连接存在异常
+                </h3>
+                {countdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                )}
+              </>
+            )}
+            {modalStatus === "connectionError" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  串口未打开或不可读，连接异常
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "preheatFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  没有进入预热状态
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    关闭
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "preheatSuccess" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  预热成功
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    继续
+                  </button>
+                </div>
+              </>
+            )}
             {modalStatus === "prepSafety" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
@@ -627,18 +693,79 @@ const InspectionList = () => {
                 <div className="flex justify-center space-x-4">
                   <button
                     onClick={async () => {
-                      setCurrentStep(0);
-                      setModalStatus("normal");
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          const data = new Uint8Array([0x00]);
-                          await writer.write(data);
-                          writer.releaseLock();
-                        } catch (error) {
-                          console.error("发送00命令失败:", error);
-                        }
+                      if (!serialPort) {
+                        // 串口未打开，显示倒计时5秒后显示错误页面
+                        setCountdown(5);
+                        setModalStatus("checkConnection");
+                        const countdownInterval = setInterval(() => {
+                          setCountdown((prev) => {
+                            if (prev <= 1) {
+                              clearInterval(countdownInterval);
+                              setCountdown(0);
+                              setModalStatus("connectionError");
+                              return 0;
+                            }
+                            return prev - 1;
+                          });
+                        }, 1000);
+                        return;
                       }
+                      // 串口已打开，显示倒计时5秒，监听串口数据
+                      setCountdown(5);
+                      setModalStatus("checkConnection");
+
+                      let received = false;
+                      const reader = serialPort.readable.getReader();
+
+                      const countdownInterval = setInterval(() => {
+                        setCountdown((prev) => {
+                          if (prev <= 1) {
+                            clearInterval(countdownInterval);
+                            if (!received) {
+                              // 5秒无响应，终止退出
+                              setModalStatus("connectionError");
+                            }
+                            reader.cancel().catch(() => {});
+                            return 0;
+                          }
+                          return prev - 1;
+                        });
+                      }, 1000);
+
+                      // 监听串口数据
+                      (async () => {
+                        try {
+                          while (true) {
+                            const { value, done } = await reader.read();
+                            if (done) break;
+                            if (value && value.length > 0) {
+                              for (let i = 0; i < value.length; i++) {
+                                const byte = value[i];
+                                if (byte === 0x15) {
+                                  received = true;
+                                  clearInterval(countdownInterval);
+                                  setCountdown(0);
+                                  setModalStatus("preheatFailed");
+                                  reader.cancel().catch(() => {});
+                                  return;
+                                } else if (byte === 0x06) {
+                                  received = true;
+                                  clearInterval(countdownInterval);
+                                  setCountdown(0);
+                                  setModalStatus("preheatSuccess");
+                                  reader.cancel().catch(() => {});
+                                  return;
+                                }
+                              }
+                            }
+                          }
+                        } catch (error) {
+                          console.error("读取串口数据失败:", error);
+                          clearInterval(countdownInterval);
+                          setCountdown(0);
+                          setModalStatus("connectionError");
+                        }
+                      })();
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
