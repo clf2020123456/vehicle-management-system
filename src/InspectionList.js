@@ -570,6 +570,13 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {modalStatus === "selfCheckMode" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  设备进入自检模式
+                </h3>
+              </>
+            )}
             {modalStatus === "preheatDone" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
@@ -699,6 +706,9 @@ const InspectionList = () => {
                         }, 1000);
                         return;
                       }
+
+                      // 新增：显示设备进入自检模式的提示
+                      setModalStatus("selfCheckMode");
                       setCountdown(5);
 
                       const writer = serialPort.writable.getWriter();
@@ -764,7 +774,9 @@ const InspectionList = () => {
                       }
 
                       try {
-                        // 1. 发送 0x00，等待 0x06
+                        setModalStatus("selfCheckMode");
+
+                        // 1. 发送 0x00，等待 0x06 或 0x15，0x15 视为异常中断
                         await sendAndWaitForResponse(0x00);
 
                         // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
