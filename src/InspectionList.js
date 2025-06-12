@@ -505,6 +505,15 @@ const InspectionList = () => {
                           return prev - 1;
                         });
                       }, 1000);
+                    } else if (energy === "汽油车") {
+                      // 汽油车发送数据 02 到串口
+                      const writer = port.writable.getWriter();
+                      const data = new Uint8Array([0x02]);
+                      await writer.write(data);
+                      writer.releaseLock();
+
+                      setShowModal(true);
+                      setCurrentStep(0);
                     } else {
                       setShowModal(true);
                       setCurrentStep(0);
