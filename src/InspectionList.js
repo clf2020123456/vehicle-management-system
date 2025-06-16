@@ -138,7 +138,7 @@ const InspectionList = () => {
   const [phase, setPhase] = useState("highIdle");
   const [deviceValueStep, setDeviceValueStep] = useState(""); // "", "viewing", "waitOBD"
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
-
+  const [blowCountdown, setBlowCountdown] = useState(10);
   // modal 状态
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -274,6 +274,14 @@ const InspectionList = () => {
       }
     };
   }, [countdown, modalStatus, serialPort]);
+  useEffect(() => {
+    if (deviceValueStep === "blowPrepare" && blowCountdown > 0) {
+      const timer = setInterval(() => {
+        setBlowCountdown((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [deviceValueStep, blowCountdown]);
 
   async function handleDieselStartDetection() {
     if (serialPort) {
@@ -988,6 +996,18 @@ const InspectionList = () => {
                 </div>
               </div>
             )}
+            {deviceValueStep === "blowPrepare" && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
+                  <h3 className="text-xl font-bold mb-4">吹拂准备</h3>
+                  <div className="text-6xl font-bold text-blue-600 mb-2">
+                    {blowCountdown}
+                  </div>
+                  <div className="mt-4 text-gray-700">请准备好进行吹拂...</div>
+                </div>
+              </div>
+            )}
+
             {deviceValueStep === "waitOBD" && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
                 <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
