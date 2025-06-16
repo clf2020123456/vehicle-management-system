@@ -136,6 +136,9 @@ const InspectionList = () => {
   const [highIdleData, setHighIdleData] = useState(null); // 高怠速数据
   const [lowIdleData, setLowIdleData] = useState(null); // 低怠速数据
   const [phase, setPhase] = useState("highIdle");
+  const [deviceValueStep, setDeviceValueStep] = useState(""); // "", "viewing", "waitOBD"
+  const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
+
   // modal 状态
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -161,7 +164,22 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
-
+  useEffect(() => {
+    if (deviceValueStep === "viewing" && deviceValueCountdown > 0) {
+      const timer = setInterval(() => {
+        setDeviceValueCountdown((v) => {
+          if (v <= 1) {
+            clearInterval(timer);
+            // 3秒到期后切换到waitOBD
+            setDeviceValueStep("waitOBD");
+            return 0;
+          }
+          return v - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [deviceValueStep, deviceValueCountdown]);
   // 加载 voice 列表并选定音色
   useEffect(() => {
     function updateVoices() {
@@ -363,6 +381,52 @@ const InspectionList = () => {
         setModalStatus("connectionError");
         setShowModal(true);
       }
+    }
+  }
+  async function handleViewDeviceValue() {
+    if (!serialPort) return;
+
+    try {
+      // 1. 状态切换，显示“查看设备数值”
+      setDeviceValueStep("viewing");
+      setDeviceValueCountdown(3);
+
+      // 2. 发送A957
+      const writer = serialPort.writable.getWriter();
+      await writer.write(new Uint8Array([0xa9, 0x57]));
+      writer.releaseLock();
+
+      // 3. 启动并行倒计时和串口监听（谁先完成都切页面）
+      let received = false;
+      const reader = serialPort.readable.getReader();
+      const readPromise = (async () => {
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value && value.length > 0) {
+              received = true;
+              break; // 收到任何数据即跳出
+            }
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      })();
+
+      // 4. 启动倒计时
+      await Promise.race([
+        readPromise,
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+
+      // 5. 切换到OBD选择页面
+      setDeviceValueStep("waitOBD");
+      setDeviceValueCountdown(0);
+    } catch (e) {
+      // 错误处理
+      setDeviceValueStep("waitOBD");
+      setDeviceValueCountdown(0);
     }
   }
 
@@ -912,7 +976,45 @@ const InspectionList = () => {
                 </div>
               </>
             )}
-
+            {/* === 新增：设备数值查看与OBD选择 Modal === */}
+            {deviceValueStep === "viewing" && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
+                  <h3 className="text-xl font-bold mb-4">查看设备数值</h3>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {deviceValueCountdown > 0 ? deviceValueCountdown : null}
+                  </div>
+                  <div className="mt-4 text-gray-700">正在读取设备数值...</div>
+                </div>
+              </div>
+            )}
+            {deviceValueStep === "waitOBD" && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
+                  <h3 className="text-xl font-bold mb-4">是否读取OBD数据？</h3>
+                  <div className="flex space-x-4 mt-6">
+                    <button
+                      className="px-6 py-2 bg-blue-600 text-white rounded-lg"
+                      onClick={() => {
+                        setDeviceValueStep("");
+                        // ...你的OBD读取逻辑
+                      }}
+                    >
+                      需要
+                    </button>
+                    <button
+                      className="px-6 py-2 bg-gray-400 text-white rounded-lg"
+                      onClick={() => {
+                        setDeviceValueStep("");
+                        // ...不需要OBD读取，后续流程
+                      }}
+                    >
+                      不需要
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             {modalStatus === "realtimeDetecting" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
