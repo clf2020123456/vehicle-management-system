@@ -292,21 +292,70 @@ const InspectionList = () => {
     }
   }, [deviceValueStep, blowCountdown]);
 
+  // InspectionList.js (已简化，重点关注 handleDieselStartDetection 修复部分)
+
+  // 原有 handleDieselStartDetection 无监听逻辑，补充如下：
   async function handleDieselStartDetection() {
     if (serialPort) {
       try {
+        // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
         const writer = serialPort.writable.getWriter();
         await writer.write(new Uint8Array([0xa1, 0x5f]));
         writer.releaseLock();
-        console.log("已发送A1 5F到串口设备");
+        console.log("已发送 A1 5F 到串口设备");
+
+        // 第二步：监听串口是否返回 A1005F 或 A1FF60
+        const reader = serialPort.readable.getReader();
+        let gotResponse = false;
+
+        const timeoutId = setTimeout(() => {
+          console.warn("监听超时：未收到 A1005F 或 A1FF60");
+          setModalStatus("connectionError");
+          setShowModal(true);
+          try {
+            reader.releaseLock();
+          } catch {}
+        }, 5000);
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 2) {
+            for (let i = 0; i < value.length - 2; i++) {
+              const a = value[i];
+              const b = value[i + 1];
+              const c = value[i + 2];
+              const hex = [a, b, c]
+                .map((v) => v.toString(16).padStart(2, "0"))
+                .join("")
+                .toUpperCase();
+              if (hex === "A1005F") {
+                clearTimeout(timeoutId);
+                setModalStatus("preheating");
+                setShowModal(true);
+                gotResponse = true;
+                break;
+              } else if (hex === "A1FF60") {
+                clearTimeout(timeoutId);
+                setModalStatus("preheatDone");
+                setShowModal(true);
+                gotResponse = true;
+                break;
+              }
+            }
+          }
+          if (gotResponse) break;
+        }
+
+        reader.releaseLock();
       } catch (e) {
-        console.error("发送A1 5F失败", e);
+        console.error("发送或监听 A1 5F 失败", e);
+        setModalStatus("connectionError");
+        setShowModal(true);
       }
     }
-    setShowModal(true);
-    setModalStatus("selfCheckMode");
-    setCurrentStep(0);
   }
+
   async function handleEnterRealtimeDetecting() {
     if (serialPort) {
       try {
