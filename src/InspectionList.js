@@ -199,7 +199,12 @@ const InspectionList = () => {
       }
     };
   }, []);
-
+  useEffect(() => {
+    if (modalStatus === "calibrating") {
+      handleCalibrateDevice();
+    }
+    // eslint-disable-next-line
+  }, [modalStatus]);
   // 监听倒计时变化，自动切换状态和发送串口数据
   const writerRef = useRef(null);
   useEffect(() => {
@@ -358,6 +363,52 @@ const InspectionList = () => {
         setModalStatus("connectionError");
         setShowModal(true);
       }
+    }
+  }
+
+  async function handleCalibrateDevice() {
+    if (serialPort) {
+      try {
+        // 1. 发送 A2 5E
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0xa2, 0x5e]));
+        writer.releaseLock();
+
+        // 2. 监听回包 A2 5E
+        const reader = serialPort.readable.getReader();
+        let gotA25E = false;
+        while (!gotA25E) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 1) {
+            for (let i = 0; i < value.length - 1; i++) {
+              if (value[i] === 0xa2 && value[i + 1] === 0x5e) {
+                gotA25E = true;
+                break;
+              }
+            }
+          }
+        }
+        reader.releaseLock();
+
+        // 3. 显示“反馈接收成功”
+        setModalStatus("calibrateSuccess");
+
+        // 4. 3秒倒计时
+        setTimeout(async () => {
+          setModalStatus("viewingDeviceValue");
+          // 发送A9 57
+          const writer2 = serialPort.writable.getWriter();
+          await writer2.write(new Uint8Array([0xa9, 0x57]));
+          writer2.releaseLock();
+          // 这里你可以开始处理查看设备数值的后续流程
+        }, 3000);
+      } catch (err) {
+        console.error("设备校准/反馈失败", err);
+        setModalStatus("connectionError");
+      }
+    } else {
+      setModalStatus("connectionError");
     }
   }
 
@@ -880,7 +931,16 @@ const InspectionList = () => {
                 </div>
               </>
             )}
-
+            {modalStatus === "calibrateSuccess" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  反馈接收成功
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  即将查看设备数值…
+                </div>
+              </>
+            )}
             {modalStatus === "zeroingFailed" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
@@ -899,7 +959,16 @@ const InspectionList = () => {
                 </div>
               </>
             )}
-
+            {modalStatus === "viewingDeviceValue" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  查看设备数值
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  已请求设备数据，请稍候…
+                </div>
+              </>
+            )}
             {modalStatus === "pumpOpenFailed" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
