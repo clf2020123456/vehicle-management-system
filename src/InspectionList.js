@@ -610,42 +610,45 @@ const InspectionList = () => {
       });
   }, []);
 
-  // 新增：轮询 TCP 命令，检查 A1005F 和 A1FF60
+  // 新增：监听串口返回，检查 A1005F 和 A1FF60
   useEffect(() => {
-    let pollingInterval = null;
+    if (!serialPort) return;
 
-    function pollTcpMessages() {
-      fetch("/tcp-messages")
-        .then((res) => res.text())
-        .then((html) => {
-          // 解析 html，提取最新消息
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(html, "text/html");
-          const lis = doc.querySelectorAll("ul li");
-          if (lis.length === 0) return;
-          const lastMsg = lis[lis.length - 1].textContent || "";
-          // 判断是否包含 A1005F 或 A1FF60
-          if (lastMsg.includes("A1005F")) {
-            // 预热状态
-            setModalStatus("preheating");
-            setShowModal(true);
-          } else if (lastMsg.includes("A1FF60")) {
-            // 预热完成
-            setModalStatus("preheatDone");
-            setShowModal(true);
+    const reader = serialPort.readable.getReader();
+    let isCancelled = false;
+
+    const readLoop = async () => {
+      try {
+        while (!isCancelled) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            const hexStr = Array.from(value)
+              .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
+              .join("");
+            if (hexStr.includes("A1005F")) {
+              setModalStatus("preheating");
+              setShowModal(true);
+            } else if (hexStr.includes("A1FF60")) {
+              setModalStatus("preheatDone");
+              setShowModal(true);
+            }
           }
-        })
-        .catch((err) => {
-          console.error("轮询 TCP 消息失败:", err);
-        });
-    }
+        }
+      } catch (err) {
+        console.error("串口读取失败:", err);
+      } finally {
+        reader.releaseLock();
+      }
+    };
 
-    pollingInterval = setInterval(pollTcpMessages, 3000);
+    readLoop();
 
     return () => {
-      if (pollingInterval) clearInterval(pollingInterval);
+      isCancelled = true;
+      reader.cancel().catch(() => {});
     };
-  }, []);
+  }, [serialPort]);
 
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
