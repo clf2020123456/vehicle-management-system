@@ -1074,32 +1074,6 @@ const InspectionList = () => {
                     {blowCountdown}
                   </div>
                   <div className="mt-4 text-gray-700">请准备好进行吹拂...</div>
-                  {/* 新增：10秒倒计时结束自动进入插入采样探头页面 */}
-                  {blowCountdown === 0 && (
-                    <div className="flex justify-center space-x-4 mt-4">
-                      <button
-                        onClick={async () => {
-                          if (serialPort) {
-                            try {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa8, 0x58]));
-                              writer.releaseLock();
-                              console.log("发送 A8 58 到串口设备");
-                              setCountdown(3);
-                              setModalStatus("insertSamplingGunConfirm");
-                            } catch (error) {
-                              console.error("发送 A8 58 失败:", error);
-                            }
-                          } else {
-                            console.warn("串口未打开，无法发送 A8 58");
-                          }
-                        }}
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                      >
-                        确认
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
             )}
