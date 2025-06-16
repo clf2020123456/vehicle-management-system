@@ -257,26 +257,34 @@ const InspectionList = () => {
     const writer = serialPort.writable.getWriter();
     const reader = serialPort.readable.getReader();
     await writer.write(new Uint8Array([0x03]));
-    // 读取19字节，跟你前面写法一致
+
     const expectedLength = 19;
-    let receivedBytes = [];
-    while (receivedBytes.length < expectedLength) {
-      const { value, done } = await reader.read();
-      if (done) throw new Error("读取结束");
-      if (value && value.length > 0) {
-        for (let i = 0; i < value.length; i++) {
-          receivedBytes.push(value[i]);
-          if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-            throw new Error("数据开头不是0x06");
+
+    // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
+    const maxGroups = 10; // 最大读取组数，防止无限循环
+    let groupCount = 0;
+
+    while (groupCount < maxGroups) {
+      let receivedBytes = [];
+      while (receivedBytes.length < expectedLength) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          for (let i = 0; i < value.length; i++) {
+            receivedBytes.push(value[i]);
+            if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+              throw new Error("数据开头不是0x06");
+            }
+            if (receivedBytes.length === expectedLength) break;
           }
-          if (receivedBytes.length === expectedLength) break;
         }
       }
-    }
-    if (receivedBytes.length === expectedLength && receivedBytes[0] === 0x06) {
+      if (receivedBytes.length !== expectedLength) {
+        break; // 数据不足，退出循环
+      }
       const parsed = parseInspectionData(receivedBytes);
       if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
-        console.log("采集到检测数据详细值:", {
+        console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
           HC: parsed.HC,
           CO: parsed.CO,
           CO2: parsed.CO2,
@@ -290,8 +298,11 @@ const InspectionList = () => {
       }
       if (whichPhase === "highIdle") setHighIdleData(parsed);
       else if (whichPhase === "lowIdle") setLowIdleData(parsed);
-      console.log("采集到检测数据", whichPhase, parsed);
+      console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
+
+      groupCount++;
     }
+
     writer.releaseLock();
     reader.releaseLock();
   };
