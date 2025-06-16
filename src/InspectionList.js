@@ -914,11 +914,11 @@ const InspectionList = () => {
                   </button>
                   <button
                     onClick={async () => {
-                      setShowModal(true);
-                      setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
-                      // 发送 A0 01 5F，等待 A060
-                      if (serialPort) {
-                        try {
+                      try {
+                        setShowModal(true);
+                        setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
+                        // 发送 A0 01 5F，等待 A060
+                        if (serialPort) {
                           // 1. 发送 A0 01 5F
                           const writer = serialPort.writable.getWriter();
                           await writer.write(
@@ -966,17 +966,22 @@ const InspectionList = () => {
                             await new Promise((r) => setTimeout(r, 3000));
                           reader.releaseLock();
 
+                          // 3秒倒计时等待
+                          await new Promise((resolve) =>
+                            setTimeout(resolve, 3000)
+                          );
+
                           // 进入“校准设备”页面
-                          setModalStatus("calibrating");
                           // 发送A2 5E
+                          setModalStatus("calibrating");
                           const writer2 = serialPort.writable.getWriter();
                           await writer2.write(new Uint8Array([0xa2, 0x5e]));
                           writer2.releaseLock();
-                        } catch (err) {
-                          console.error("实时检测或校准流程出错", err);
+                        } else {
                           setModalStatus("connectionError");
                         }
-                      } else {
+                      } catch (err) {
+                        console.error("实时检测或校准流程出错", err);
                         setModalStatus("connectionError");
                       }
                     }}
