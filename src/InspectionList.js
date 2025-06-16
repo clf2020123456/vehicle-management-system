@@ -1084,7 +1084,7 @@ const InspectionList = () => {
                       className="px-6 py-2 bg-blue-600 text-white rounded-lg"
                       onClick={() => {
                         setDeviceValueStep("");
-                        // ...你的OBD读取逻辑
+                        setModalStatus("blowPrepare");
                       }}
                     >
                       需要
@@ -1093,7 +1093,7 @@ const InspectionList = () => {
                       className="px-6 py-2 bg-gray-400 text-white rounded-lg"
                       onClick={() => {
                         setDeviceValueStep("");
-                        // ...不需要OBD读取，后续流程
+                        setModalStatus("blowPrepare");
                       }}
                     >
                       不需要
