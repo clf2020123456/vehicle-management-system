@@ -299,33 +299,6 @@ const InspectionList = () => {
         await writer.write(new Uint8Array([0xa1, 0x5f]));
         writer.releaseLock();
         console.log("已发送A1 5F到串口设备");
-
-        // 监听串口返回（只监听一次）
-        const reader = serialPort.readable.getReader();
-        const readLoop = async () => {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (value && value.length > 0) {
-              // 检查返回内容
-              const hexStr = Array.from(value)
-                .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
-                .join("");
-              console.log("串口返回:", hexStr);
-              if (hexStr.includes("A1005F")) {
-                setModalStatus("preheating");
-                setShowModal(true);
-                // 可考虑 reader.releaseLock()，如果只需要监听一次
-              } else if (hexStr.includes("A1FF60")) {
-                setModalStatus("preheatDone");
-                setShowModal(true);
-                // 可考虑 reader.releaseLock()，如果只需要监听一次
-              }
-            }
-          }
-          reader.releaseLock();
-        };
-        readLoop(); // 启动监听
       } catch (e) {
         console.error("发送A1 5F失败", e);
       }
