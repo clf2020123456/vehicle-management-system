@@ -252,6 +252,22 @@ const InspectionList = () => {
     };
   }, [countdown, modalStatus, serialPort]);
 
+  async function handleDieselStartDetection() {
+    if (serialPort) {
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0xa1, 0x5f]));
+        writer.releaseLock();
+        console.log("已发送A1 5F到串口设备");
+      } catch (e) {
+        console.error("发送A1 5F失败", e);
+      }
+    }
+    setShowModal(true);
+    setModalStatus("selfCheckMode");
+    setCurrentStep(0);
+  }
+
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
     const writer = serialPort.writable.getWriter();
@@ -562,29 +578,16 @@ const InspectionList = () => {
                     energy === "天然气车"
                   ) {
                     if (energy === "柴油车") {
-                      // 显示倒计时3秒
                       setCountdown(3);
-                      // 倒计时结束后显示modal并发送TCP命令
                       const countdownInterval = setInterval(() => {
                         setCountdown((prev) => {
                           if (prev <= 1) {
                             clearInterval(countdownInterval);
                             setCountdown(0);
-                            setShowModal(true);
-                            setCurrentStep(0);
-                            fetch("/api/send-tcp-command", {
-                              method: "POST",
-                              headers: {
-                                "Content-Type": "application/json",
-                              },
-                            })
-                              .then((res) => res.json())
-                              .then((data) => {
-                                console.log("发送TCP命令结果:", data);
-                              })
-                              .catch((err) => {
-                                console.error("发送TCP命令失败:", err);
-                              });
+
+                            // 👇异步部分要用独立函数，不要放在setInterval回调里
+                            handleDieselStartDetection();
+
                             return 0;
                           }
                           return prev - 1;
