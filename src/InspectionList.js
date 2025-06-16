@@ -383,7 +383,44 @@ const InspectionList = () => {
         await writer2.write(new Uint8Array([0xa2, 0x5e]));
         writer2.releaseLock();
 
-        // 7. TODO: 在此监听A25E的回包并后续UI流程
+        // 7. 监听A25E回包，等待3秒
+        try {
+          const reader2 = serialPort.readable.getReader();
+          let gotA25E = false;
+          const timeoutPromise = new Promise((resolve) =>
+            setTimeout(resolve, 3000)
+          );
+
+          const readA25E = async () => {
+            while (!gotA25E) {
+              const { value, done } = await reader2.read();
+              if (done) break;
+              if (value && value.length > 1) {
+                for (let i = 0; i < value.length - 1; i++) {
+                  if (value[i] === 0xa2 && value[i + 1] === 0x5e) {
+                    gotA25E = true;
+                    return;
+                  }
+                }
+              }
+            }
+          };
+
+          await Promise.race([readA25E(), timeoutPromise]);
+          reader2.releaseLock();
+
+          if (gotA25E) {
+            // 收到A25E，显示“查看设备数值”页面并发送A957
+            setModalStatus("viewingDeviceValue");
+            const writer3 = serialPort.writable.getWriter();
+            await writer3.write(new Uint8Array([0xa9, 0x57]));
+            writer3.releaseLock();
+          }
+        } catch (error) {
+          console.error("监听A25E回包失败:", error);
+          setModalStatus("connectionError");
+          setShowModal(true);
+        }
       } catch (err) {
         console.error("实时检测或校准流程出错", err);
         setModalStatus("connectionError");
