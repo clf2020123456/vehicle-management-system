@@ -294,6 +294,72 @@ const InspectionList = () => {
     setModalStatus("selfCheckMode");
     setCurrentStep(0);
   }
+  async function handleEnterRealtimeDetecting() {
+    if (serialPort) {
+      try {
+        // 1. 显示“进入实时检测模式”
+        setShowModal(true);
+        setModalStatus("realtimeDetecting");
+
+        // 2. 发送A0 01 5F
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0xa0, 0x01, 0x5f]));
+        writer.releaseLock();
+
+        // 3. 等待至少3秒，或A060返回
+        const reader = serialPort.readable.getReader();
+        let gotA060 = false;
+        let timerResolved = false;
+
+        // a. 等待A060回包
+        const waitForA060 = async () => {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value && value.length > 0) {
+              const hexStr = Array.from(value)
+                .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
+                .join("");
+              if (hexStr.includes("A060")) {
+                gotA060 = true;
+                break;
+              }
+            }
+          }
+        };
+        // b. 等待3秒定时
+        const wait3s = new Promise((resolve) =>
+          setTimeout(() => {
+            timerResolved = true;
+            resolve();
+          }, 3000)
+        );
+        // c. race等待
+        await Promise.race([waitForA060(), wait3s]);
+
+        // 4. 不管哪种先到，强制再等剩余时间保证页面停留3秒
+        if (!timerResolved) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+
+        reader.releaseLock();
+
+        // 5. 显示“校准设备”并发送A2 5E
+        setModalStatus("calibrating");
+
+        // 6. 发送A2 5E
+        const writer2 = serialPort.writable.getWriter();
+        await writer2.write(new Uint8Array([0xa2, 0x5e]));
+        writer2.releaseLock();
+
+        // 7. TODO: 在此监听A25E的回包并后续UI流程
+      } catch (err) {
+        console.error("实时检测或校准流程出错", err);
+        setModalStatus("connectionError");
+        setShowModal(true);
+      }
+    }
+  }
 
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
@@ -708,7 +774,7 @@ const InspectionList = () => {
             {modalStatus === "preheatDone" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
-                  0 已经完成预热，可以执行下一步操作
+                  已经完成预热，可以执行下一步操作
                 </h3>
                 <div className="flex justify-center space-x-4">
                   <button
@@ -721,30 +787,96 @@ const InspectionList = () => {
                     关闭
                   </button>
                   <button
-                    onClick={() => {
-                      // 发送 A0015F 命令，进入下一页并显示实时检测模式 modal
-                      fetch("/api/send-tcp-command-next", {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                        },
-                      })
-                        .then((res) => res.json())
-                        .then((data) => {
-                          console.log("发送下一步TCP命令结果:", data);
-                          // 进入下一页逻辑，假设用 window.location.href
-                          setShowNextPageModal(true);
-                        })
-                        .catch((err) => {
-                          console.error("发送下一步TCP命令失败:", err);
-                        });
-                      setShowModal(false);
-                      setModalStatus("normal");
+                    onClick={async () => {
+                      setShowModal(true);
+                      setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
+                      // 发送 A0 01 5F，等待 A060
+                      if (serialPort) {
+                        try {
+                          // 1. 发送 A0 01 5F
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(
+                            new Uint8Array([0xa0, 0x01, 0x5f])
+                          );
+                          writer.releaseLock();
+
+                          // 2. 至少等待3秒，期间监听A060回包
+                          const reader = serialPort.readable.getReader();
+                          let gotA060 = false;
+                          let timerResolved = false;
+
+                          // 3秒定时器
+                          const wait3s = new Promise((resolve) =>
+                            setTimeout(() => {
+                              timerResolved = true;
+                              resolve();
+                            }, 3000)
+                          );
+
+                          // 监听A060回包
+                          const waitA060 = async () => {
+                            while (true) {
+                              const { value, done } = await reader.read();
+                              if (done) break;
+                              if (value && value.length > 0) {
+                                // 检查是否包含A060
+                                for (let i = 0; i < value.length - 1; i++) {
+                                  if (
+                                    value[i] === 0xa0 &&
+                                    value[i + 1] === 0x60
+                                  ) {
+                                    gotA060 = true;
+                                    return;
+                                  }
+                                }
+                              }
+                            }
+                          };
+
+                          await Promise.race([waitA060(), wait3s]);
+
+                          // 保证页面最少停留3秒
+                          if (!timerResolved)
+                            await new Promise((r) => setTimeout(r, 3000));
+                          reader.releaseLock();
+
+                          // 进入“校准设备”页面
+                          setModalStatus("calibrating");
+                          // 发送A2 5E
+                          const writer2 = serialPort.writable.getWriter();
+                          await writer2.write(new Uint8Array([0xa2, 0x5e]));
+                          writer2.releaseLock();
+                        } catch (err) {
+                          console.error("实时检测或校准流程出错", err);
+                          setModalStatus("connectionError");
+                        }
+                      } else {
+                        setModalStatus("connectionError");
+                      }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
                     下一步
                   </button>
+                </div>
+              </>
+            )}
+
+            {modalStatus === "realtimeDetecting" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  进入实时检测模式
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  正在等待设备反馈，请稍候…
+                </div>
+              </>
+            )}
+            {modalStatus === "calibrating" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">校准设备</h3>
+                <div className="text-center text-gray-600 mb-4">
+                  正在等待设备反馈，请稍候…
                 </div>
               </>
             )}
