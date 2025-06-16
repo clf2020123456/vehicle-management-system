@@ -485,6 +485,9 @@ const InspectionList = () => {
           setLowIdleData(parsed);
         }
         console.log("已保存检测数据：", parsed);
+
+        // 跳转到“合格”页面
+        setModalStatus("qualified");
       }
 
       // 5. 切换到OBD选择页面
@@ -1515,6 +1518,22 @@ const InspectionList = () => {
                       </button>
                     )}
                   </div>
+                </div>
+              </>
+            )}
+            {modalStatus === "qualified" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">检测合格</h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                      setDeviceValueStep("waitOBD");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    确认
+                  </button>
                 </div>
               </>
             )}
