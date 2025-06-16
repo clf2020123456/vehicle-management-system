@@ -277,7 +277,16 @@ const InspectionList = () => {
   useEffect(() => {
     if (deviceValueStep === "blowPrepare" && blowCountdown > 0) {
       const timer = setInterval(() => {
-        setBlowCountdown((prev) => prev - 1);
+        setBlowCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // 倒计时结束，切换到“请插入采样探头”页面
+            setDeviceValueStep("");
+            setModalStatus("insertSamplingGunConfirm");
+            return 0;
+          }
+          return prev - 1;
+        });
       }, 1000);
       return () => clearInterval(timer);
     }
@@ -1545,9 +1554,28 @@ const InspectionList = () => {
                 </h3>
                 <div className="flex justify-center space-x-4">
                   <button
-                    onClick={() => {
-                      setModalStatus("prepareHighIdle");
-                      setCountdown(10);
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(new Uint8Array([0xa8, 0x58]));
+                          writer.releaseLock();
+                          console.log("发送 A858 到串口设备");
+                          // 发送后倒计时3秒
+                          setCountdown(3);
+                          setModalStatus("insertSamplingGunConfirmCountdown");
+                          // 3秒后关闭弹窗并进入下一步
+                          setTimeout(() => {
+                            setShowModal(false);
+                            setModalStatus("prepareHighIdle");
+                            setCountdown(10);
+                          }, 3000);
+                        } catch (error) {
+                          console.error("发送 A858 失败:", error);
+                        }
+                      } else {
+                        console.warn("串口未打开，无法发送 A858");
+                      }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
