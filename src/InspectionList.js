@@ -441,29 +441,51 @@ const InspectionList = () => {
       await writer.write(new Uint8Array([0xa9, 0x57]));
       writer.releaseLock();
 
-      // 3. 启动并行倒计时和串口监听（谁先完成都切页面）
-      let received = false;
+      // 3. 监听返回以0x06开头的19字节数据
       const reader = serialPort.readable.getReader();
-      const readPromise = (async () => {
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (value && value.length > 0) {
-              received = true;
-              break; // 收到任何数据即跳出
+      const expectedLength = 19;
+      let receivedBytes = [];
+      let received = false;
+
+      const readData = async () => {
+        while (!received) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            for (let i = 0; i < value.length; i++) {
+              receivedBytes.push(value[i]);
+              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+                throw new Error("数据开头不是0x06");
+              }
+              if (receivedBytes.length === expectedLength) {
+                received = true;
+                break;
+              }
             }
           }
-        } finally {
-          reader.releaseLock();
         }
-      })();
+      };
 
-      // 4. 启动倒计时
+      // 4. 启动读取数据和3秒倒计时并行等待
       await Promise.race([
-        readPromise,
+        readData(),
         new Promise((resolve) => setTimeout(resolve, 3000)),
       ]);
+
+      reader.releaseLock();
+
+      if (
+        receivedBytes.length === expectedLength &&
+        receivedBytes[0] === 0x06
+      ) {
+        const parsed = parseInspectionData(receivedBytes);
+        if (phase === "highIdle") {
+          setHighIdleData(parsed);
+        } else if (phase === "lowIdle") {
+          setLowIdleData(parsed);
+        }
+        console.log("已保存检测数据：", parsed);
+      }
 
       // 5. 切换到OBD选择页面
       setDeviceValueStep("waitOBD");
