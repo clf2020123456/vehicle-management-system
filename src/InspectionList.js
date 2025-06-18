@@ -1486,7 +1486,7 @@ const InspectionList = () => {
               : renderFields(fieldsAfter, "after")}
           </div>
           {/* 操作按钮 */}
-          <div className="flex items-center justify-between mt-8 space-x-4">
+          <div className="flex flex-col space-y-4 mt-8">
             <button
               onClick={() =>
                 window.history.length > 1
@@ -1559,198 +1559,198 @@ const InspectionList = () => {
             >
               开始检测
             </button>
-            {/* 新增：AI诊断结果显示和PDF下载按钮 */}
+            <button
+              onClick={async () => {
+                if (!result || downloading) return;
+                setDownloading(true);
+                try {
+                  const doc = new jsPDF();
+
+                  // 添加中文字体支持
+                  const fontUrl =
+                    "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+                  const fontName = "NotoSansSC";
+
+                  // 读取字体文件为base64
+                  const fetchFont = async () => {
+                    const response = await fetch(fontUrl);
+                    const buffer = await response.arrayBuffer();
+                    const base64String = btoa(
+                      new Uint8Array(buffer).reduce(
+                        (data, byte) => data + String.fromCharCode(byte),
+                        ""
+                      )
+                    );
+                    return base64String;
+                  };
+
+                  const fontBase64 = await fetchFont();
+
+                  doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+                  doc.addFont("NotoSansSC.ttf", fontName, "normal");
+                  doc.setFont(fontName);
+
+                  let y = 10;
+                  const pageHeight = doc.internal.pageSize.height || 297;
+                  const marginBottom = 20;
+
+                  doc.setFontSize(18);
+                  doc.text("AI 车辆诊断报告", 10, y);
+                  y += 12;
+
+                  doc.setFontSize(12);
+                  doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+                  y += 8;
+
+                  // 生成高怠速雷达图
+                  const createRadarChart = (data, title) => {
+                    return new Promise((resolve, reject) => {
+                      try {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = 300;
+                        canvas.height = 300;
+                        const ctx = canvas.getContext("2d");
+
+                        const chart = new Chart(ctx, {
+                          type: "radar",
+                          data: {
+                            labels: Object.keys(data).map(
+                              (key) => `${key} (${descriptions[key]})`
+                            ),
+                            datasets: [
+                              {
+                                label: title,
+                                data: Object.values(data).map((v) =>
+                                  v === "" ? 0 : Number(v)
+                                ),
+                                fill: true,
+                                backgroundColor: "rgba(54, 162, 235, 0.2)",
+                                borderColor: "rgb(54, 162, 235)",
+                                pointBackgroundColor: "rgb(54, 162, 235)",
+                                pointBorderColor: "#fff",
+                                pointHoverBackgroundColor: "#fff",
+                                pointHoverBorderColor: "rgb(54, 162, 235)",
+                              },
+                            ],
+                          },
+                          options: {
+                            scales: {
+                              r: {
+                                angleLines: { display: true },
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                ticks: { stepSize: 1 },
+                              },
+                            },
+                            plugins: {
+                              title: {
+                                display: true,
+                                text: title,
+                                font: { size: 16 },
+                              },
+                              legend: { display: false },
+                            },
+                            responsive: false,
+                            animation: false,
+                          },
+                        });
+
+                        // 等待图表绘制完成
+                        setTimeout(() => {
+                          try {
+                            resolve(canvas.toDataURL("image/png"));
+                          } catch (err) {
+                            reject(err);
+                          } finally {
+                            chart.destroy();
+                          }
+                        }, 500);
+                      } catch (err) {
+                        reject(err);
+                      }
+                    });
+                  };
+
+                  const highRadarImg = await createRadarChart(
+                    highInputs,
+                    "高怠速输入"
+                  );
+                  if (y + 90 > pageHeight - marginBottom) {
+                    doc.addPage();
+                    y = 10;
+                  }
+                  doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+                  y += 95;
+
+                  const lowRadarImg = await createRadarChart(
+                    lowInputs,
+                    "低怠速输入"
+                  );
+                  if (y + 90 > pageHeight - marginBottom) {
+                    doc.addPage();
+                    y = 10;
+                  }
+                  doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+                  y += 95;
+
+                  if (y > pageHeight - marginBottom) {
+                    doc.addPage();
+                    y = 10;
+                  }
+                  doc.setFontSize(14);
+                  doc.text("AI 诊断结果：", 10, y);
+                  y += 8;
+                  doc.setFontSize(12);
+
+                  const lines = doc.splitTextToSize(result || "——", 180);
+
+                  lines.forEach((line) => {
+                    if (y > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.text(line, 14, y);
+                    y += 7;
+                  });
+
+                  // 新增：将PDF内容发送到后端保存
+                  const pdfBase64 = doc.output("datauristring").split(",")[1];
+                  try {
+                    await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
+                      userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
+                      pdfContent: pdfBase64,
+                    });
+                    console.log("PDF内容已成功发送到后端保存");
+                  } catch (err) {
+                    console.error("发送PDF内容到后端失败:", err);
+                  }
+
+                  doc.save(
+                    `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
+                      .toLocaleDateString()
+                      .replace(/\//g, "-")}.pdf`
+                  );
+                } catch (err) {
+                  alert("PDF 生成失败，请重试");
+                  console.error("PDF生成错误:", err);
+                } finally {
+                  setDownloading(false);
+                }
+              }}
+              className={`px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-all duration-200 ${
+                !result || downloading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              disabled={!result || downloading}
+            >
+              下载PDF诊断结果
+            </button>
+
             <div className="flex items-center space-x-4 flex-grow">
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[80px] flex-grow">
                 <pre className="whitespace-pre-wrap text-base font-medium m-0">
                   AI 诊断结果：{result || "——"}
                 </pre>
               </div>
-              <button
-                onClick={async () => {
-                  if (!result || downloading) return;
-                  setDownloading(true);
-                  try {
-                    const doc = new jsPDF();
-
-                    // 添加中文字体支持
-                    const fontUrl =
-                      "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
-                    const fontName = "NotoSansSC";
-
-                    // 读取字体文件为base64
-                    const fetchFont = async () => {
-                      const response = await fetch(fontUrl);
-                      const buffer = await response.arrayBuffer();
-                      const base64String = btoa(
-                        new Uint8Array(buffer).reduce(
-                          (data, byte) => data + String.fromCharCode(byte),
-                          ""
-                        )
-                      );
-                      return base64String;
-                    };
-
-                    const fontBase64 = await fetchFont();
-
-                    doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
-                    doc.addFont("NotoSansSC.ttf", fontName, "normal");
-                    doc.setFont(fontName);
-
-                    let y = 10;
-                    const pageHeight = doc.internal.pageSize.height || 297;
-                    const marginBottom = 20;
-
-                    doc.setFontSize(18);
-                    doc.text("AI 车辆诊断报告", 10, y);
-                    y += 12;
-
-                    doc.setFontSize(12);
-                    doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
-                    y += 8;
-
-                    // 生成高怠速雷达图
-                    const createRadarChart = (data, title) => {
-                      return new Promise((resolve, reject) => {
-                        try {
-                          const canvas = document.createElement("canvas");
-                          canvas.width = 300;
-                          canvas.height = 300;
-                          const ctx = canvas.getContext("2d");
-
-                          const chart = new Chart(ctx, {
-                            type: "radar",
-                            data: {
-                              labels: Object.keys(data).map(
-                                (key) => `${key} (${descriptions[key]})`
-                              ),
-                              datasets: [
-                                {
-                                  label: title,
-                                  data: Object.values(data).map((v) =>
-                                    v === "" ? 0 : Number(v)
-                                  ),
-                                  fill: true,
-                                  backgroundColor: "rgba(54, 162, 235, 0.2)",
-                                  borderColor: "rgb(54, 162, 235)",
-                                  pointBackgroundColor: "rgb(54, 162, 235)",
-                                  pointBorderColor: "#fff",
-                                  pointHoverBackgroundColor: "#fff",
-                                  pointHoverBorderColor: "rgb(54, 162, 235)",
-                                },
-                              ],
-                            },
-                            options: {
-                              scales: {
-                                r: {
-                                  angleLines: { display: true },
-                                  suggestedMin: 0,
-                                  suggestedMax: 10,
-                                  ticks: { stepSize: 1 },
-                                },
-                              },
-                              plugins: {
-                                title: {
-                                  display: true,
-                                  text: title,
-                                  font: { size: 16 },
-                                },
-                                legend: { display: false },
-                              },
-                              responsive: false,
-                              animation: false,
-                            },
-                          });
-
-                          // 等待图表绘制完成
-                          setTimeout(() => {
-                            try {
-                              resolve(canvas.toDataURL("image/png"));
-                            } catch (err) {
-                              reject(err);
-                            } finally {
-                              chart.destroy();
-                            }
-                          }, 500);
-                        } catch (err) {
-                          reject(err);
-                        }
-                      });
-                    };
-
-                    const highRadarImg = await createRadarChart(
-                      highInputs,
-                      "高怠速输入"
-                    );
-                    if (y + 90 > pageHeight - marginBottom) {
-                      doc.addPage();
-                      y = 10;
-                    }
-                    doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
-                    y += 95;
-
-                    const lowRadarImg = await createRadarChart(
-                      lowInputs,
-                      "低怠速输入"
-                    );
-                    if (y + 90 > pageHeight - marginBottom) {
-                      doc.addPage();
-                      y = 10;
-                    }
-                    doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
-                    y += 95;
-
-                    if (y > pageHeight - marginBottom) {
-                      doc.addPage();
-                      y = 10;
-                    }
-                    doc.setFontSize(14);
-                    doc.text("AI 诊断结果：", 10, y);
-                    y += 8;
-                    doc.setFontSize(12);
-
-                    const lines = doc.splitTextToSize(result || "——", 180);
-
-                    lines.forEach((line) => {
-                      if (y > pageHeight - marginBottom) {
-                        doc.addPage();
-                        y = 10;
-                      }
-                      doc.text(line, 14, y);
-                      y += 7;
-                    });
-
-                    // 新增：将PDF内容发送到后端保存
-                    const pdfBase64 = doc.output("datauristring").split(",")[1];
-                    try {
-                      await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
-                        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
-                        pdfContent: pdfBase64,
-                      });
-                      console.log("PDF内容已成功发送到后端保存");
-                    } catch (err) {
-                      console.error("发送PDF内容到后端失败:", err);
-                    }
-
-                    doc.save(
-                      `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
-                        .toLocaleDateString()
-                        .replace(/\//g, "-")}.pdf`
-                    );
-                  } catch (err) {
-                    alert("PDF 生成失败，请重试");
-                    console.error("PDF生成错误:", err);
-                  } finally {
-                    setDownloading(false);
-                  }
-                }}
-                className={`px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-all duration-200 ${
-                  !result || downloading ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-                disabled={!result || downloading}
-              >
-                下载PDF诊断结果
-              </button>
             </div>
           </div>
         </div>
