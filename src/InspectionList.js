@@ -1248,14 +1248,23 @@ const InspectionList = () => {
         console.log("保存低怠速所有组数据:", allParsedData);
       }
       console.log(`采集到${whichPhase}数据平均值`, averageData);
-
-      // 新增：平均值计算完成后，立即调用 AI 诊断提交函数
-      handleSubmitDiagnosis();
     }
 
     writer.releaseLock();
     releaseReader();
   };
+
+  // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
+  React.useEffect(() => {
+    if (
+      highIdleData &&
+      lowIdleData &&
+      Object.values(highIdleData).every((v) => v !== null && v !== undefined) &&
+      Object.values(lowIdleData).every((v) => v !== null && v !== undefined)
+    ) {
+      handleSubmitDiagnosis();
+    }
+  }, [highIdleData, lowIdleData]);
 
   // 新增：倒计时自动递减
   useEffect(() => {
