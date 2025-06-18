@@ -718,19 +718,16 @@ const InspectionList = () => {
       }
       const parsed = parseInspectionData(receivedBytes);
       allParsedData.push(parsed);
-      if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
-        console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
-          HC: parsed.HC,
-          CO: parsed.CO,
-          CO2: parsed.CO2,
-          O2: parsed.O2,
-          NO: parsed.NO,
-          RPM: parsed.RPM,
-          oilTemp: parsed.oilTemp,
-          lambda: parsed.lambda,
-        });
-        window.lastLogTime = Date.now();
-      }
+      console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
+        HC: parsed.HC,
+        CO: parsed.CO,
+        CO2: parsed.CO2,
+        O2: parsed.O2,
+        NO: parsed.NO,
+        RPM: parsed.RPM,
+        oilTemp: parsed.oilTemp,
+        lambda: parsed.lambda,
+      });
       console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
 
       groupCount++;
