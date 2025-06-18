@@ -295,22 +295,33 @@ const InspectionList = () => {
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
     let intervalId = null;
+    let isCancelled = false;
+
+    async function send03() {
+      if (!serialPort) return;
+      try {
+        const writer = await serialPort.writable.getWriter();
+        while (
+          !isCancelled &&
+          countdown > 0 &&
+          (modalStatus === "highIdleThrottle" ||
+            modalStatus === "releaseThrottleIdle")
+        ) {
+          await writer.write(new Uint8Array([0x03]));
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        writer.releaseLock();
+      } catch (e) {
+        console.error("发送0x03失败:", e);
+      }
+    }
+
     if (
       countdown > 0 &&
       (modalStatus === "highIdleThrottle" ||
         modalStatus === "releaseThrottleIdle")
     ) {
-      // 进入30秒倒计时时，每秒发送0x03
-      if (serialPort) {
-        if (!writerRef.current || writerRef.current.locked === false) {
-          writerRef.current = serialPort.writable.getWriter();
-        }
-        intervalId = setInterval(() => {
-          writerRef.current.write(new Uint8Array([0x03])).catch((e) => {
-            console.error("发送0x03失败:", e);
-          });
-        }, 1000);
-      }
+      send03();
     }
 
     // === 新增：倒计时结束时自动采集 ===
@@ -335,11 +346,7 @@ const InspectionList = () => {
     }
 
     return () => {
-      if (intervalId) clearInterval(intervalId);
-      if (writerRef.current) {
-        writerRef.current.releaseLock();
-        writerRef.current = null;
-      }
+      isCancelled = true;
     };
   }, [countdown, modalStatus, serialPort]);
   useEffect(() => {
@@ -674,62 +681,75 @@ const InspectionList = () => {
 
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
-    const writer = serialPort.writable.getWriter();
-    const reader = getReader();
-    if (!reader) {
-      console.error("无法获取串口读取器");
-      writer.releaseLock();
-      return;
-    }
-    await writer.write(new Uint8Array([0x03]));
+    let writer = null;
+    try {
+      writer = await getWriter();
+      if (!writer) {
+        console.error("无法获取串口写入器");
+        return;
+      }
+      const reader = getReader();
+      if (!reader) {
+        console.error("无法获取串口读取器");
+        writer.releaseLock();
+        return;
+      }
+      await writer.write(new Uint8Array([0x03]));
 
-    const expectedLength = 19;
+      const expectedLength = 19;
 
-    // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
-    const maxGroups = 10; // 最大读取组数，防止无限循环
-    let groupCount = 0;
+      // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
+      const maxGroups = 10; // 最大读取组数，防止无限循环
+      let groupCount = 0;
 
-    while (groupCount < maxGroups) {
-      let receivedBytes = [];
-      while (receivedBytes.length < expectedLength) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (value && value.length > 0) {
-          for (let i = 0; i < value.length; i++) {
-            receivedBytes.push(value[i]);
-            if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-              throw new Error("数据开头不是0x06");
+      while (groupCount < maxGroups) {
+        let receivedBytes = [];
+        while (receivedBytes.length < expectedLength) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            for (let i = 0; i < value.length; i++) {
+              // 丢弃非0x06开头的数据，重新同步
+              if (receivedBytes.length === 0 && value[i] !== 0x06) {
+                console.warn("丢弃非0x06开头字节:", value[i]);
+                continue;
+              }
+              receivedBytes.push(value[i]);
+              if (receivedBytes.length === expectedLength) break;
             }
-            if (receivedBytes.length === expectedLength) break;
           }
         }
-      }
-      if (receivedBytes.length !== expectedLength) {
-        break; // 数据不足，退出循环
-      }
-      const parsed = parseInspectionData(receivedBytes);
-      if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
-        console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
-          HC: parsed.HC,
-          CO: parsed.CO,
-          CO2: parsed.CO2,
-          O2: parsed.O2,
-          NO: parsed.NO,
-          RPM: parsed.RPM,
-          oilTemp: parsed.oilTemp,
-          lambda: parsed.lambda,
-        });
-        window.lastLogTime = Date.now();
-      }
-      if (whichPhase === "highIdle") setHighIdleData(parsed);
-      else if (whichPhase === "lowIdle") setLowIdleData(parsed);
-      console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
+        if (receivedBytes.length !== expectedLength) {
+          break; // 数据不足，退出循环
+        }
+        const parsed = parseInspectionData(receivedBytes);
+        if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
+          console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
+            HC: parsed.HC,
+            CO: parsed.CO,
+            CO2: parsed.CO2,
+            O2: parsed.O2,
+            NO: parsed.NO,
+            RPM: parsed.RPM,
+            oilTemp: parsed.oilTemp,
+            lambda: parsed.lambda,
+          });
+          window.lastLogTime = Date.now();
+        }
+        if (whichPhase === "highIdle") setHighIdleData(parsed);
+        else if (whichPhase === "lowIdle") setLowIdleData(parsed);
+        console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
 
-      groupCount++;
+        groupCount++;
+      }
+    } catch (error) {
+      console.error("fetchInspectionDataAndSave异常:", error);
+    } finally {
+      if (writer) {
+        writer.releaseLock();
+      }
+      releaseReader();
     }
-
-    writer.releaseLock();
-    releaseReader();
   };
 
   // 新增：倒计时自动递减
