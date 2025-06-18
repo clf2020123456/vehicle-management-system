@@ -874,6 +874,7 @@ const InspectionList = () => {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
+            console.log("串口收到数据:", value);
             const hexStr = Array.from(value)
               .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
               .join("");
