@@ -252,6 +252,13 @@ const InspectionList = () => {
         lowLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
       };
 
+      console.log("发送到 /api/evaluate-and-generate-pdf 的数据:", {
+        plate: selectedPlate,
+        highSpeedInputs: highInputs,
+        lowSpeedInputs: lowInputs,
+        detectionData: detectionData,
+        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
+      });
       const response = await API_BASE.post("/api/evaluate-and-generate-pdf", {
         plate: selectedPlate,
         highSpeedInputs: highInputs,
