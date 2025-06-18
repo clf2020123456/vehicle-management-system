@@ -695,13 +695,23 @@ const InspectionList = () => {
     // 新增：存储所有采集数据的数组
     const allParsedData = [];
 
+    // 新增：设置超时，防止长时间等待
+    const startTime = Date.now();
+    const maxWaitTime = 30000; // 最大等待时间30秒
+
     while (groupCount < maxGroups) {
       let receivedBytes = [];
       try {
         while (receivedBytes.length < expectedLength) {
+          // 超时判断
+          if (Date.now() - startTime > maxWaitTime) {
+            console.warn("读取串口数据超时，退出循环");
+            break;
+          }
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
+            console.log("串口原始数据:", value);
             for (let i = 0; i < value.length; i++) {
               receivedBytes.push(value[i]);
               if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
