@@ -1792,7 +1792,7 @@ const InspectionList = () => {
               }`}
               disabled={!result || downloading}
             >
-              {downloading ? (
+              {loading || downloading ? (
                 <span className="inline-flex items-center space-x-2">
                   <svg
                     className="animate-spin h-5 w-5 text-white"
