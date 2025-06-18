@@ -1578,45 +1578,16 @@ const InspectionList = () => {
                 if (!result || downloading) return;
                 setDownloading(true);
                 try {
-                  const doc = new jsPDF();
+                  let jsPDF;
+                  try {
+                    jsPDF = (await import("jspdf")).jsPDF;
+                  } catch (e) {
+                    alert("未检测到 jsPDF 依赖，请先安装：npm install jspdf");
+                    setDownloading(false);
+                    return;
+                  }
 
-                  // 添加中文字体支持
-                  const fontUrl =
-                    "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
-                  const fontName = "NotoSansSC";
-
-                  // 读取字体文件为base64
-                  const fetchFont = async () => {
-                    const response = await fetch(fontUrl);
-                    const buffer = await response.arrayBuffer();
-                    const base64String = btoa(
-                      new Uint8Array(buffer).reduce(
-                        (data, byte) => data + String.fromCharCode(byte),
-                        ""
-                      )
-                    );
-                    return base64String;
-                  };
-
-                  const fontBase64 = await fetchFont();
-
-                  doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
-                  doc.addFont("NotoSansSC.ttf", fontName, "normal");
-                  doc.setFont(fontName);
-
-                  let y = 10;
-                  const pageHeight = doc.internal.pageSize.height || 297;
-                  const marginBottom = 20;
-
-                  doc.setFontSize(18);
-                  doc.text("AI 车辆诊断报告", 10, y);
-                  y += 12;
-
-                  doc.setFontSize(12);
-                  doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
-                  y += 8;
-
-                  // 生成高怠速雷达图
+                  // 动态创建canvas绘制雷达图
                   const createRadarChart = (data, title) => {
                     return new Promise((resolve, reject) => {
                       try {
@@ -1685,6 +1656,45 @@ const InspectionList = () => {
                     });
                   };
 
+                  const doc = new jsPDF();
+
+                  // 添加中文字体支持
+                  const fontUrl =
+                    "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+                  const fontName = "NotoSansSC";
+
+                  // 读取字体文件为base64
+                  const fetchFont = async () => {
+                    const response = await fetch(fontUrl);
+                    const buffer = await response.arrayBuffer();
+                    const base64String = btoa(
+                      new Uint8Array(buffer).reduce(
+                        (data, byte) => data + String.fromCharCode(byte),
+                        ""
+                      )
+                    );
+                    return base64String;
+                  };
+
+                  const fontBase64 = await fetchFont();
+
+                  doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+                  doc.addFont("NotoSansSC.ttf", fontName, "normal");
+                  doc.setFont(fontName);
+
+                  let y = 10;
+                  const pageHeight = doc.internal.pageSize.height || 297;
+                  const marginBottom = 20;
+
+                  doc.setFontSize(18);
+                  doc.text("AI 车辆诊断报告", 10, y);
+                  y += 12;
+
+                  doc.setFontSize(12);
+                  doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+                  y += 8;
+
+                  // 生成高怠速雷达图
                   const highRadarImg = await createRadarChart(
                     highInputs,
                     "高怠速输入"
@@ -1696,6 +1706,7 @@ const InspectionList = () => {
                   doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
                   y += 95;
 
+                  // 生成低怠速雷达图
                   const lowRadarImg = await createRadarChart(
                     lowInputs,
                     "低怠速输入"
@@ -1715,9 +1726,7 @@ const InspectionList = () => {
                   doc.text("AI 诊断结果：", 10, y);
                   y += 8;
                   doc.setFontSize(12);
-
                   const lines = doc.splitTextToSize(result || "——", 180);
-
                   lines.forEach((line) => {
                     if (y > pageHeight - marginBottom) {
                       doc.addPage();
