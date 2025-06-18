@@ -1785,7 +1785,7 @@ const InspectionList = () => {
                   AI 诊断结果：
                   {loading ? (
                     <span className="text-blue-600 animate-pulse">
-                      加载中...
+                      加载中，预计需要 25-50 秒，请耐心等待...
                     </span>
                   ) : (
                     result || "——"
