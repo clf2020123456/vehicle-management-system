@@ -235,6 +235,7 @@ const InspectionList = () => {
       return;
     }
     setLoading(true);
+    setDownloading(true); // 新增：开始请求时设置下载和结果加载状态为true
     try {
       // 构造检测数据对象，字段名与后端 detectionData 数组字段对应
       const detectionData = {
@@ -628,6 +629,7 @@ const InspectionList = () => {
       setResult("网络信号不佳，请检查您的网络连接后重试。");
     } finally {
       setLoading(false);
+      setDownloading(false); // 新增：请求结束后关闭下载和结果加载状态
     }
   };
 
@@ -1780,7 +1782,14 @@ const InspectionList = () => {
             <div className="flex items-center space-x-4 flex-grow">
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[160px] flex-grow">
                 <pre className="whitespace-pre-wrap text-base font-medium m-0">
-                  AI 诊断结果：{result || "——"}
+                  AI 诊断结果：
+                  {loading ? (
+                    <span className="text-blue-600 animate-pulse">
+                      加载中...
+                    </span>
+                  ) : (
+                    result || "——"
+                  )}
                 </pre>
               </div>
             </div>
