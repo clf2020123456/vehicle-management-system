@@ -852,6 +852,81 @@ const InspectionList = () => {
     };
   }, [serialPort]);
 
+  // 新增：倒计时期间串口数据实时读取和打印
+  useEffect(() => {
+    if (
+      !serialPort ||
+      countdown <= 0 ||
+      (modalStatus !== "highIdleThrottle" &&
+        modalStatus !== "releaseThrottleIdle")
+    ) {
+      return;
+    }
+
+    let isCancelled = false;
+    let reader = null;
+
+    const readDataLoop = async () => {
+      try {
+        reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+          return;
+        }
+        while (!isCancelled) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            // 实时打印串口返回数据
+            console.log(
+              `[${modalStatus} 实时数据]:`,
+              Array.from(value).map((b) =>
+                b.toString(16).padStart(2, "0").toUpperCase()
+              )
+            );
+
+            // 解析数据并保存到对应状态
+            const expectedLength = 19;
+            let receivedBytes = [];
+            for (let i = 0; i < value.length; i++) {
+              receivedBytes.push(value[i]);
+              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+                // 非法数据开头，忽略
+                receivedBytes = [];
+                break;
+              }
+              if (receivedBytes.length === expectedLength) {
+                const parsed = parseInspectionData(receivedBytes);
+                if (modalStatus === "highIdleThrottle") {
+                  setHighIdleData(parsed);
+                } else if (modalStatus === "releaseThrottleIdle") {
+                  setLowIdleData(parsed);
+                }
+                receivedBytes = [];
+                break;
+              }
+            }
+          }
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error("倒计时期间串口读取失败:", err);
+        }
+      } finally {
+        releaseReader();
+      }
+    };
+
+    readDataLoop();
+
+    return () => {
+      isCancelled = true;
+      if (reader) {
+        reader.cancel().catch(() => {});
+      }
+    };
+  }, [serialPort, countdown, modalStatus]);
+
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
       <div className="flex items-center">
