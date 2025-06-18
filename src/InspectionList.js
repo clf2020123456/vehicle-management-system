@@ -1102,7 +1102,13 @@ const InspectionList = () => {
       {countdown > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
-            <h3 className="text-2xl font-bold mb-4">倒计时</h3>
+            <h3 className="text-2xl font-bold mb-4">
+              {modalStatus === "highIdleThrottle"
+                ? "高怠速倒计时"
+                : modalStatus === "releaseThrottleIdle"
+                ? "低怠速倒计时"
+                : "倒计时"}
+            </h3>
             <div className="text-6xl font-bold text-blue-600">{countdown}</div>
             <div className="mt-4 text-gray-700">检测即将开始，请稍候...</div>
           </div>
