@@ -342,6 +342,12 @@ const InspectionList = () => {
 
         // 第二步：监听串口是否返回 A1005F 或 A1FF60
         const reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+          setModalStatus("connectionError");
+          setShowModal(true);
+          return;
+        }
         let gotResponse = false;
 
         const timeoutId = setTimeout(() => {
@@ -403,7 +409,13 @@ const InspectionList = () => {
         writer.releaseLock();
 
         // 3. 等待至少3秒，或A060返回
-        const reader = serialPort.readable.getReader();
+        const reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+          setModalStatus("connectionError");
+          setShowModal(true);
+          return;
+        }
         let gotA060 = false;
         let timerResolved = false;
 
@@ -438,7 +450,7 @@ const InspectionList = () => {
           await new Promise((resolve) => setTimeout(resolve, 3000));
         }
 
-        reader.releaseLock();
+        releaseReader();
 
         // 5. 显示“校准设备”并发送A2 5E
         setModalStatus("calibrating");
@@ -450,7 +462,13 @@ const InspectionList = () => {
 
         // 7. 监听A25E回包，等待3秒
         try {
-          const reader2 = serialPort.readable.getReader();
+          const reader2 = getReader();
+          if (!reader2) {
+            console.error("无法获取串口读取器");
+            setModalStatus("connectionError");
+            setShowModal(true);
+            return;
+          }
           let gotA25E = false;
           const timeoutPromise = new Promise((resolve) =>
             setTimeout(resolve, 3000)
@@ -472,7 +490,7 @@ const InspectionList = () => {
           };
 
           await Promise.race([readA25E(), timeoutPromise]);
-          reader2.releaseLock();
+          releaseReader();
 
           if (gotA25E) {
             // 收到A25E，显示“查看设备数值”页面并发送A957
@@ -507,7 +525,13 @@ const InspectionList = () => {
       writer.releaseLock();
 
       // 3. 监听返回以0x06开头的19字节数据
-      const reader = serialPort.readable.getReader();
+      const reader = getReader();
+      if (!reader) {
+        console.error("无法获取串口读取器");
+        setDeviceValueStep("waitOBD");
+        setDeviceValueCountdown(0);
+        return;
+      }
       const expectedLength = 19;
       let receivedBytes = [];
       let received = false;
@@ -537,7 +561,7 @@ const InspectionList = () => {
         new Promise((resolve) => setTimeout(resolve, 3000)),
       ]);
 
-      reader.releaseLock();
+      releaseReader();
 
       if (
         receivedBytes.length === expectedLength &&
@@ -574,7 +598,12 @@ const InspectionList = () => {
         writer.releaseLock();
 
         // 2. 监听回包 A2 5E
-        const reader = serialPort.readable.getReader();
+        const reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+          setModalStatus("connectionError");
+          return;
+        }
         let gotA25E = false;
         while (!gotA25E) {
           const { value, done } = await reader.read();
@@ -588,7 +617,7 @@ const InspectionList = () => {
             }
           }
         }
-        reader.releaseLock();
+        releaseReader();
 
         // 3. 显示“反馈接收成功”
         setModalStatus("calibrateSuccess");
@@ -614,7 +643,12 @@ const InspectionList = () => {
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
     const writer = serialPort.writable.getWriter();
-    const reader = serialPort.readable.getReader();
+    const reader = getReader();
+    if (!reader) {
+      console.error("无法获取串口读取器");
+      writer.releaseLock();
+      return;
+    }
     await writer.write(new Uint8Array([0x03]));
 
     const expectedLength = 19;
@@ -663,7 +697,7 @@ const InspectionList = () => {
     }
 
     writer.releaseLock();
-    reader.releaseLock();
+    releaseReader();
   };
 
   // 新增：倒计时自动递减
