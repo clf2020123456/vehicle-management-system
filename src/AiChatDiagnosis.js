@@ -770,153 +770,69 @@ function App() {
         <div className="bg-white shadow-md rounded-lg p-8">
           {/* 返回按钮 */}
 
-          <button
-            onClick={handleBack}
-            className="mb-3 px-5 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
-            style={{ alignSelf: "flex-start" }}
-          >
-            返回
-          </button>
-          <header className="text-center mb-4">
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">
-              你好，我是AI车检专家。
-            </h1>
-            <p className="text-gray-500 text-base mb-2">
-              请输入车辆尾气检测数据，AI将为你诊断结果。
-            </p>
-          </header>
-          {/* 车牌选择模块 */}
-          <div className="mb-4 flex flex-row items-center justify-center space-x-4">
-            <label
-              className="text-gray-700 text-base font-medium"
-              htmlFor="plate-select"
-              style={{ whiteSpace: "nowrap" }}
-            >
-              选择车牌
-            </label>
-            <select
-              id="plate-select"
-              value={selectedPlate}
-              onChange={handlePlateChange}
-              className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
-            >
-              {plateOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {repairLevelDetails && (
-            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-900">
-              <h3 className="text-lg font-semibold mb-2">车辆登记信息</h3>
-              <p>
-                登记时间:{" "}
-                {new Date(repairLevelDetails.createdAt).toLocaleString()}
-              </p>
-              <p>车主姓名: {repairLevelDetails.ownerName || "-"}</p>
-              <p>车主联系方式: {repairLevelDetails.ownerContact || "-"}</p>
-              <p>车牌颜色: {repairLevelDetails.plateColor || "-"}</p>
-              <p>燃料类型: {repairLevelDetails.energyType || "-"}</p>
-              <p>企业名称: {repairLevelDetails.enterpriseName || "-"}</p>
-              <p>工商登记号: {repairLevelDetails.enterpriseRegNo || "-"}</p>
-            </div>
-          )}
-          <div className="space-y-6">
-            {[
-              {
-                title: "高怠速输入",
-                description:
-                  "高怠速指发动机在相对较高怠速（约2000 RPM）状态下的尾气排放数据，用于检测燃烧效率。",
-                inputs: highInputs,
-                prefix: "high",
-              },
-              {
-                title: "低怠速输入",
-                description:
-                  "低怠速指发动机在低怠速（约800 RPM）状态下的尾气排放数据，用于检测怠速运行状态下的排放表现。",
-                inputs: lowInputs,
-                prefix: "low",
-              },
-            ].map((section) => (
-              <section
-                key={section.prefix}
-                className="bg-gray-50 border border-gray-200 rounded-lg p-6 shadow-sm"
+          <div className="flex flex-col space-y-6">
+            <div className="flex flex-row items-center justify-between mb-4 space-x-4">
+              <button
+                onClick={handleBack}
+                className="flex-shrink-0 px-5 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
               >
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                  {section.title}
-                </h2>
-                <p className="text-gray-500 text-sm mb-4">
-                  {section.description}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {Object.keys(section.inputs).map((key) => (
-                    <input
-                      key={`${section.prefix}-${key}`}
-                      name={key}
-                      value={section.inputs[key]}
-                      onChange={handleInputChange(section.prefix)}
-                      placeholder={`${key} (${descriptions[key]})`}
-                      className="bg-white border-b-2 border-gray-200 text-gray-700 px-4 py-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-300"
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-            <button
-              onClick={handleSubmit}
-              disabled={loading}
-              className={`w-full py-3 rounded-lg transition-all duration-300 font-semibold text-lg shadow ${
-                loading
-                  ? "bg-gray-400 cursor-not-allowed text-gray-200"
-                  : "bg-blue-600 hover:bg-blue-700 text-white"
-              }`}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center space-x-2">
-                  <svg
-                    className="animate-spin h-5 w-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path>
-                  </svg>
-                  <span>诊断中，请稍候...</span>
-                </span>
-              ) : (
-                "发送"
-              )}
-            </button>
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                if (!result || downloading) return;
-                handleDownloadPDF();
-              }}
-              className={`w-full py-3 rounded-lg mt-4 transition-all duration-300 font-semibold text-lg shadow ${
-                !result || downloading
-                  ? "bg-gray-400 cursor-not-allowed text-gray-200"
-                  : "bg-sky-500 hover:bg-sky-600 text-white"
-              }`}
-              disabled={!result || downloading}
-            >
-              {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
-            </button>
+                返回
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={loading}
+                className={`flex-grow py-3 rounded-lg transition-all duration-300 font-semibold text-lg shadow ${
+                  loading
+                    ? "bg-gray-400 cursor-not-allowed text-gray-200"
+                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                }`}
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center space-x-2">
+                    <svg
+                      className="animate-spin h-5 w-5 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                      ></path>
+                    </svg>
+                    <span>诊断中，请稍候...</span>
+                  </span>
+                ) : (
+                  "发送"
+                )}
+              </button>
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (!result || downloading) return;
+                  handleDownloadPDF();
+                }}
+                disabled={!result || downloading}
+                className={`flex-shrink-0 px-5 py-2 rounded-lg transition-all duration-300 font-semibold text-lg shadow ${
+                  !result || downloading
+                    ? "bg-gray-400 cursor-not-allowed text-gray-200"
+                    : "bg-sky-500 hover:bg-sky-600 text-white"
+                }`}
+              >
+                {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
+              </button>
+            </div>
             <div
-              className={`bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2 text-gray-400`}
+              className={`bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-400`}
             >
               <pre className="whitespace-pre-wrap text-lg font-medium">
                 🧠 AI 诊断结果：{result || "——"}
