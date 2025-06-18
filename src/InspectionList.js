@@ -687,7 +687,7 @@ const InspectionList = () => {
     const expectedLength = 19;
 
     // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
-    const maxGroups = 10; // 最大读取组数，防止无限循环
+    const maxGroups = 30; // 最大读取组数，防止无限循环
     let groupCount = 0;
 
     while (groupCount < maxGroups) {
