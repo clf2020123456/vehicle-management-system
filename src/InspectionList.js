@@ -1791,13 +1791,9 @@ const InspectionList = () => {
                           console.log("发送 A858 到串口设备");
                           // 发送后倒计时3秒
                           setCountdown(3);
-
-                          // 3秒后关闭弹窗并进入下一步
-                          setTimeout(() => {
-                            setShowModal(false);
-                            setModalStatus("prepareHighIdle");
-                            setCountdown(10);
-                          }, 3000);
+                          setShowModal(false);
+                          setModalStatus("prepareHighIdle");
+                          setCountdown(10);
                         } catch (error) {
                           console.error("发送 A858 失败:", error);
                         }
