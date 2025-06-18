@@ -1792,7 +1792,7 @@ const InspectionList = () => {
               }`}
               disabled={!result || downloading}
             >
-              下载PDF诊断结果
+              {downloading ? "生成中..." : "下载PDF诊断结果"}
             </button>
             <button
               onClick={() =>
