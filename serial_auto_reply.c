@@ -101,6 +101,66 @@ int configure_port(int fd) {
     return 0;
 }
 
+#include <sys/time.h>
+
+void send_0x03(int fd) {
+    uint8_t data = 0x03;
+    if (write(fd, &data, 1) == 1) {
+        printf("[TX ] 0x03\n");
+    } else {
+        perror("[ERR] Write error");
+    }
+}
+
+int read_byte_with_timeout(int fd, uint8_t *byte, int timeout_sec) {
+    fd_set readfds;
+    struct timeval tv;
+    FD_ZERO(&readfds);
+    FD_SET(fd, &readfds);
+    tv.tv_sec = timeout_sec;
+    tv.tv_usec = 0;
+
+    int retval = select(fd + 1, &readfds, NULL, NULL, &tv);
+    if (retval == -1) {
+        perror("[ERR] select error");
+        return -1;
+    } else if (retval) {
+        ssize_t n = read(fd, byte, 1);
+        if (n == 1) return 1;
+        else return 0;
+    } else {
+        // timeout
+        return 0;
+    }
+}
+
+void process_data(int fd, uint8_t rx, int phase) {
+    // phase 1: 高怠速，phase 2: 低怠速
+    printf("[RX ] 0x%02X (Phase %d)\n", rx, phase);
+    const uint8_t *reply = NULL;
+    int len = 0;
+    static uint8_t dynFrame[FRAME_LEN];
+
+    switch (rx) {
+    case 0x00:
+    case 0x0E:
+    case 0x01:
+        reply = REPLY_06; len = sizeof(REPLY_06); break;
+    case 0x03:
+        build_reply03(dynFrame);
+        reply = dynFrame; len = FRAME_LEN; break;
+    default:
+        printf("[WARN] Unhandled byte, ignore.\n");
+        break;
+    }
+
+    if (reply && write(fd, reply, len) == len) {
+        printf("[TX ]");
+        for (int i = 0; i < len; ++i) printf(" %02X", reply[i]);
+        printf("\n");
+    }
+}
+
 int main(void) {
     signal(SIGINT, intHandler);   // Ctrl+C 优雅退出
     srand((unsigned)time(NULL));
@@ -118,40 +178,22 @@ int main(void) {
 
     printf("[INFO] Listening on %s @9600 8N1, Ctrl+C to quit.\n", PORT_NAME);
 
-    while (keep_running) {
-        uint8_t rx = 0;
-        ssize_t nRead = read(fd, &rx, 1);
-        if (nRead < 0) {
-            perror("[ERR] Read error");
-            break;
-        }
-        if (nRead == 0) continue; // Timeout
-
-        printf("[RX ] 0x%02X\n", rx);
-
-        const uint8_t *reply = NULL;
-        int len = 0;
-        uint8_t dynFrame[FRAME_LEN];
-
-        switch (rx) {
-        case 0x00:
-        case 0x0E:
-        case 0x01:
-            reply = REPLY_06; len = sizeof(REPLY_06); break;
-        case 0x03:
-            build_reply03(dynFrame);
-            reply = dynFrame; len = FRAME_LEN; break;
-        default:
-            printf("[WARN] Unhandled byte, ignore.\n");
-            break;
-        }
-
-        if (reply && write(fd, reply, len) == len) {
-            printf("[TX ]");
-            for (int i = 0; i < len; ++i) printf(" %02X", reply[i]);
-            printf("\n");
+    // 两个30秒倒计时，phase 1高怠速，phase 2低怠速
+    for (int phase = 1; phase <= 2 && keep_running; ++phase) {
+        printf("[INFO] Phase %d start: sending 0x03 every second for 30 seconds.\n", phase);
+        time_t start_time = time(NULL);
+        while (keep_running && (time(NULL) - start_time) < 30) {
+            send_0x03(fd);
+            // 读取数据，非阻塞，最多等待1秒
+            uint8_t rx = 0;
+            int ret = read_byte_with_timeout(fd, &rx, 1);
+            if (ret == 1) {
+                process_data(fd, rx, phase);
+            }
+            sleep(1);
         }
     }
+
     close(fd);
     printf("\n[INFO] Serial port closed.\n");
     return 0;
