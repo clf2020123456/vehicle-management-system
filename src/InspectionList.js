@@ -686,63 +686,53 @@ const InspectionList = () => {
     }
     await writer.write(new Uint8Array([0x03]));
 
-    const expectedLength = 19;
-
-    // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
-    const maxGroups = 30; // 最大读取组数，防止无限循环
-    let groupCount = 0;
-
-    // 新增：存储所有采集数据的数组
-    const allParsedData = [];
-
-    // 新增：设置超时，防止长时间等待
+    // 读取串口所有可用数据
+    let allData = [];
+    const maxWaitTime = 10000; // 最大等待时间10秒
     const startTime = Date.now();
-    const maxWaitTime = 30000; // 最大等待时间30秒
 
-    while (groupCount < maxGroups) {
-      let receivedBytes = [];
+    while (true) {
+      if (Date.now() - startTime > maxWaitTime) {
+        console.warn("读取串口数据超时，退出循环");
+        break;
+      }
       try {
-        while (receivedBytes.length < expectedLength) {
-          // 超时判断
-          if (Date.now() - startTime > maxWaitTime) {
-            console.warn("读取串口数据超时，退出循环");
-            break;
-          }
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value && value.length > 0) {
-            console.log("串口原始数据:", value);
-            for (let i = 0; i < value.length; i++) {
-              receivedBytes.push(value[i]);
-              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-                throw new Error("数据开头不是0x06");
-              }
-              if (receivedBytes.length === expectedLength) break;
-            }
-          }
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          console.log("串口原始数据:", value);
+          allData = allData.concat(Array.from(value));
         }
       } catch (error) {
         console.error("读取串口数据异常:", error);
         break;
       }
-      if (receivedBytes.length !== expectedLength) {
-        break; // 数据不足，退出循环
-      }
-      const parsed = parseInspectionData(receivedBytes);
-      allParsedData.push(parsed);
-      console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
-        HC: parsed.HC,
-        CO: parsed.CO,
-        CO2: parsed.CO2,
-        O2: parsed.O2,
-        NO: parsed.NO,
-        RPM: parsed.RPM,
-        oilTemp: parsed.oilTemp,
-        lambda: parsed.lambda,
-      });
-      console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
+    }
 
-      groupCount++;
+    // 按19字节一组分割数据，且每组首字节必须是0x06
+    const expectedLength = 19;
+    const allParsedData = [];
+    for (let i = 0; i + expectedLength <= allData.length; i += expectedLength) {
+      const group = allData.slice(i, i + expectedLength);
+      if (group[0] === 0x06) {
+        const parsed = parseInspectionData(group);
+        allParsedData.push(parsed);
+        console.log(`采集到检测数据详细值 第${allParsedData.length}组:`, {
+          HC: parsed.HC,
+          CO: parsed.CO,
+          CO2: parsed.CO2,
+          O2: parsed.O2,
+          NO: parsed.NO,
+          RPM: parsed.RPM,
+          oilTemp: parsed.oilTemp,
+          lambda: parsed.lambda,
+        });
+        console.log(
+          `采集到检测数据 第${allParsedData.length}组`,
+          whichPhase,
+          parsed
+        );
+      }
     }
 
     // 计算平均值函数
