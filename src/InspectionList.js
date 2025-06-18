@@ -133,8 +133,10 @@ const InspectionList = () => {
   const [selectedPlate, setSelectedPlate] = useState("");
   const [fieldsBefore, setFieldsBefore] = useState({ ...defaultFields });
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
-  const [highIdleData, setHighIdleData] = useState(null); // 高怠速数据
-  const [lowIdleData, setLowIdleData] = useState(null); // 低怠速数据
+  const [highIdleData, setHighIdleData] = useState(null); // 高怠速数据（平均值）
+  const [lowIdleData, setLowIdleData] = useState(null); // 低怠速数据（平均值）
+  const [highIdleAllData, setHighIdleAllData] = useState([]); // 高怠速所有组数据
+  const [lowIdleAllData, setLowIdleAllData] = useState([]); // 低怠速所有组数据
   const [phase, setPhase] = useState("highIdle");
   const [deviceValueStep, setDeviceValueStep] = useState(""); // "", "viewing", "waitOBD"
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
@@ -776,8 +778,10 @@ const InspectionList = () => {
       const averageData = calculateAverage(allParsedData);
       if (whichPhase === "highIdle") {
         setHighIdleData(averageData);
+        setHighIdleAllData(allParsedData);
       } else if (whichPhase === "lowIdle") {
         setLowIdleData(averageData);
+        setLowIdleAllData(allParsedData);
       }
       console.log(`采集到${whichPhase}数据平均值`, averageData);
     }
