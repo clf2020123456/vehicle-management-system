@@ -1256,11 +1256,19 @@ const InspectionList = () => {
 
   // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
   React.useEffect(() => {
+    console.log("useEffect 监听高怠速和低怠速数据变化", {
+      highIdleData,
+      lowIdleData,
+    });
     if (
       highIdleData &&
       lowIdleData &&
-      Object.values(highIdleData).every((v) => v !== null && v !== undefined) &&
-      Object.values(lowIdleData).every((v) => v !== null && v !== undefined)
+      Object.values(highIdleData).every(
+        (v) => v !== null && v !== undefined && !Number.isNaN(v)
+      ) &&
+      Object.values(lowIdleData).every(
+        (v) => v !== null && v !== undefined && !Number.isNaN(v)
+      )
     ) {
       handleSubmitDiagnosis();
     }
