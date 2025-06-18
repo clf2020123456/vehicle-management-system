@@ -779,9 +779,11 @@ const InspectionList = () => {
       if (whichPhase === "highIdle") {
         setHighIdleData(averageData);
         setHighIdleAllData(allParsedData);
+        console.log("保存高怠速所有组数据:", allParsedData);
       } else if (whichPhase === "lowIdle") {
         setLowIdleData(averageData);
         setLowIdleAllData(allParsedData);
+        console.log("保存低怠速所有组数据:", allParsedData);
       }
       console.log(`采集到${whichPhase}数据平均值`, averageData);
     }
