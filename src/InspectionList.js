@@ -260,13 +260,38 @@ const InspectionList = () => {
         detectionData: detectionData,
         userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
       });
-      const response = await API_BASE.post("/api/evaluate-and-generate-pdf", {
-        plate: selectedPlate,
-        highSpeedInputs: highInputs,
-        lowSpeedInputs: lowInputs,
-        detectionData: detectionData,
-        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
-      });
+
+      // 新增：使用 AbortController 实现请求超时控制，避免长时间等待
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => {
+        controller.abort();
+      }, 500000); // 15秒超时
+
+      let response;
+      try {
+        response = await API_BASE.post(
+          "/api/evaluate-and-generate-pdf",
+          {
+            plate: selectedPlate,
+            highSpeedInputs: highInputs,
+            lowSpeedInputs: lowInputs,
+            detectionData: detectionData,
+            userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
+          },
+          { signal: controller.signal }
+        );
+      } catch (error) {
+        if (error.name === "CanceledError" || error.name === "AbortError") {
+          setResult("请求超时，请稍后重试");
+          setLoading(false);
+          setDownloading(false);
+          return;
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
       const data = response.data;
 
       if (data.aiExplanation) {
