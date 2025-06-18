@@ -1760,6 +1760,16 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {modalStatus === "insertSamplingGunConfirmCountdown" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  请稍候，正在处理...
+                </h3>
+                <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                  {countdown}
+                </div>
+              </>
+            )}
             {modalStatus === "connectionError" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
