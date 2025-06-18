@@ -776,11 +776,16 @@ const InspectionList = () => {
   useEffect(() => {
     if (!serialPort) return;
 
-    const reader = serialPort.readable.getReader();
     let isCancelled = false;
+    let reader = null;
 
     const readLoop = async () => {
       try {
+        reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+          return;
+        }
         while (!isCancelled) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -800,7 +805,7 @@ const InspectionList = () => {
       } catch (err) {
         console.error("串口读取失败:", err);
       } finally {
-        reader.releaseLock();
+        releaseReader();
       }
     };
 
@@ -808,7 +813,9 @@ const InspectionList = () => {
 
     return () => {
       isCancelled = true;
-      reader.cancel().catch(() => {});
+      if (reader) {
+        reader.cancel().catch(() => {});
+      }
     };
   }, [serialPort]);
 
