@@ -191,10 +191,30 @@ const Inspection = () => {
                 </td>
                 <td className="p-2">
                   <button
-                    className="px-2 py-1 text-blue-600 hover:underline"
+                    className="px-2 py-1 text-blue-600 hover:underline mr-2"
                     onClick={() => setSelectedOrder(row)}
                   >
                     详情
+                  </button>
+                  <button
+                    className="px-2 py-1 text-red-600 hover:underline"
+                    onClick={() => {
+                      if (
+                        window.confirm("确定要删除该订单吗？此操作不可恢复！")
+                      ) {
+                        API_BASE.delete(`/api/repair-levels/${row._id}`)
+                          .then(() => {
+                            alert("删除成功");
+                            fetchData(plateNumber, page);
+                          })
+                          .catch((error) => {
+                            console.error("删除失败:", error);
+                            alert("删除失败，请稍后重试");
+                          });
+                      }
+                    }}
+                  >
+                    删除
                   </button>
                 </td>
               </tr>

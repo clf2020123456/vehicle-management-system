@@ -1376,6 +1376,22 @@ app.post("/api/send-tcp-command-next", (req, res) => {
   });
 });
 
+app.delete("/api/repair-levels/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const repairLevel = await RepairLevel.findByIdAndDelete(id);
+    if (!repairLevel) {
+      return res
+        .status(404)
+        .json({ success: false, message: "维修登记不存在" });
+    }
+    res.json({ success: true, message: "维修登记删除成功" });
+  } catch (err) {
+    console.error("删除维修登记异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
