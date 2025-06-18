@@ -294,60 +294,49 @@ const InspectionList = () => {
   }, [modalStatus]);
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
-    let intervalId = null;
-    let isCancelled = false;
-
-    async function send03() {
-      if (!serialPort) return;
-      try {
-        const writer = await serialPort.writable.getWriter();
-        while (
-          !isCancelled &&
-          countdown > 0 &&
-          (modalStatus === "highIdleThrottle" ||
-            modalStatus === "releaseThrottleIdle")
-        ) {
-          await writer.write(new Uint8Array([0x03]));
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        writer.releaseLock();
-      } catch (e) {
-        console.error("发送0x03失败:", e);
-      }
-    }
-
-    if (
-      countdown > 0 &&
-      (modalStatus === "highIdleThrottle" ||
-        modalStatus === "releaseThrottleIdle")
-    ) {
-      send03();
-    }
-
-    // === 新增：倒计时结束时自动采集 ===
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
-        // 高怠速倒计时结束，采集高怠速数据
-        fetchInspectionDataAndSave("highIdle");
-        // 然后进入松油门
-        setModalStatus("releaseThrottleIdle");
-        setCountdown(30);
+        // 高怠速倒计时结束，发送一次0x03，再采集高怠速数据
+        (async () => {
+          if (serialPort) {
+            try {
+              const writer = await getWriter();
+              await writer.write(new Uint8Array([0x03]));
+              releaseWriter();
+              console.log("倒计时结束，发送0x03成功");
+            } catch (e) {
+              console.error("倒计时结束发送0x03失败:", e);
+            }
+          }
+          fetchInspectionDataAndSave("highIdle");
+          // 然后进入松油门
+          setModalStatus("releaseThrottleIdle");
+          setCountdown(30);
+        })();
       } else if (modalStatus === "releaseThrottleIdle") {
-        // 低怠速倒计时结束，采集低怠速数据
-        fetchInspectionDataAndSave("lowIdle");
-        // 检测流程结束（或进入下一步/弹窗/流程）
-        setModalStatus("pullOutSamplingGun");
-        setCountdown(0);
+        // 低怠速倒计时结束，发送一次0x03，再采集低怠速数据
+        (async () => {
+          if (serialPort) {
+            try {
+              const writer = await getWriter();
+              await writer.write(new Uint8Array([0x03]));
+              releaseWriter();
+              console.log("倒计时结束，发送0x03成功");
+            } catch (e) {
+              console.error("倒计时结束发送0x03失败:", e);
+            }
+          }
+          fetchInspectionDataAndSave("lowIdle");
+          // 检测流程结束（或进入下一步/弹窗/流程）
+          setModalStatus("pullOutSamplingGun");
+          setCountdown(0);
+        })();
       } else if (modalStatus === "prepareHighIdle") {
         // 预备高怠速，10秒倒计时完进入高怠速
         setModalStatus("highIdleThrottle");
         setCountdown(30);
       }
     }
-
-    return () => {
-      isCancelled = true;
-    };
   }, [countdown, modalStatus, serialPort]);
   useEffect(() => {
     if (deviceValueStep === "blowPrepare" && blowCountdown > 0) {
