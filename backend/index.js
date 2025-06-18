@@ -91,6 +91,8 @@ app.use((req, res, next) => {
   next();
 });
 
+let latestAiDiagnosisResult = ""; // 新增：缓存最新 AI 诊断结果
+
 async function askDeepSeek(question) {
   try {
     const response = await axios.post(
@@ -107,6 +109,9 @@ async function askDeepSeek(question) {
 
     const fullReply = response.data.message.content;
     console.log("\n🤖 DeepSeek 完整回复：\n" + fullReply + "\n");
+
+    // 缓存最新结果
+    latestAiDiagnosisResult = fullReply;
 
     // 提取 </think> 之后的部分
     const trimmedReply = fullReply.includes("</think>")
@@ -1390,6 +1395,14 @@ app.delete("/api/repair-levels/:id", async (req, res) => {
   } catch (err) {
     console.error("删除维修登记异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
+app.get("/api/latest-ai-diagnosis", (req, res) => {
+  if (latestAiDiagnosisResult) {
+    res.json({ success: true, data: latestAiDiagnosisResult });
+  } else {
+    res.json({ success: false, message: "暂无最新AI诊断结果" });
   }
 });
 
