@@ -143,6 +143,8 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 新增：modal最少停留倒计时，单位秒
+  const [modalCountdown, setModalCountdown] = useState(0);
   // 新增：保存打开的串口对象
   const [serialPort, setSerialPort] = useState(null);
 
@@ -320,6 +322,46 @@ const InspectionList = () => {
       }
     };
   }, [countdown, modalStatus, serialPort]);
+
+  // 新增：监听 modalStatus 变化，设置 modalCountdown 最少停留3秒
+  useEffect(() => {
+    if (!showModal) {
+      setModalCountdown(0);
+      return;
+    }
+    // 需要停留时间的 modalStatus 列表
+    const modalWithMinStay = [
+      "selfCheckMode",
+      "preheating",
+      "preheatDone",
+      "realtimeDetecting",
+      "calibrating",
+      "calibrateSuccess",
+      "zeroingFailed",
+      "viewingDeviceValue",
+      "pumpOpenFailed",
+      "preheatFailed",
+      "preheatSuccess",
+      "prepSafety",
+      "connectionError",
+      "qualified",
+      "insertSamplingGunConfirm",
+    ];
+    if (modalWithMinStay.includes(modalStatus)) {
+      setModalCountdown(3);
+    } else {
+      setModalCountdown(0);
+    }
+  }, [modalStatus, showModal]);
+
+  // 新增：modalCountdown 倒计时自动递减
+  useEffect(() => {
+    if (modalCountdown <= 0) return;
+    const timer = setInterval(() => {
+      setModalCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [modalCountdown]);
   useEffect(() => {
     if (deviceValueStep === "blowPrepare" && blowCountdown > 0) {
       const timer = setInterval(() => {
@@ -1058,9 +1100,9 @@ const InspectionList = () => {
                 <h3 className="text-xl font-bold mb-4 text-center">
                   设备进入自检模式
                 </h3>
-                {countdown > 0 ? (
+                {modalCountdown > 0 ? (
                   <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                    {countdown}
+                    {modalCountdown}
                   </div>
                 ) : (
                   <div className="flex justify-center space-x-4">
