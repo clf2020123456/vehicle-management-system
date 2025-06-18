@@ -525,7 +525,6 @@ const InspectionList = () => {
                 },
               });
 
-              // 等待图表绘制完成
               setTimeout(() => {
                 try {
                   resolve(canvas.toDataURL("image/png"));
@@ -1690,8 +1689,10 @@ const InspectionList = () => {
                     "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
                   const fontName = "NotoSansSC";
 
-                  // 读取字体文件为base64
+                  // 读取字体文件为base64，缓存结果避免重复请求
+                  let cachedFontBase64 = null;
                   const fetchFont = async () => {
+                    if (cachedFontBase64) return cachedFontBase64;
                     const response = await fetch(fontUrl);
                     const buffer = await response.arrayBuffer();
                     const base64String = btoa(
@@ -1700,6 +1701,7 @@ const InspectionList = () => {
                         ""
                       )
                     );
+                    cachedFontBase64 = base64String;
                     return base64String;
                   };
 
