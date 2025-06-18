@@ -265,7 +265,7 @@ const InspectionList = () => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
         controller.abort();
-      }, 1000000); // 15秒超时
+      }, 1000000);
 
       let response;
       try {
