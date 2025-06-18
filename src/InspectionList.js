@@ -745,11 +745,37 @@ const InspectionList = () => {
   // 新增：倒计时自动递减
   useEffect(() => {
     if (countdown <= 0) return;
+
+    // 发送0x03的异步函数
+    const send0x03 = async () => {
+      if (serialPort) {
+        try {
+          const writer = await getWriter();
+          await writer.write(new Uint8Array([0x03]));
+          releaseWriter();
+          console.log("每秒发送0x03成功");
+        } catch (e) {
+          console.error("每秒发送0x03失败:", e);
+        }
+      }
+    };
+
+    // 立即发送一次0x03（倒计时开始时）
+    send0x03();
+
     const timer = setInterval(() => {
-      setCountdown((prev) => (prev > 0 ? prev - 1 : 0));
+      setCountdown((prev) => {
+        if (prev > 0) {
+          // 每秒发送0x03
+          send0x03();
+          return prev - 1;
+        } else {
+          return 0;
+        }
+      });
     }, 1000);
     return () => clearInterval(timer);
-  }, [countdown]);
+  }, [countdown, serialPort]);
   function parseInspectionData(receivedBytes) {
     if (!receivedBytes || receivedBytes.length < 19) return null;
     function getUint16(high, low) {
