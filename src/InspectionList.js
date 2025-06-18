@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import API_BASE from "./env/apiBase";
+import { jsPDF } from "jspdf";
+import Chart from "chart.js/auto";
+
+const descriptions = {
+  CO: "一氧化碳浓度 (% v/v)",
+  HC: "碳氢化合物浓度 (ppm)",
+  NO: "氮氧化物浓度 (ppm)",
+  CO2: "二氧化碳浓度 (% v/v)",
+  O2: "氧气浓度 (% v/v)",
+  λ: "空燃比（1 = 理论空燃比）",
+};
 
 const defaultFields = {
   plate: "",
@@ -194,6 +205,424 @@ const InspectionList = () => {
       writerRef.current = null;
     }
   }
+
+  // 新增：AI诊断相关状态
+  const [highInputs, setHighInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+  const [lowInputs, setLowInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+  const [result, setResult] = useState("");
+  const [repairLevelDetails, setRepairLevelDetails] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // 新增：提交检测数据并生成报告函数
+  const handleSubmitDiagnosis = async () => {
+    if (!selectedPlate) {
+      alert("请选择车牌号后再发送");
+      return;
+    }
+    setLoading(true);
+    try {
+      // 构造检测数据对象，字段名与后端 detectionData 数组字段对应
+      const detectionData = {
+        highCO: highInputs.CO ? Number(highInputs.CO) : null,
+        highHC: highInputs.HC ? Number(highInputs.HC) : null,
+        highNO: highInputs.NO ? Number(highInputs.NO) : null,
+        highCO2: highInputs.CO2 ? Number(highInputs.CO2) : null,
+        highO2: highInputs.O2 ? Number(highInputs.O2) : null,
+        highLambda: highInputs.λ ? Number(highInputs.λ) : null,
+        lowCO: lowInputs.CO ? Number(lowInputs.CO) : null,
+        lowHC: lowInputs.HC ? Number(lowInputs.HC) : null,
+        lowNO: lowInputs.NO ? Number(lowInputs.NO) : null,
+        lowCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null,
+        lowO2: lowInputs.O2 ? Number(lowInputs.O2) : null,
+        lowLambda: lowInputs.λ ? Number(lowInputs.λ) : null,
+      };
+
+      const response = await API_BASE.post("/api/evaluate-and-generate-pdf", {
+        plate: selectedPlate,
+        highSpeedInputs: highInputs,
+        lowSpeedInputs: lowInputs,
+        detectionData: detectionData,
+        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
+      });
+      const data = response.data;
+
+      if (data.aiExplanation) {
+        setResult(data.aiExplanation.replace(/\*/g, ""));
+      } else if (data.results?.length) {
+        setResult(data.results[0].fault.replace(/^\d+\./, ""));
+      } else if (data.message) {
+        setResult(data.message);
+      } else {
+        setResult("网络信号📶不好，请换个环境再试试");
+      }
+
+      // 新增：调用后端接口发送消息到 RabbitMQ
+      try {
+        const data = response.data;
+
+        // 获取原始 DeepSeek 回复
+        const explanation = data.aiExplanation || "";
+
+        // 去掉换行、空格
+        const cleanedExplanation = explanation.replace(/\s+/g, " ").trim();
+
+        // 简化版本用于 UI 展示
+        const faultDescription =
+          cleanedExplanation.replace(/\*/g, "") ||
+          data.results?.[0]?.fault?.replace(/^\d+\./, "") ||
+          data.message ||
+          "网络信号📶不好，请换个环境再试试";
+
+        setResult(faultDescription);
+
+        const testMessage = {
+          ENTID: repairLevelDetails?.enterpriseRegNo || "", // 企业编码
+          ENTNAME: repairLevelDetails?.enterpriseName || "", // 企业名称
+          CHEPZT: (() => {
+            const prefixMap = {
+              转: 42,
+              新: 15, // ✅ 新疆
+              架: 44,
+              注: 45,
+              晋: 2,
+              京: 4,
+              津: 5,
+              冀: 6,
+              蒙: 7,
+              黑: 8,
+              吉: 9,
+              辽: 10,
+              陕: 11,
+              甘: 12,
+              宁: 13,
+              青: 14,
+              川: 16,
+              渝: 17,
+              藏: 18,
+              桂: 21,
+              粤: 22,
+              琼: 23,
+              豫: 24,
+              鄂: 25,
+              湘: 26,
+              闽: 27,
+              赣: 28,
+              沪: 29,
+              浙: 30,
+              皖: 31,
+              苏: 32,
+              鲁: 33,
+              贵: 39,
+              云: 41,
+            };
+            const prefix = selectedPlate ? selectedPlate.charAt(0) : "";
+            return prefixMap[prefix] || 0;
+          })(), // 车牌字头代码
+          CHEPHM: selectedPlate ? selectedPlate.slice(1) : "", // 车牌号码
+          CHEZXM: repairLevelDetails?.ownerName || "", // 车主姓名
+          CHEZLXFS: repairLevelDetails?.ownerContact || "", // 车主联系方式
+          CHEPYS: (() => {
+            const colorMap = {
+              蓝牌: 1,
+              白牌: 4,
+              黑牌: 3,
+              黄绿: 6,
+              绿渐: 97,
+              其他: 9,
+            };
+            return colorMap[repairLevelDetails?.plateColor?.trim()] || 96;
+          })(), // 车牌颜色代码
+          RANLLX: (() => {
+            const fuelMap = {
+              汽油车: "A",
+              柴油车: "B",
+              天然气车: "E",
+            };
+            return fuelMap[repairLevelDetails?.energyType?.trim()] || "Z"; // 默认Z代表其他
+          })(), // 燃料类型
+          JIANSCHJ: (() => {
+            const now = new Date();
+            const pad = (n) => n.toString().padStart(2, "0");
+            const year = now.getFullYear();
+            const month = pad(now.getMonth() + 1);
+            const day = pad(now.getDate());
+            const hours = pad(now.getHours());
+            const minutes = pad(now.getMinutes());
+            const seconds = pad(now.getSeconds());
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+          })(),
+          // 检测时间（格式：yyyy-MM-dd HH:mm:ss）
+          DENGJSHJ: (() => {
+            const date = new Date(repairLevelDetails?.createdAt || new Date());
+            const pad = (n) => n.toString().padStart(2, "0");
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+              date.getDate()
+            )} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(
+              date.getSeconds()
+            )}`;
+          })(), // 登记时间
+          GZHMSH: explanation?.replace(/\s+/g, " ").trim() || "", // AI诊断原文（去除换行空格） // 故障描述（来自 AI）
+
+          ZHILQGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理前高怠速CO
+          ZHILQGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理前高怠速HC
+          ZHILQGDSNO: highInputs.NO ? Number(highInputs.NO) : null, // 治理前高怠速NO
+          ZHILQGDSCO2: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理前高怠速CO2
+          ZHILQGDSO2: highInputs.O2 ? Number(highInputs.O2) : null, // 治理前高怠速O2
+          ZHILQGDSLMD: highInputs.λ ? Number(highInputs.λ) : null, // 治理前高怠速λ
+
+          ZHILQDDSCO: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理前低怠速CO
+          ZHILQDDSHC: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理前低怠速HC
+          ZHILQDDSNO: lowInputs.NO ? Number(lowInputs.NO) : null, // 治理前低怠速NO
+          ZHILQDDSCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null, // 治理前低怠速CO2
+          ZHILQDDSO2: lowInputs.O2 ? Number(lowInputs.O2) : null, // 治理前低怠速O2
+          ZHILQDDSLMD: lowInputs.λ ? Number(lowInputs.λ) : null, // 治理前低怠速λ
+
+          ZHILQDYHHW: highInputs.NO ? Number(highInputs.NO) : null, // 治理前氮氧化合物（示例数据）
+          ZHILQCYCYD: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理前柴油车烟度（示例数据）
+          ZHILQFDJLQYWD: highInputs.HC ? Number(highInputs.HC) : null, // 治理前发动机冷却液温度（示例数据）
+
+          ZHILHGDSCO: highInputs.CO ? Number(highInputs.CO) : null, // 治理后高怠速CO
+          ZHILHGDSHC: highInputs.HC ? Number(highInputs.HC) : null, // 治理后高怠速HC
+          ZHILHGDSNO: highInputs.NO ? Number(highInputs.NO) : null, // 治理后高怠速NO
+          ZHILHGDSCO2: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后高怠速CO2
+          ZHILHGDSO2: highInputs.O2 ? Number(highInputs.O2) : null, // 治理后高怠速O2
+          ZHILHGDSLMD: highInputs.λ ? Number(highInputs.λ) : null, // 治理后高怠速λ
+
+          ZHILHDDSCO: lowInputs.CO ? Number(lowInputs.CO) : null, // 治理后低怠速CO
+          ZHILHDDSHC: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后低怠速HC
+          ZHILHDDSNO: lowInputs.NO ? Number(lowInputs.NO) : null, // 治理后低怠速NO
+          ZHILHDDSCO2: lowInputs.CO2 ? Number(lowInputs.CO2) : null, // 治理后低怠速CO2
+          ZHILHDDSO2: lowInputs.O2 ? Number(lowInputs.O2) : null, // 治理后低怠速O2
+          ZHILHDDSLMD: lowInputs.λ ? Number(lowInputs.λ) : null, // 治理后低怠速λ
+
+          ZHILHDYHHW: highInputs.NO ? Number(highInputs.NO) : null, // 治理后氮氧化合物（示例数据）
+          ZHILHCYCYD: lowInputs.HC ? Number(lowInputs.HC) : null, // 治理后柴油车烟度（示例数据）
+          ZHILHFDJLQYWD: highInputs.CO2 ? Number(highInputs.CO2) : null, // 治理后发动机冷却液温度（示例数据）
+        };
+
+        console.log("🟢 发送到 RabbitMQ 的消息:", testMessage);
+
+        await API_BASE.post("/api/send-rabbitmq-message", testMessage);
+        console.log("✅ 测试消息已成功发送");
+      } catch (err) {
+        console.error("❌ 发送测试消息失败:", err);
+
+        if (
+          err.message?.includes(
+            "Socket closed abruptly during opening handshake"
+          )
+        ) {
+          console.error(
+            "发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。"
+          );
+        } else {
+          console.error("发送失败，请检查网络或联系管理员。");
+        }
+      }
+
+      // 新增：使用 jsPDF 在前端生成 PDF 并上传到后端保存
+      try {
+        const { jsPDF } = await import("jspdf");
+
+        // 动态创建canvas绘制雷达图
+        const createRadarChart = (data, title) => {
+          return new Promise((resolve, reject) => {
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = 300;
+              canvas.height = 300;
+              const ctx = canvas.getContext("2d");
+
+              const chart = new Chart(ctx, {
+                type: "radar",
+                data: {
+                  labels: Object.keys(data).map(
+                    (key) => `${key} (${descriptions[key]})`
+                  ),
+                  datasets: [
+                    {
+                      label: title,
+                      data: Object.values(data).map((v) =>
+                        v === "" ? 0 : Number(v)
+                      ),
+                      fill: true,
+                      backgroundColor: "rgba(54, 162, 235, 0.2)",
+                      borderColor: "rgb(54, 162, 235)",
+                      pointBackgroundColor: "rgb(54, 162, 235)",
+                      pointBorderColor: "#fff",
+                      pointHoverBackgroundColor: "#fff",
+                      pointHoverBorderColor: "rgb(54, 162, 235)",
+                    },
+                  ],
+                },
+                options: {
+                  scales: {
+                    r: {
+                      angleLines: { display: true },
+                      suggestedMin: 0,
+                      suggestedMax: 10,
+                      ticks: { stepSize: 1 },
+                    },
+                  },
+                  plugins: {
+                    title: {
+                      display: true,
+                      text: title,
+                      font: { size: 16 },
+                    },
+                    legend: { display: false },
+                  },
+                  responsive: false,
+                  animation: false,
+                },
+              });
+
+              // 等待图表绘制完成
+              setTimeout(() => {
+                try {
+                  resolve(canvas.toDataURL("image/png"));
+                } catch (err) {
+                  reject(err);
+                } finally {
+                  chart.destroy();
+                }
+              }, 500);
+            } catch (err) {
+              reject(err);
+            }
+          });
+        };
+
+        const doc = new jsPDF();
+
+        // 添加中文字体支持
+        const fontUrl = "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+        const fontName = "NotoSansSC";
+
+        // 读取字体文件为base64
+        const fetchFont = async () => {
+          const response = await fetch(fontUrl);
+          const buffer = await response.arrayBuffer();
+          const base64String = btoa(
+            new Uint8Array(buffer).reduce(
+              (data, byte) => data + String.fromCharCode(byte),
+              ""
+            )
+          );
+          return base64String;
+        };
+
+        const fontBase64 = await fetchFont();
+
+        doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+        doc.addFont("NotoSansSC.ttf", fontName, "normal");
+        doc.setFont(fontName);
+
+        let y = 10;
+        const pageHeight = doc.internal.pageSize.height || 297;
+        const marginBottom = 20;
+
+        doc.setFontSize(18);
+        doc.text("AI 车辆诊断报告", 10, y);
+        y += 12;
+
+        doc.setFontSize(12);
+        doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+        y += 8;
+
+        // 生成高怠速雷达图
+        const highRadarImg = await createRadarChart(highInputs, "高怠速输入");
+        if (y + 90 > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
+        doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+        y += 95;
+
+        // 生成低怠速雷达图
+        const lowRadarImg = await createRadarChart(lowInputs, "低怠速输入");
+        if (y + 90 > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
+        doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+        y += 95;
+
+        if (y > pageHeight - marginBottom) {
+          doc.addPage();
+          y = 10;
+        }
+        doc.setFontSize(14);
+        doc.text("AI 诊断结果：", 10, y);
+        y += 8;
+        doc.setFontSize(12);
+
+        const explanation = data.aiExplanation?.replace(/\*/g, "") || "——";
+        const lines = doc.splitTextToSize(explanation, 180);
+
+        lines.forEach((line) => {
+          if (y > pageHeight - marginBottom) {
+            doc.addPage();
+            y = 10;
+          }
+          doc.text(line, 14, y);
+          y += 7;
+        });
+
+        // 生成 PDF 的 Base64 字符串
+        const pdfDataUri = doc.output("datauristring");
+        const now = new Date();
+        const timestamp = now.toISOString().replace(/[-:T]/g, "").slice(0, 14); // "20250607_020945"
+        const filename = `diagnosis_${
+          selectedPlate || "unknown"
+        }_${timestamp}.pdf`;
+        const createdAt = now.toISOString();
+        const base64PDF = pdfDataUri.split(",")[1];
+
+        // 发送到后端保存
+        const saveResult = await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
+          userId: localStorage.getItem("loginUser"),
+          pdfContent: base64PDF,
+          plate: selectedPlate,
+          filename,
+          createdAt,
+        });
+
+        if (saveResult.data?.success) {
+          console.log("✅ PDF已成功保存到服务器：" + saveResult.data.pdfPath);
+        } else {
+          console.error(
+            "❌ PDF保存失败：" + (saveResult.data?.message || "未知错误")
+          );
+        }
+      } catch (err) {
+        console.error("❌ PDF 生成或保存失败，请重试");
+        console.error("PDF生成或保存错误:", err);
+      }
+
+      // 可以根据需要使用 data.pdfId 进行后续操作
+    } catch (error) {
+      console.error("Error:", error);
+      setResult("网络信号不佳，请检查您的网络连接后重试。");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 倒计时状态，初始为0，>0时显示倒计时UI
   const [countdown, setCountdown] = useState(0);
@@ -1111,6 +1540,199 @@ const InspectionList = () => {
             >
               开始检测
             </button>
+            {/* 新增：AI诊断结果显示和PDF下载按钮 */}
+            <div className="flex flex-col items-end space-y-2 ml-4">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[80px]">
+                <pre className="whitespace-pre-wrap text-base font-medium">
+                  AI 诊断结果：{result || "——"}
+                </pre>
+              </div>
+              <button
+                onClick={async () => {
+                  if (!result || downloading) return;
+                  setDownloading(true);
+                  try {
+                    const doc = new jsPDF();
+
+                    // 添加中文字体支持
+                    const fontUrl =
+                      "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+                    const fontName = "NotoSansSC";
+
+                    // 读取字体文件为base64
+                    const fetchFont = async () => {
+                      const response = await fetch(fontUrl);
+                      const buffer = await response.arrayBuffer();
+                      const base64String = btoa(
+                        new Uint8Array(buffer).reduce(
+                          (data, byte) => data + String.fromCharCode(byte),
+                          ""
+                        )
+                      );
+                      return base64String;
+                    };
+
+                    const fontBase64 = await fetchFont();
+
+                    doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+                    doc.addFont("NotoSansSC.ttf", fontName, "normal");
+                    doc.setFont(fontName);
+
+                    let y = 10;
+                    const pageHeight = doc.internal.pageSize.height || 297;
+                    const marginBottom = 20;
+
+                    doc.setFontSize(18);
+                    doc.text("AI 车辆诊断报告", 10, y);
+                    y += 12;
+
+                    doc.setFontSize(12);
+                    doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+                    y += 8;
+
+                    // 生成高怠速雷达图
+                    const createRadarChart = (data, title) => {
+                      return new Promise((resolve, reject) => {
+                        try {
+                          const canvas = document.createElement("canvas");
+                          canvas.width = 300;
+                          canvas.height = 300;
+                          const ctx = canvas.getContext("2d");
+
+                          const chart = new Chart(ctx, {
+                            type: "radar",
+                            data: {
+                              labels: Object.keys(data).map(
+                                (key) => `${key} (${descriptions[key]})`
+                              ),
+                              datasets: [
+                                {
+                                  label: title,
+                                  data: Object.values(data).map((v) =>
+                                    v === "" ? 0 : Number(v)
+                                  ),
+                                  fill: true,
+                                  backgroundColor: "rgba(54, 162, 235, 0.2)",
+                                  borderColor: "rgb(54, 162, 235)",
+                                  pointBackgroundColor: "rgb(54, 162, 235)",
+                                  pointBorderColor: "#fff",
+                                  pointHoverBackgroundColor: "#fff",
+                                  pointHoverBorderColor: "rgb(54, 162, 235)",
+                                },
+                              ],
+                            },
+                            options: {
+                              scales: {
+                                r: {
+                                  angleLines: { display: true },
+                                  suggestedMin: 0,
+                                  suggestedMax: 10,
+                                  ticks: { stepSize: 1 },
+                                },
+                              },
+                              plugins: {
+                                title: {
+                                  display: true,
+                                  text: title,
+                                  font: { size: 16 },
+                                },
+                                legend: { display: false },
+                              },
+                              responsive: false,
+                              animation: false,
+                            },
+                          });
+
+                          // 等待图表绘制完成
+                          setTimeout(() => {
+                            try {
+                              resolve(canvas.toDataURL("image/png"));
+                            } catch (err) {
+                              reject(err);
+                            } finally {
+                              chart.destroy();
+                            }
+                          }, 500);
+                        } catch (err) {
+                          reject(err);
+                        }
+                      });
+                    };
+
+                    const highRadarImg = await createRadarChart(
+                      highInputs,
+                      "高怠速输入"
+                    );
+                    if (y + 90 > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+                    y += 95;
+
+                    const lowRadarImg = await createRadarChart(
+                      lowInputs,
+                      "低怠速输入"
+                    );
+                    if (y + 90 > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+                    y += 95;
+
+                    if (y > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.setFontSize(14);
+                    doc.text("AI 诊断结果：", 10, y);
+                    y += 8;
+                    doc.setFontSize(12);
+
+                    const lines = doc.splitTextToSize(result || "——", 180);
+
+                    lines.forEach((line) => {
+                      if (y > pageHeight - marginBottom) {
+                        doc.addPage();
+                        y = 10;
+                      }
+                      doc.text(line, 14, y);
+                      y += 7;
+                    });
+
+                    // 新增：将PDF内容发送到后端保存
+                    const pdfBase64 = doc.output("datauristring").split(",")[1];
+                    try {
+                      await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
+                        userId: localStorage.getItem("loginUser"), // 如果有用户ID，可以传递
+                        pdfContent: pdfBase64,
+                      });
+                      console.log("PDF内容已成功发送到后端保存");
+                    } catch (err) {
+                      console.error("发送PDF内容到后端失败:", err);
+                    }
+
+                    doc.save(
+                      `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
+                        .toLocaleDateString()
+                        .replace(/\//g, "-")}.pdf`
+                    );
+                  } catch (err) {
+                    alert("PDF 生成失败，请重试");
+                    console.error("PDF生成错误:", err);
+                  } finally {
+                    setDownloading(false);
+                  }
+                }}
+                className={`px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-all duration-200 ${
+                  !result || downloading ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                disabled={!result || downloading}
+              >
+                下载PDF诊断结果
+              </button>
+            </div>
           </div>
         </div>
       </div>
