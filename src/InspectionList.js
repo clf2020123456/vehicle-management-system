@@ -1467,14 +1467,14 @@ const InspectionList = () => {
               : renderFields(fieldsAfter, "after")}
           </div>
           {/* 操作按钮 */}
-          <div className="flex justify-between mt-8">
+          <div className="flex items-center justify-between mt-8 space-x-4">
             <button
               onClick={() =>
                 window.history.length > 1
                   ? window.history.back()
                   : (window.location.href = "/")
               }
-              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
+              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 flex-shrink-0"
             >
               返回
             </button>
@@ -1536,14 +1536,14 @@ const InspectionList = () => {
                   alert("串口选择或打开失败，请检查设备连接和权限。");
                 }
               }}
-              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200"
+              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200 flex-shrink-0"
             >
               开始检测
             </button>
             {/* 新增：AI诊断结果显示和PDF下载按钮 */}
-            <div className="flex flex-col items-end space-y-2 ml-4">
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[80px]">
-                <pre className="whitespace-pre-wrap text-base font-medium">
+            <div className="flex items-center space-x-4 flex-grow">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[80px] flex-grow">
+                <pre className="whitespace-pre-wrap text-base font-medium m-0">
                   AI 诊断结果：{result || "——"}
                 </pre>
               </div>
