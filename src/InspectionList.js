@@ -1360,8 +1360,15 @@ const InspectionList = () => {
                       setModalStatus("selfCheckMode");
                       setCountdown(5);
 
-                      const writer = serialPort.writable.getWriter();
-                      const reader = serialPort.readable.getReader();
+                      const writer = await getWriter();
+                      const reader = getReader();
+
+                      if (!reader) {
+                        console.error("无法获取串口读取器");
+                        setCountdown(0);
+                        setModalStatus("connectionError");
+                        return;
+                      }
 
                       // 辅助函数：发送数据并等待接收特定字节
                       async function sendAndWaitForResponse(sendByte) {
@@ -1494,8 +1501,8 @@ const InspectionList = () => {
                         setCountdown(0);
                         setModalStatus("connectionError");
                       } finally {
-                        reader.releaseLock();
-                        writer.releaseLock();
+                        await releaseReader();
+                        releaseWriter();
                       }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
