@@ -196,6 +196,9 @@ const InspectionList = () => {
   // 倒计时状态，初始为0，>0时显示倒计时UI
   const [countdown, setCountdown] = useState(0);
 
+  // 新增：自检倒计时状态
+  const [selfCheckCountdown, setSelfCheckCountdown] = useState(0);
+
   // 声音开关，默认开启
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -211,17 +214,36 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
+
+  // 新增：自检倒计时自动递减及切换逻辑
+  useEffect(() => {
+    if (modalStatus === "selfCheckMode" && selfCheckCountdown > 0) {
+      const timer = setInterval(() => {
+        setSelfCheckCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // 3秒倒计时结束后，切换到“请插入取样枪”
+            setModalStatus("insertSamplingGunConfirm");
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [modalStatus, selfCheckCountdown]);
+
   useEffect(() => {
     if (deviceValueStep === "viewing" && deviceValueCountdown > 0) {
       const timer = setInterval(() => {
-        setDeviceValueCountdown((v) => {
-          if (v <= 1) {
+        setDeviceValueCountdown((prev) => {
+          if (prev <= 1) {
             clearInterval(timer);
             // 3秒到期后切换到waitOBD
             setDeviceValueStep("waitOBD");
             return 0;
           }
-          return v - 1;
+          return prev - 1;
         });
       }, 1000);
       return () => clearInterval(timer);
@@ -1058,20 +1080,20 @@ const InspectionList = () => {
                 <h3 className="text-xl font-bold mb-4 text-center">
                   设备进入自检模式
                 </h3>
-                {countdown > 0 ? (
+                {selfCheckCountdown > 0 ? (
                   <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                    {countdown}
+                    {selfCheckCountdown}
                   </div>
                 ) : (
                   <div className="flex justify-center space-x-4">
                     <button
                       onClick={() => {
                         setShowModal(false);
-                        setModalStatus("normal");
+                        setModalStatus("insertSamplingGunConfirm");
                       }}
                       className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      下一步
+                      请插入取样枪
                     </button>
                   </div>
                 )}
@@ -1538,42 +1560,21 @@ const InspectionList = () => {
             )}
             {modalStatus === "confirmNextStep" && (
               <>
-                <h3 className="text-xl font-bold mb-4 text-center">检测数据已保存</h3>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  检测数据已保存
+                </h3>
                 <p className="text-center mb-4">请确认后进入下一步操作。</p>
                 <div className="flex justify-center space-x-4">
                   <button
                     onClick={() => {
                       setShowModal(false);
-                      setModalStatus("insertSamplingGunConfirm");
+                      setModalStatus("selfCheckMode");
+                      setSelfCheckCountdown(3);
+                      setShowModal(true);
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
                     确认
-                  </button>
-                </div>
-              </>
-            )}
-                      } catch (error) {
-                        console.error("串口通信异常:", error);
-                        setCountdown(0);
-                        setModalStatus("connectionError");
-                      } finally {
-                        await releaseReader();
-                        releaseWriter();
-                      }
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    同意并继续
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
-                  >
-                    取消
                   </button>
                 </div>
               </>
