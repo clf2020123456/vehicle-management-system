@@ -1488,16 +1488,6 @@ const InspectionList = () => {
           {/* 操作按钮 */}
           <div className="flex flex-col space-y-4 mt-8">
             <button
-              onClick={() =>
-                window.history.length > 1
-                  ? window.history.back()
-                  : (window.location.href = "/")
-              }
-              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 flex-shrink-0"
-            >
-              返回
-            </button>
-            <button
               onClick={async () => {
                 try {
                   // 请求用户选择串口
@@ -1744,7 +1734,16 @@ const InspectionList = () => {
             >
               下载PDF诊断结果
             </button>
-
+            <button
+              onClick={() =>
+                window.history.length > 1
+                  ? window.history.back()
+                  : (window.location.href = "/")
+              }
+              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 flex-shrink-0"
+            >
+              返回
+            </button>
             <div className="flex items-center space-x-4 flex-grow">
               <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[80px] flex-grow">
                 <pre className="whitespace-pre-wrap text-base font-medium m-0">
