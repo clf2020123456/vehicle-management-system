@@ -222,8 +222,8 @@ const InspectionList = () => {
         setSelfCheckCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
-            // 3秒倒计时结束后，切换到“确认进入下一步操作”弹窗
-            setModalStatus("confirmSelfCheck");
+            // 3秒倒计时结束后，切换到“请插入取样枪”
+            setModalStatus("insertSamplingGunConfirm");
             return 0;
           }
           return prev - 1;
@@ -1085,8 +1085,17 @@ const InspectionList = () => {
                     {selfCheckCountdown}
                   </div>
                 ) : (
-                  // 倒计时结束后不显示按钮，等待确认弹窗
-                  <></>
+                  <div className="flex justify-center space-x-4">
+                    <button
+                      onClick={() => {
+                        setShowModal(false);
+                        setModalStatus("insertSamplingGunConfirm");
+                      }}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      请插入取样枪
+                    </button>
+                  </div>
                 )}
               </>
             )}
