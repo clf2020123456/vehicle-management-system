@@ -1563,6 +1563,11 @@ const InspectionList = () => {
                 <h3 className="text-xl font-bold mb-4 text-center">
                   设备进入自检模式
                 </h3>
+                {selfCheckCountdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                    {selfCheckCountdown}
+                  </div>
+                )}
                 <p className="text-center mb-4">请确认后进入下一步操作。</p>
                 <div className="flex justify-center space-x-4">
                   <button
