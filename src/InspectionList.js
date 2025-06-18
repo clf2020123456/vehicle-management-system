@@ -1854,7 +1854,7 @@ const InspectionList = () => {
               返回
             </button>
             <div className="flex items-center space-x-4 flex-grow">
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[160px] flex-grow">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
                 <pre className="whitespace-pre-wrap text-base font-medium m-0">
                   AI 诊断结果：
                   {loading ? (
