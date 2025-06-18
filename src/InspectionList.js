@@ -161,8 +161,18 @@ const InspectionList = () => {
   // 新增：释放 reader
   async function releaseReader() {
     if (readerRef.current) {
-      await readerRef.current.cancel().catch(() => {});
-      readerRef.current.releaseLock();
+      try {
+        await readerRef.current.cancel();
+      } catch (e) {
+        // 忽略取消异常
+      }
+      if (readerRef.current) {
+        try {
+          readerRef.current.releaseLock();
+        } catch (e) {
+          // 忽略释放锁异常
+        }
+      }
       readerRef.current = null;
     }
   }
