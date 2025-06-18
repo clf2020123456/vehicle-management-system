@@ -695,18 +695,23 @@ const InspectionList = () => {
 
     while (groupCount < maxGroups) {
       let receivedBytes = [];
-      while (receivedBytes.length < expectedLength) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (value && value.length > 0) {
-          for (let i = 0; i < value.length; i++) {
-            receivedBytes.push(value[i]);
-            if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-              throw new Error("数据开头不是0x06");
+      try {
+        while (receivedBytes.length < expectedLength) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            for (let i = 0; i < value.length; i++) {
+              receivedBytes.push(value[i]);
+              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+                throw new Error("数据开头不是0x06");
+              }
+              if (receivedBytes.length === expectedLength) break;
             }
-            if (receivedBytes.length === expectedLength) break;
           }
         }
+      } catch (error) {
+        console.error("读取串口数据异常:", error);
+        break;
       }
       if (receivedBytes.length !== expectedLength) {
         break; // 数据不足，退出循环
