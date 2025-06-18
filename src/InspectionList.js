@@ -1508,8 +1508,51 @@ const InspectionList = () => {
                           console.log("已保存检测数据：", parsed);
                         }
                         setCountdown(0);
-                        setModalStatus("insertSamplingGunConfirm");
+                        // 新增：显示确认弹窗，等待用户确认后再进入下一步
+                        setModalStatus("confirmNextStep");
                         setShowModal(true);
+                      } catch (error) {
+                        console.error("串口通信异常:", error);
+                        setCountdown(0);
+                        setModalStatus("connectionError");
+                      } finally {
+                        await releaseReader();
+                        releaseWriter();
+                      }
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    同意并继续
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                  >
+                    取消
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "confirmNextStep" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">检测数据已保存</h3>
+                <p className="text-center mb-4">请确认后进入下一步操作。</p>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setModalStatus("insertSamplingGunConfirm");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
                       } catch (error) {
                         console.error("串口通信异常:", error);
                         setCountdown(0);
