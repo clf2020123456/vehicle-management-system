@@ -295,12 +295,13 @@ const InspectionList = () => {
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
     let intervalId = null;
+
+    // 进入30秒倒计时时，每秒发送0x03到串口设备
     if (
       countdown > 0 &&
       (modalStatus === "highIdleThrottle" ||
         modalStatus === "releaseThrottleIdle")
     ) {
-      // 进入30秒倒计时时，每秒发送0x03
       if (serialPort) {
         if (!writerRef.current || writerRef.current.locked === false) {
           writerRef.current = serialPort.writable.getWriter();
@@ -313,22 +314,22 @@ const InspectionList = () => {
       }
     }
 
-    // === 新增：倒计时结束时自动采集 ===
+    // 倒计时结束时自动采集数据并切换状态
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
         // 高怠速倒计时结束，采集高怠速数据
         fetchInspectionDataAndSave("highIdle");
-        // 然后进入松油门
+        // 切换到低怠速检测状态，重新设置倒计时30秒
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
         // 低怠速倒计时结束，采集低怠速数据
         fetchInspectionDataAndSave("lowIdle");
-        // 检测流程结束（或进入下一步/弹窗/流程）
+        // 检测流程结束，倒计时归0
         setModalStatus("pullOutSamplingGun");
         setCountdown(0);
       } else if (modalStatus === "prepareHighIdle") {
-        // 预备高怠速，10秒倒计时完进入高怠速
+        // 预备高怠速，10秒倒计时完进入高怠速检测
         setModalStatus("highIdleThrottle");
         setCountdown(30);
       }
