@@ -310,9 +310,9 @@ const InspectionList = () => {
           }
           fetchInspectionDataAndSave("highIdle");
           // 然后进入松油门
-          setPhase("lowIdle");
           setModalStatus("releaseThrottleIdle");
           setCountdown(30);
+          setPhase("lowIdle");
         })();
       } else if (modalStatus === "releaseThrottleIdle") {
         // 低怠速倒计时结束，发送一次0x03，再采集低怠速数据
