@@ -146,6 +146,43 @@ const InspectionList = () => {
   // 新增：保存打开的串口对象
   const [serialPort, setSerialPort] = useState(null);
 
+  // 新增：reader 和 writer 的引用，避免重复锁定
+  const readerRef = useRef(null);
+  const writerRef = useRef(null);
+
+  // 新增：获取 reader
+  function getReader() {
+    if (readerRef.current) return readerRef.current;
+    if (!serialPort) return null;
+    readerRef.current = serialPort.readable.getReader();
+    return readerRef.current;
+  }
+
+  // 新增：释放 reader
+  async function releaseReader() {
+    if (readerRef.current) {
+      await readerRef.current.cancel().catch(() => {});
+      readerRef.current.releaseLock();
+      readerRef.current = null;
+    }
+  }
+
+  // 新增：获取 writer
+  async function getWriter() {
+    if (writerRef.current) return writerRef.current;
+    if (!serialPort) return null;
+    writerRef.current = serialPort.writable.getWriter();
+    return writerRef.current;
+  }
+
+  // 新增：释放 writer
+  function releaseWriter() {
+    if (writerRef.current) {
+      writerRef.current.releaseLock();
+      writerRef.current = null;
+    }
+  }
+
   // 倒计时状态，初始为0，>0时显示倒计时UI
   const [countdown, setCountdown] = useState(0);
 
@@ -224,7 +261,6 @@ const InspectionList = () => {
     // eslint-disable-next-line
   }, [modalStatus]);
   // 监听倒计时变化，自动切换状态和发送串口数据
-  const writerRef = useRef(null);
   useEffect(() => {
     let intervalId = null;
     if (
@@ -299,22 +335,20 @@ const InspectionList = () => {
     if (serialPort) {
       try {
         // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
-        const writer = serialPort.writable.getWriter();
+        const writer = await getWriter();
         await writer.write(new Uint8Array([0xa1, 0x5f]));
-        writer.releaseLock();
+        releaseWriter();
         console.log("已发送 A1 5F 到串口设备");
 
         // 第二步：监听串口是否返回 A1005F 或 A1FF60
-        const reader = serialPort.readable.getReader();
+        const reader = getReader();
         let gotResponse = false;
 
         const timeoutId = setTimeout(() => {
           console.warn("监听超时：未收到 A1005F 或 A1FF60");
           setModalStatus("connectionError");
           setShowModal(true);
-          try {
-            reader.releaseLock();
-          } catch {}
+          releaseReader();
         }, 5000);
 
         while (true) {
@@ -347,7 +381,7 @@ const InspectionList = () => {
           if (gotResponse) break;
         }
 
-        reader.releaseLock();
+        releaseReader();
       } catch (e) {
         console.error("发送或监听 A1 5F 失败", e);
         setModalStatus("connectionError");
