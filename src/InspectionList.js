@@ -1360,6 +1360,10 @@ const InspectionList = () => {
                       setModalStatus("selfCheckMode");
                       setCountdown(5);
 
+                      // 先释放已有的 reader 和 writer，避免重复锁定
+                      await releaseReader();
+                      releaseWriter();
+
                       const writer = await getWriter();
                       const reader = getReader();
 
