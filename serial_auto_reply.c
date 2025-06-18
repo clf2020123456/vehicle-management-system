@@ -154,10 +154,15 @@ void process_data(int fd, uint8_t rx, int phase) {
         break;
     }
 
-    if (reply && write(fd, reply, len) == len) {
-        printf("[TX ]");
-        for (int i = 0; i < len; ++i) printf(" %02X", reply[i]);
-        printf("\n");
+    if (reply) {
+        ssize_t written = write(fd, reply, len);
+        if (written == len) {
+            printf("[TX ]");
+            for (int i = 0; i < len; ++i) printf(" %02X", reply[i]);
+            printf("\n");
+        } else {
+            perror("[ERR] Write error");
+        }
     }
 }
 
