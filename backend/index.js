@@ -369,6 +369,7 @@ ${lowData}
     doc.end();
 
     bufferStream.on("finish", async () => {
+      console.log("PDF 生成完成，触发 finish 事件");
       const pdfBuffer = bufferStream.getContents();
 
       // 保存 PDF 到数据库
