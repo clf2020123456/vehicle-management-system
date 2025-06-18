@@ -1561,20 +1561,27 @@ const InspectionList = () => {
             {modalStatus === "confirmNextStep" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
-                  检测数据已保存
+                  设备进入自检模式
                 </h3>
                 <p className="text-center mb-4">请确认后进入下一步操作。</p>
                 <div className="flex justify-center space-x-4">
                   <button
+                    disabled={selfCheckCountdown > 0}
                     onClick={() => {
                       setShowModal(false);
                       setModalStatus("selfCheckMode");
                       setSelfCheckCountdown(3);
                       setShowModal(true);
                     }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
+                      selfCheckCountdown > 0
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-blue-600"
+                    }`}
                   >
-                    确认
+                    {selfCheckCountdown > 0
+                      ? `请等待 ${selfCheckCountdown} 秒`
+                      : "确认"}
                   </button>
                 </div>
               </>
