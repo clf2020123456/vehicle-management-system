@@ -310,6 +310,7 @@ const InspectionList = () => {
           }
           fetchInspectionDataAndSave("highIdle");
           // 然后进入松油门
+          setPhase("lowIdle");
           setModalStatus("releaseThrottleIdle");
           setCountdown(30);
         })();
