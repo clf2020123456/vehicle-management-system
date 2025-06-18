@@ -690,6 +690,9 @@ const InspectionList = () => {
     const maxGroups = 30; // 最大读取组数，防止无限循环
     let groupCount = 0;
 
+    // 新增：存储所有采集数据的数组
+    const allParsedData = [];
+
     while (groupCount < maxGroups) {
       let receivedBytes = [];
       while (receivedBytes.length < expectedLength) {
@@ -709,6 +712,7 @@ const InspectionList = () => {
         break; // 数据不足，退出循环
       }
       const parsed = parseInspectionData(receivedBytes);
+      allParsedData.push(parsed);
       if (!window.lastLogTime || Date.now() - window.lastLogTime > 1000) {
         console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
           HC: parsed.HC,
@@ -722,11 +726,58 @@ const InspectionList = () => {
         });
         window.lastLogTime = Date.now();
       }
-      if (whichPhase === "highIdle") setHighIdleData(parsed);
-      else if (whichPhase === "lowIdle") setLowIdleData(parsed);
       console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
 
       groupCount++;
+    }
+
+    // 计算平均值函数
+    function calculateAverage(dataArray) {
+      const sum = dataArray.reduce(
+        (acc, cur) => {
+          acc.HC += cur.HC;
+          acc.CO += cur.CO;
+          acc.CO2 += cur.CO2;
+          acc.O2 += cur.O2;
+          acc.NO += cur.NO;
+          acc.RPM += cur.RPM;
+          acc.oilTemp += cur.oilTemp;
+          acc.lambda += cur.lambda;
+          return acc;
+        },
+        {
+          HC: 0,
+          CO: 0,
+          CO2: 0,
+          O2: 0,
+          NO: 0,
+          RPM: 0,
+          oilTemp: 0,
+          lambda: 0,
+        }
+      );
+      const count = dataArray.length;
+      return {
+        HC: sum.HC / count,
+        CO: sum.CO / count,
+        CO2: sum.CO2 / count,
+        O2: sum.O2 / count,
+        NO: sum.NO / count,
+        RPM: sum.RPM / count,
+        oilTemp: sum.oilTemp / count,
+        lambda: sum.lambda / count,
+      };
+    }
+
+    // 计算平均值并保存
+    if (allParsedData.length > 0) {
+      const averageData = calculateAverage(allParsedData);
+      if (whichPhase === "highIdle") {
+        setHighIdleData(averageData);
+      } else if (whichPhase === "lowIdle") {
+        setLowIdleData(averageData);
+      }
+      console.log(`采集到${whichPhase}数据平均值`, averageData);
     }
 
     writer.releaseLock();
