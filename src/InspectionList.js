@@ -1739,7 +1739,7 @@ const InspectionList = () => {
                           console.log("发送 A858 到串口设备");
                           // 发送后倒计时3秒
                           setCountdown(3);
-                          setModalStatus("insertSamplingGunConfirmCountdown");
+
                           // 3秒后关闭弹窗并进入下一步
                           setTimeout(() => {
                             setShowModal(false);
@@ -1760,16 +1760,7 @@ const InspectionList = () => {
                 </div>
               </>
             )}
-            {modalStatus === "insertSamplingGunConfirmCountdown" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  请稍候，正在处理...
-                </h3>
-                <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                  {countdown}
-                </div>
-              </>
-            )}
+
             {modalStatus === "connectionError" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-red-600">
