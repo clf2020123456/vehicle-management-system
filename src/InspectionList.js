@@ -1218,13 +1218,32 @@ const InspectionList = () => {
       if (whichPhase === "highIdle") {
         setHighIdleData(averageData);
         setHighIdleAllData(allParsedData);
+        setHighInputs({
+          CO: averageData.CO.toFixed(2),
+          HC: averageData.HC.toFixed(2),
+          NO: averageData.NO.toFixed(2),
+          CO2: averageData.CO2.toFixed(2),
+          O2: averageData.O2.toFixed(2),
+          λ: averageData.lambda.toFixed(2),
+        });
         console.log("保存高怠速所有组数据:", allParsedData);
       } else if (whichPhase === "lowIdle") {
         setLowIdleData(averageData);
         setLowIdleAllData(allParsedData);
+        setLowInputs({
+          CO: averageData.CO.toFixed(2),
+          HC: averageData.HC.toFixed(2),
+          NO: averageData.NO.toFixed(2),
+          CO2: averageData.CO2.toFixed(2),
+          O2: averageData.O2.toFixed(2),
+          λ: averageData.lambda.toFixed(2),
+        });
         console.log("保存低怠速所有组数据:", allParsedData);
       }
       console.log(`采集到${whichPhase}数据平均值`, averageData);
+
+      // 新增：平均值计算完成后，立即调用 AI 诊断提交函数
+      handleSubmitDiagnosis();
     }
 
     writer.releaseLock();
