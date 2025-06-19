@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Cascader } from "antd";
 import "antd/dist/reset.css";
-import chinaAreaData from "china-area-data";
+import divisionTree from "./areaDataTransform";
 import apiBase from "./env/apiBase";
 function RepairLevelRegister(props) {
   const [form, setForm] = useState({
@@ -31,18 +31,7 @@ function RepairLevelRegister(props) {
   // 删除错误的import声明和重复代码
   // 将transformAreaData函数和相关逻辑放到组件外部
 
-  function transformAreaData(data) {
-    return Object.entries(data).map(([code, item]) => {
-      const children = item.children ? transformAreaData(item.children) : [];
-      return {
-        value: item.name,
-        label: item.name,
-        children: children.length > 0 ? children : undefined,
-      };
-    });
-  }
-
-  const transformedOptions = transformAreaData(chinaAreaData);
+  const transformedOptions = divisionTree;
 
   const chinesePlateChars = [
     "转",
