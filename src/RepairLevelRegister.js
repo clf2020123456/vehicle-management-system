@@ -289,7 +289,7 @@ function RepairLevelRegister(props) {
         ),
         React.createElement(Cascader, {
           key: "cascader",
-          options: options,
+          options: transformedOptions,
           onChange: onChange,
           value: form.location,
           changeOnSelect: false,
