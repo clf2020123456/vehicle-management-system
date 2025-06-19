@@ -64,7 +64,7 @@ const AiDiagnosis = () => {
             placeholder="用户名"
             value={usernameFilter}
             onChange={(e) => setUsernameFilter(e.target.value)}
-            className="border border-gray-300 rounded px-2 py-1"
+            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
         <div>
@@ -73,7 +73,7 @@ const AiDiagnosis = () => {
             placeholder="车牌号"
             value={plateFilter}
             onChange={(e) => setPlateFilter(e.target.value)}
-            className="border border-gray-300 rounded px-2 py-1"
+            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
         <div>
@@ -82,7 +82,7 @@ const AiDiagnosis = () => {
             placeholder="车辆所在地"
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            className="border border-gray-300 rounded px-2 py-1"
+            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
         <button
