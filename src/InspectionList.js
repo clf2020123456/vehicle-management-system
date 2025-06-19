@@ -1500,7 +1500,7 @@ const InspectionList = () => {
       <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-white shadow-md rounded-lg p-10 w-[480px]">
+        <div className="bg-white shadow-md rounded-lg p-10 w-[480px] max-h-[80vh] overflow-y-auto">
           <h2 className="text-center text-2xl font-bold text-gray-900 mb-8">
             检测信息
           </h2>
