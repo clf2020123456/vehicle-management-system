@@ -3,6 +3,13 @@ import apiBase from "./env/apiBase";
 
 const AiDiagnosis = () => {
   const [pdfList, setPdfList] = useState([]);
+
+  // 输入框的临时状态
+  const [usernameInput, setUsernameInput] = useState("");
+  const [plateInput, setPlateInput] = useState("");
+  const [locationInput, setLocationInput] = useState("");
+
+  // 用于过滤的状态，点击查询按钮时更新
   const [usernameFilter, setUsernameFilter] = useState("");
   const [plateFilter, setPlateFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -62,8 +69,8 @@ const AiDiagnosis = () => {
           <input
             type="text"
             placeholder="用户名"
-            value={usernameFilter}
-            onChange={(e) => setUsernameFilter(e.target.value)}
+            value={usernameInput}
+            onChange={(e) => setUsernameInput(e.target.value)}
             className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
@@ -71,8 +78,8 @@ const AiDiagnosis = () => {
           <input
             type="text"
             placeholder="车牌号"
-            value={plateFilter}
-            onChange={(e) => setPlateFilter(e.target.value)}
+            value={plateInput}
+            onChange={(e) => setPlateInput(e.target.value)}
             className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
@@ -80,14 +87,24 @@ const AiDiagnosis = () => {
           <input
             type="text"
             placeholder="车辆所在地"
-            value={locationFilter}
-            onChange={(e) => setLocationFilter(e.target.value)}
+            value={locationInput}
+            onChange={(e) => setLocationInput(e.target.value)}
             className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
           />
         </div>
         <button
-          onClick={fetchPdfList}
+          onClick={() => {
+            setUsernameFilter(usernameInput);
+            setPlateFilter(plateInput);
+            setLocationFilter(locationInput);
+          }}
           className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+          查询
+        </button>
+        <button
+          onClick={fetchPdfList}
+          className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
         >
           刷新
         </button>
