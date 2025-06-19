@@ -529,6 +529,7 @@ const userSchema = new mongoose.Schema({
 const User = mongoose.model("User", userSchema);
 
 // 定义维修登记模型
+
 const repairLevelSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   syncIM: { type: Boolean, default: false },
@@ -551,6 +552,9 @@ const repairLevelSchema = new mongoose.Schema({
   orderNumber: String,
   ownerName: String, // 新增车主姓名字段
   ownerContact: String, // 新增车主联系方式字段
+  province: String, // 新增车辆所在地省
+  city: String, // 新增车辆所在地市
+  district: String, // 新增车辆所在地区
   detectionData: [
     {
       highCO: Number,
@@ -576,6 +580,7 @@ const repairLevelSchema = new mongoose.Schema({
 const RepairLevel = mongoose.model("RepairLevel", repairLevelSchema);
 
 // 维修登记保存接口
+
 app.post("/api/repair-level-register", async (req, res) => {
   try {
     const repairData = req.body;
@@ -602,6 +607,16 @@ app.post("/api/repair-level-register", async (req, res) => {
     }
     if (repairData.ownerContact) {
       repairData.ownerContact = repairData.ownerContact;
+    }
+    // 新增车辆所在地字段
+    if (repairData.province) {
+      repairData.province = repairData.province;
+    }
+    if (repairData.city) {
+      repairData.city = repairData.city;
+    }
+    if (repairData.district) {
+      repairData.district = repairData.district;
     }
 
     const newRepair = new RepairLevel(repairData);

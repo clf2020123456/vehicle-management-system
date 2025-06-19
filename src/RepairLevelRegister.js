@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import apiBase from "./env/apiBase";
 
 function RepairLevelRegister(props) {
@@ -23,7 +23,14 @@ function RepairLevelRegister(props) {
     engineDisplacement: "",
     ownerName: "",
     ownerContact: "",
+    province: "",
+    city: "",
+    district: "",
   });
+
+  const [provinceList, setProvinceList] = useState([]);
+  const [cityList, setCityList] = useState([]);
+  const [districtList, setDistrictList] = useState([]);
 
   const chinesePlateChars = [
     "转",
@@ -64,11 +71,56 @@ function RepairLevelRegister(props) {
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
-    setForm({
-      ...form,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    if (name === "province") {
+      setForm({
+        ...form,
+        province: value,
+        city: "",
+        district: "",
+      });
+      setCityList([]);
+      setDistrictList([]);
+      if (value) {
+        apiBase
+          .get("/api/cities", { params: { province: value } })
+          .then((res) => {
+            if (res.data.success) {
+              setCityList(res.data.data);
+            }
+          });
+      }
+    } else if (name === "city") {
+      setForm({
+        ...form,
+        city: value,
+        district: "",
+      });
+      setDistrictList([]);
+      if (value) {
+        apiBase
+          .get("/api/districts", { params: { city: value } })
+          .then((res) => {
+            if (res.data.success) {
+              setDistrictList(res.data.data);
+            }
+          });
+      }
+    } else {
+      setForm({
+        ...form,
+        [name]: type === "checkbox" ? checked : value,
+      });
+    }
   }
+
+  useEffect(() => {
+    // 组件加载时获取省份列表
+    apiBase.get("/api/provinces").then((res) => {
+      if (res.data.success) {
+        setProvinceList(res.data.data);
+      }
+    });
+  }, []);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -82,6 +134,18 @@ function RepairLevelRegister(props) {
     }
     if (!form.plateRest || form.plateRest.trim() === "") {
       alert("请输入车牌号剩余部分");
+      return;
+    }
+    if (!form.province) {
+      alert("请选择车辆所在地省");
+      return;
+    }
+    if (!form.city) {
+      alert("请选择车辆所在地市");
+      return;
+    }
+    if (!form.district) {
+      alert("请选择车辆所在地区");
       return;
     }
     // 合并车牌号
@@ -238,6 +302,85 @@ function RepairLevelRegister(props) {
               ]
             )
           )
+        ),
+      ]
+    );
+  }
+
+  function renderLocationSelect() {
+    return React.createElement(
+      "div",
+      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      [
+        React.createElement(
+          "label",
+          {
+            key: "label",
+            className: "w-28 text-gray-600 text-base",
+            htmlFor: "province",
+          },
+          "车辆所在地"
+        ),
+        React.createElement(
+          "select",
+          {
+            key: "province",
+            name: "province",
+            id: "province",
+            value: form.province,
+            onChange: handleChange,
+            className:
+              "px-4 py-2 text-gray-700 h-[45px] bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
+          },
+          [
+            React.createElement("option", { key: "", value: "" }, "请选择省"),
+            ...provinceList.map((prov) =>
+              React.createElement("option", { key: prov, value: prov }, prov)
+            ),
+          ]
+        ),
+        React.createElement(
+          "select",
+          {
+            key: "city",
+            name: "city",
+            id: "city",
+            value: form.city,
+            onChange: handleChange,
+            className:
+              "px-4 py-2 text-gray-700 h-[45px] bg-transparent border-t border-b border-gray-300 focus:outline-none",
+            style: { borderLeftWidth: 0 },
+            disabled: !form.province,
+          },
+          [
+            React.createElement("option", { key: "", value: "" }, "请选择市"),
+            ...cityList.map((city) =>
+              React.createElement("option", { key: city, value: city }, city)
+            ),
+          ]
+        ),
+        React.createElement(
+          "select",
+          {
+            key: "district",
+            name: "district",
+            id: "district",
+            value: form.district,
+            onChange: handleChange,
+            className:
+              "px-4 py-2 text-gray-700 h-[45px] bg-transparent border border-gray-300 rounded-r-md focus:outline-none",
+            disabled: !form.city,
+          },
+          [
+            React.createElement("option", { key: "", value: "" }, "请选择区"),
+            ...districtList.map((district) =>
+              React.createElement(
+                "option",
+                { key: district, value: district },
+                district
+              )
+            ),
+          ]
         ),
       ]
     );
