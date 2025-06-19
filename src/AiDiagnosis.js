@@ -6,13 +6,24 @@ const AiDiagnosis = () => {
 
   const fetchPdfList = async () => {
     try {
-      const response = await apiBase.get("/api/ai-chat-diagnosis-pdfs");
+      const response = await apiBase.get(
+        "/api/ai-chat-diagnosis-pdfs-with-location"
+      );
       if (response.data.success) {
         setPdfList(response.data.data);
       }
     } catch (error) {
       console.error("获取AI诊断PDF列表失败:", error);
     }
+  };
+
+  // 新增函数：格式化车辆所在地
+  const formatLocation = (pdf) => {
+    const { province, city, district } = pdf;
+    if (province || city || district) {
+      return [province, city, district].filter(Boolean).join(" ");
+    }
+    return "-";
   };
 
   useEffect(() => {
@@ -39,6 +50,7 @@ const AiDiagnosis = () => {
               <th className="p-2">序号</th>
               <th className="p-2">用户名</th>
               <th className="p-2">车牌号</th>
+              <th className="p-2">车辆所在地</th>
               <th className="p-2">文件名</th>
               <th className="p-2">创建时间</th>
             </tr>
@@ -46,7 +58,7 @@ const AiDiagnosis = () => {
           <tbody>
             {pdfList.length === 0 ? (
               <tr>
-                <td colSpan="5" className="text-center py-4 text-gray-500">
+                <td colSpan="6" className="text-center py-4 text-gray-500">
                   暂无数据
                 </td>
               </tr>
@@ -56,6 +68,7 @@ const AiDiagnosis = () => {
                   <td className="p-2">{index + 1}</td>
                   <td className="p-2">{pdf.userId || "-"}</td>
                   <td className="p-2">{pdf.plate || "-"}</td>
+                  <td className="p-2">{formatLocation(pdf)}</td>
                   <td className="p-2">
                     {pdf.filename ? (
                       <a

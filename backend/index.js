@@ -1340,6 +1340,56 @@ app.get("/api/ai-chat-diagnosis-pdfs", async (req, res) => {
   }
 });
 
+// 新增接口：带车辆所在地的AI诊断PDF列表
+app.get("/api/ai-chat-diagnosis-pdfs-with-location", async (req, res) => {
+  try {
+    // 查询所有AI诊断PDF记录
+    const pdfs = await AiChatDiagnosisPdf.find(
+      {},
+      "userId plate filename createdAt"
+    ).sort({ createdAt: -1 });
+
+    // 获取所有车牌号
+    const plates = pdfs.map((pdf) => pdf.plate).filter(Boolean);
+
+    // 查询对应的车辆维修登记，获取车辆所在地字段
+    const repairLevels = await RepairLevel.find(
+      { plate: { $in: plates } },
+      "plate province city district"
+    );
+
+    // 构建车牌到车辆所在地的映射
+    const plateLocationMap = {};
+    repairLevels.forEach((item) => {
+      plateLocationMap[item.plate] = {
+        province: item.province || "",
+        city: item.city || "",
+        district: item.district || "",
+      };
+    });
+
+    // 合并车辆所在地到pdf数据
+    const dataWithLocation = pdfs.map((pdf) => {
+      const location = plateLocationMap[pdf.plate] || {
+        province: "",
+        city: "",
+        district: "",
+      };
+      return {
+        ...pdf.toObject(),
+        province: location.province,
+        city: location.city,
+        district: location.district,
+      };
+    });
+
+    res.json({ success: true, data: dataWithLocation });
+  } catch (err) {
+    console.error("查询带车辆所在地的 AI 诊断 PDF 列表异常：", err);
+    res.status(500).json({ success: false, message: "服务器错误" });
+  }
+});
+
 // 新增接口：发送 TCP 命令 "A15F" 到 8099 端口设备
 app.post("/api/send-tcp-command", (req, res) => {
   const commandHex = "A15F";
