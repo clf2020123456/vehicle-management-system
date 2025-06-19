@@ -176,7 +176,7 @@ function RepairLevelRegister(props) {
             value: form.plateFirstChar,
             onChange: handleChange,
             className:
-              "px-4 py-2 text-gray-700 bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
+              "px-4 py-2 text-gray-700   h-[45px] bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
           },
           [
             React.createElement("option", { key: "", value: "" }, "请选择"),
@@ -196,7 +196,7 @@ function RepairLevelRegister(props) {
           pattern: "^[A-Z0-9]{1,7}$",
           title: "请输入车牌号剩余部分，支持字母和数字，长度1-7",
           className:
-            "w-full px-4 py-2 text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
+            "w-full px-4 py-2   h-[45px]  text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
           style: { maxWidth: "200px" },
         }),
       ]
