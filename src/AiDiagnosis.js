@@ -3,6 +3,9 @@ import apiBase from "./env/apiBase";
 
 const AiDiagnosis = () => {
   const [pdfList, setPdfList] = useState([]);
+  const [usernameFilter, setUsernameFilter] = useState("");
+  const [plateFilter, setPlateFilter] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
 
   const fetchPdfList = async () => {
     try {
@@ -26,6 +29,26 @@ const AiDiagnosis = () => {
     return "-";
   };
 
+  // 过滤pdfList
+  const filteredPdfList = pdfList.filter((pdf) => {
+    const usernameMatch = pdf.userId
+      ? pdf.userId.toLowerCase().includes(usernameFilter.toLowerCase())
+      : false;
+    const plateMatch = pdf.plate
+      ? pdf.plate.toLowerCase().includes(plateFilter.toLowerCase())
+      : false;
+    const locationStr = formatLocation(pdf);
+    const locationMatch = locationStr
+      ? locationStr.toLowerCase().includes(locationFilter.toLowerCase())
+      : false;
+
+    return (
+      (!usernameFilter || usernameMatch) &&
+      (!plateFilter || plateMatch) &&
+      (!locationFilter || locationMatch)
+    );
+  });
+
   useEffect(() => {
     fetchPdfList();
   }, []);
@@ -34,7 +57,34 @@ const AiDiagnosis = () => {
     <div className="p-6 flex flex-col max-h-[80vh]">
       <h1 className="text-xl font-bold mb-4 flex-shrink-0">AI诊断结果</h1>
 
-      <div className="mb-4 flex justify-end flex-shrink-0">
+      <div className="mb-4 flex justify-between flex-shrink-0 space-x-4">
+        <div>
+          <input
+            type="text"
+            placeholder="用户名"
+            value={usernameFilter}
+            onChange={(e) => setUsernameFilter(e.target.value)}
+            className="border border-gray-300 rounded px-2 py-1"
+          />
+        </div>
+        <div>
+          <input
+            type="text"
+            placeholder="车牌号"
+            value={plateFilter}
+            onChange={(e) => setPlateFilter(e.target.value)}
+            className="border border-gray-300 rounded px-2 py-1"
+          />
+        </div>
+        <div>
+          <input
+            type="text"
+            placeholder="车辆所在地"
+            value={locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            className="border border-gray-300 rounded px-2 py-1"
+          />
+        </div>
         <button
           onClick={fetchPdfList}
           className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
@@ -56,14 +106,14 @@ const AiDiagnosis = () => {
             </tr>
           </thead>
           <tbody>
-            {pdfList.length === 0 ? (
+            {filteredPdfList.length === 0 ? (
               <tr>
                 <td colSpan="6" className="text-center py-4 text-gray-500">
                   暂无数据
                 </td>
               </tr>
             ) : (
-              pdfList.map((pdf, index) => (
+              filteredPdfList.map((pdf, index) => (
                 <tr key={pdf._id} className="border-b">
                   <td className="p-2">{index + 1}</td>
                   <td className="p-2">{pdf.userId || "-"}</td>
