@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
-import apiBase from "./env/apiBase";
+import React, { useState } from "react";
 import { Cascader } from "antd";
 import "antd/dist/reset.css";
-
+import chinaAreaData from "china-area-data";
+import apiBase from "./env/apiBase";
 function RepairLevelRegister(props) {
   const [form, setForm] = useState({
     syncIM: false,
@@ -28,7 +28,21 @@ function RepairLevelRegister(props) {
     location: [],
   });
 
-  const [options, setOptions] = useState([]);
+  // 删除错误的import声明和重复代码
+  // 将transformAreaData函数和相关逻辑放到组件外部
+
+  function transformAreaData(data) {
+    return Object.entries(data).map(([code, item]) => {
+      const children = item.children ? transformAreaData(item.children) : [];
+      return {
+        value: item.name,
+        label: item.name,
+        children: children.length > 0 ? children : undefined,
+      };
+    });
+  }
+
+  const transformedOptions = transformAreaData(chinaAreaData);
 
   const chinesePlateChars = [
     "转",
@@ -67,58 +81,6 @@ function RepairLevelRegister(props) {
     "云",
   ];
 
-  useEffect(() => {
-    // 加载省市区数据，假设有本地json文件或api接口
-    // 这里示例用apiBase请求后端接口获取省份列表，后续动态加载市区
-    apiBase.get("/api/provinces").then((res) => {
-      if (res.data.success) {
-        const provinces = res.data.data.map((prov) => ({
-          value: prov,
-          label: prov,
-          isLeaf: false,
-        }));
-        setOptions(provinces);
-      }
-    });
-  }, []);
-
-  const loadData = (selectedOptions) => {
-    const targetOption = selectedOptions[selectedOptions.length - 1];
-    targetOption.loading = true;
-
-    if (selectedOptions.length === 1) {
-      // 选中省，加载市
-      apiBase
-        .get("/api/cities", { params: { province: targetOption.value } })
-        .then((res) => {
-          targetOption.loading = false;
-          if (res.data.success) {
-            targetOption.children = res.data.data.map((city) => ({
-              value: city,
-              label: city,
-              isLeaf: false,
-            }));
-            setOptions([...options]);
-          }
-        });
-    } else if (selectedOptions.length === 2) {
-      // 选中市，加载区
-      apiBase
-        .get("/api/districts", { params: { city: targetOption.value } })
-        .then((res) => {
-          targetOption.loading = false;
-          if (res.data.success) {
-            targetOption.children = res.data.data.map((district) => ({
-              value: district,
-              label: district,
-              isLeaf: true,
-            }));
-            setOptions([...options]);
-          }
-        });
-    }
-  };
-
   const onChange = (value) => {
     setForm({
       ...form,
@@ -152,11 +114,8 @@ function RepairLevelRegister(props) {
       alert("请选择车辆所在地的省、市、区");
       return;
     }
-    // 合并车牌号
     const fullPlate = form.plateFirstChar + form.plateRest.toUpperCase();
-    // 从localStorage读取当前登录用户手机号
     const loginUserPhone = localStorage.getItem("loginUser");
-    // 将location数组拆分为province, city, district
     const [province, city, district] = form.location;
     const submitData = {
       ...form,
@@ -166,7 +125,6 @@ function RepairLevelRegister(props) {
       city,
       district,
     };
-    // 删除plateFirstChar、plateRest和location，避免冗余
     delete submitData.plateFirstChar;
     delete submitData.plateRest;
     delete submitData.location;
@@ -193,7 +151,6 @@ function RepairLevelRegister(props) {
     }
   }
 
-  // 字段渲染函数
   function renderInput(
     label,
     name,
@@ -230,7 +187,6 @@ function RepairLevelRegister(props) {
     );
   }
 
-  // 车牌号第一个汉字选择框和剩余部分输入框
   function renderPlateInput() {
     return React.createElement(
       "div",
@@ -254,7 +210,7 @@ function RepairLevelRegister(props) {
             value: form.plateFirstChar,
             onChange: handleChange,
             className:
-              "px-4 py-2 text-gray-700   h-[45px] bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
+              "px-4 py-2 text-gray-700 h-[45px] bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
           },
           [
             React.createElement("option", { key: "", value: "" }, "请选择"),
@@ -274,14 +230,13 @@ function RepairLevelRegister(props) {
           pattern: "^[A-Z0-9]{1,7}$",
           title: "请输入车牌号剩余部分，支持字母和数字，长度1-7",
           className:
-            "w-full px-4 py-2   h-[45px]  text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
+            "w-full px-4 py-2 h-[45px] text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
           style: { maxWidth: "200px" },
         }),
       ]
     );
   }
 
-  // 能源类型单选
   function renderEnergyType() {
     return React.createElement(
       "div",
@@ -289,10 +244,7 @@ function RepairLevelRegister(props) {
       [
         React.createElement(
           "label",
-          {
-            key: "label",
-            className: "w-28 text-gray-600 text-base",
-          },
+          { key: "label", className: "w-28 text-gray-600 text-base" },
           "能源类型"
         ),
         React.createElement(
@@ -338,7 +290,6 @@ function RepairLevelRegister(props) {
         React.createElement(Cascader, {
           key: "cascader",
           options: options,
-          loadData: loadData,
           onChange: onChange,
           value: form.location,
           changeOnSelect: false,
@@ -353,12 +304,10 @@ function RepairLevelRegister(props) {
     "div",
     { className: "flex flex-col h-screen bg-gray-50" },
     [
-      // 顶部渐变背景
       React.createElement("div", {
         key: "topbg",
         className: "bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full",
       }),
-      // 居中卡片
       React.createElement(
         "div",
         {
@@ -383,10 +332,7 @@ function RepairLevelRegister(props) {
             ),
             React.createElement(
               "div",
-              {
-                key: "formGrid",
-                className: "grid grid-cols-2 gap-x-4",
-              },
+              { key: "formGrid", className: "grid grid-cols-2 gap-x-4" },
               [
                 renderPlateInput(),
                 renderLocationSelect(),
@@ -489,7 +435,6 @@ function RepairLevelRegister(props) {
               ]
             ),
             renderEnergyType(),
-            // 按钮区
             React.createElement(
               "div",
               { key: "btns", className: "flex justify-between mt-8 gap-4" },
