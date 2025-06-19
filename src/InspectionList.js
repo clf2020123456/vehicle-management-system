@@ -1515,7 +1515,7 @@ const InspectionList = () => {
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
             <label
-              className="text-gray-700 text-base font-medium mb-1 self-start"
+              className="text-gray-700 text-base font-medium mb-1 self-center text-center w-full"
               htmlFor="plate-input"
               style={{ whiteSpace: "nowrap" }}
             >
