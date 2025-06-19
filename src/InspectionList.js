@@ -156,6 +156,14 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 新增：下拉提示显示控制
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  // 新增：根据selectedPlate和plateOptions过滤匹配的车牌选项
+  const filteredPlateOptions = plateOptions.filter(({ plate }) =>
+    plate.toLowerCase().includes(selectedPlate.toLowerCase())
+  );
+
   // 新增：保存打开的串口对象
   const [serialPort, setSerialPort] = useState(null);
 
@@ -1504,28 +1512,50 @@ const InspectionList = () => {
           <h2 className="text-center text-2xl font-bold text-gray-900 mb-8">
             检测信息
           </h2>
-          {/* 选择车牌 */}
-          <div className="mb-6 flex flex-row items-center justify-center space-x-4">
+          {/* 选择车牌，改为输入框+下拉提示 */}
+          <div className="mb-6 flex flex-col items-center justify-center relative w-72">
             <label
-              className="text-gray-700 text-base font-medium"
-              htmlFor="plate-select"
+              className="text-gray-700 text-base font-medium mb-1 self-start"
+              htmlFor="plate-input"
               style={{ whiteSpace: "nowrap" }}
             >
               选择车牌
             </label>
-            <select
-              id="plate-select"
+            <input
+              id="plate-input"
+              type="text"
               value={selectedPlate}
-              onChange={handlePlateChange}
-              className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
-            >
-              <option value=""> </option>
-              {plateOptions.map(({ plate, plateColor }, index) => (
-                <option key={`${plate}-${plateColor}-${index}`} value={plate}>
-                  {plate} {plateColor ? `(${plateColor})` : ""}
-                </option>
-              ))}
-            </select>
+              onChange={(e) => {
+                const value = e.target.value.trim();
+                setSelectedPlate(value);
+              }}
+              onFocus={() => setShowDropdown(true)}
+              onBlur={() => {
+                // 延迟关闭下拉，防止点击选项时被关闭
+                setTimeout(() => setShowDropdown(false), 200);
+              }}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              autoComplete="off"
+              placeholder="输入车牌号关键字"
+            />
+            {showDropdown && filteredPlateOptions.length > 0 && (
+              <ul className="absolute z-10 top-full left-0 right-0 max-h-48 overflow-y-auto border border-gray-300 bg-white rounded-b-lg shadow-md">
+                {filteredPlateOptions.map(({ plate, plateColor }, index) => (
+                  <li
+                    key={`${plate}-${plateColor}-${index}`}
+                    className="px-4 py-2 cursor-pointer hover:bg-blue-100"
+                    onMouseDown={() => {
+                      setSelectedPlate(plate);
+                      setShowDropdown(false);
+                      // 触发handlePlateChange逻辑
+                      handlePlateChange({ target: { value: plate } });
+                    }}
+                  >
+                    {plate} {plateColor ? `(${plateColor})` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           {/* tab 切换 */}
           <div className="flex justify-center mb-6">
