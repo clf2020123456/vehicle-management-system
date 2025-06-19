@@ -4,7 +4,8 @@ import apiBase from "./env/apiBase";
 function RepairLevelRegister(props) {
   const [form, setForm] = useState({
     syncIM: false,
-    plate: "",
+    plateFirstChar: "",
+    plateRest: "",
     plateColor: "蓝牌",
     vin: "",
     engineNo: "",
@@ -24,6 +25,43 @@ function RepairLevelRegister(props) {
     ownerContact: "",
   });
 
+  const chinesePlateChars = [
+    "转",
+    "新",
+    "架",
+    "注",
+    "晋",
+    "京",
+    "津",
+    "冀",
+    "蒙",
+    "黑",
+    "吉",
+    "辽",
+    "陕",
+    "甘",
+    "宁",
+    "青",
+    "川",
+    "渝",
+    "藏",
+    "桂",
+    "粤",
+    "琼",
+    "豫",
+    "鄂",
+    "湘",
+    "闽",
+    "赣",
+    "沪",
+    "浙",
+    "皖",
+    "苏",
+    "鲁",
+    "贵",
+    "云",
+  ];
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     setForm({
@@ -38,9 +76,23 @@ function RepairLevelRegister(props) {
       alert("车主姓名为必填项");
       return;
     }
+    if (!form.plateFirstChar) {
+      alert("请选择车牌第一个汉字");
+      return;
+    }
+    if (!form.plateRest || form.plateRest.trim() === "") {
+      alert("请输入车牌号剩余部分");
+      return;
+    }
+    // 合并车牌号
+    const fullPlate = form.plateFirstChar + form.plateRest.toUpperCase();
     // 从localStorage读取当前登录用户手机号
     const loginUserPhone = localStorage.getItem("loginUser");
-    const submitData = { ...form, phone: loginUserPhone };
+    const submitData = { ...form, plate: fullPlate, phone: loginUserPhone };
+    // 删除plateFirstChar和plateRest，避免冗余
+    delete submitData.plateFirstChar;
+    delete submitData.plateRest;
+
     apiBase
       .post("/api/repair-level-register", submitData)
       .then((res) => {
@@ -95,6 +147,57 @@ function RepairLevelRegister(props) {
           className:
             "w-full px-4 py-2 text-gray-700 focus:outline-none bg-transparent",
           ...extraProps,
+        }),
+      ]
+    );
+  }
+
+  // 车牌号第一个汉字选择框和剩余部分输入框
+  function renderPlateInput() {
+    return React.createElement(
+      "div",
+      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      [
+        React.createElement(
+          "label",
+          {
+            key: "label",
+            className: "w-28 text-gray-600 text-base",
+            htmlFor: "plateFirstChar",
+          },
+          "车牌号"
+        ),
+        React.createElement(
+          "select",
+          {
+            key: "select",
+            name: "plateFirstChar",
+            id: "plateFirstChar",
+            value: form.plateFirstChar,
+            onChange: handleChange,
+            className:
+              "px-4 py-2 text-gray-700 bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
+          },
+          [
+            React.createElement("option", { key: "", value: "" }, "请选择"),
+            ...chinesePlateChars.map((char) =>
+              React.createElement("option", { key: char, value: char }, char)
+            ),
+          ]
+        ),
+        React.createElement("input", {
+          key: "input",
+          type: "text",
+          name: "plateRest",
+          id: "plateRest",
+          value: form.plateRest,
+          onChange: handleChange,
+          placeholder: "请输入车牌号剩余部分（字母数字）",
+          pattern: "^[A-Z0-9]{1,7}$",
+          title: "请输入车牌号剩余部分，支持字母和数字，长度1-7",
+          className:
+            "w-full px-4 py-2 text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
+          style: { maxWidth: "200px" },
         }),
       ]
     );
@@ -179,10 +282,7 @@ function RepairLevelRegister(props) {
                 className: "grid grid-cols-2 gap-x-4",
               },
               [
-                renderInput("车牌号", "plate", "text", "请输入车牌号", {
-                  pattern: "^[\\u4e00-\\u9fa5]{1}[A-Z0-9]{1,7}$",
-                  title: "请输入车牌号，支持新能源汽车等多种格式",
-                }),
+                renderPlateInput(),
                 React.createElement(
                   "div",
                   {
