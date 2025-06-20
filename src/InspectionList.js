@@ -1417,7 +1417,7 @@ const InspectionList = () => {
     }, 1000); // 每1秒轮询一次，可根据需求调整
 
     return () => clearInterval(intervalId);
-  }, [selectedPlate, result]);
+  }, [selectedPlate]);
 
   // 新增：倒计时自动递减
   useEffect(() => {
