@@ -237,6 +237,9 @@ const InspectionList = () => {
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // 新增：是否点击开始检测按钮状态
+  const [hasStartedDetection, setHasStartedDetection] = useState(false);
+
   // 新增：提交检测数据并生成报告函数
   const handleSubmitDiagnosis = async () => {
     if (!selectedPlate) {
@@ -1592,6 +1595,9 @@ const InspectionList = () => {
             <button
               onClick={async () => {
                 try {
+                  // 设置开始检测状态为true
+                  setHasStartedDetection(true);
+
                   // 如果已有打开的串口，先关闭并释放资源
                   if (serialPort) {
                     try {
@@ -1905,8 +1911,12 @@ const InspectionList = () => {
                     <span className="text-blue-600 animate-pulse">
                       加载中，预计需要 25-50 秒，请耐心等待...
                     </span>
-                  ) : (
+                  ) : hasStartedDetection ? (
                     result || "——"
+                  ) : (
+                    <span className="text-gray-400">
+                      请点击“开始检测”按钮以显示诊断结果
+                    </span>
                   )}
                 </pre>
               </div>
