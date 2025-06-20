@@ -2284,7 +2284,7 @@ const InspectionList = () => {
 
                       // 辅助函数：发送数据并等待接收特定字节
 
-                      async function sendAndWaitForResponse(sendByte) {
+                      async function sendAndWaitForResponse(writer, sendByte) {
                         await writer.write(new Uint8Array([sendByte]));
                         console.log(
                           `发送字节: 0x${sendByte
@@ -2369,18 +2369,26 @@ const InspectionList = () => {
                         setModalStatus("selfCheckMode");
 
                         // 1. 发送 0x14，等待 0x48 或 0x57，
-                        let responseByte = await sendAndWaitForResponse(0x14);
+                        const writer = await getWriter();
+                        let responseByte = await sendAndWaitForResponse(
+                          writer,
+                          0x14
+                        );
                         while (responseByte === 0x48) {
                           // 收到0x48，继续发送0x14
                           setModalStatus("preheating");
                           setShowModal(true);
-                          responseByte = await sendAndWaitForResponse(0x14);
+                          responseByte = await sendAndWaitForResponse(
+                            writer,
+                            0x14
+                          );
                         }
                         if (responseByte === 0x57) {
                           // 收到0x57，表示成功，继续流程
                         } else {
                           // 其他情况，按原逻辑继续
                         }
+                        releaseWriter();
 
                         // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
                         await sendAndWaitForResponse(0x0e);
