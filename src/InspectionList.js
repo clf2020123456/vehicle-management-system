@@ -218,8 +218,19 @@ const InspectionList = () => {
               const writer = port.writable.getWriter();
               writer.releaseLock();
             }
-            await port.close();
-            console.log("关闭已授权串口:", port);
+            if (port.readable || port.writable) {
+              try {
+                await port.close();
+                console.log("关闭已授权串口:", port);
+              } catch (closeErr) {
+                if (closeErr.name === "InvalidStateError") {
+                  // 端口已关闭，忽略此错误
+                  console.log("串口已关闭，忽略错误:", port);
+                } else {
+                  throw closeErr;
+                }
+              }
+            }
           } catch (err) {
             console.warn("关闭已授权串口失败:", err);
           }
