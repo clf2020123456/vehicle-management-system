@@ -2415,11 +2415,8 @@ const InspectionList = () => {
 
                           // 设置超时，3秒未收到期望字节则拒绝
                           timeoutId = setTimeout(() => {
-                            // 超时后不显示“检查设备是否连接存在异常”页面，改为仅关闭倒计时
                             setCountdown(0);
-                            // 不设置 setModalStatus("connectionError")
-                            // 不显示 modal
-                            // 超时不reject，改为resolve继续发送
+
                             resolve(null);
                           }, 3000);
 
