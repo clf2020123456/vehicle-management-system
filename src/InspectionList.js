@@ -768,8 +768,7 @@ const InspectionList = () => {
         setSelfCheckCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
-            // 3秒倒计时结束后，切换到“请插入取样枪”
-            setModalStatus("insertSamplingGunConfirm");
+            // 3秒倒计时结束后，不自动切换状态，等待用户点击按钮
             return 0;
           }
           return prev - 1;
