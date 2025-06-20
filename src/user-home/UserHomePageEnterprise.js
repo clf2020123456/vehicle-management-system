@@ -7,6 +7,8 @@ const UserHomePageEnterprise = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("loginUser");
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
     navigate("/login");
   };
 
