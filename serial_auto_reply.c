@@ -21,8 +21,8 @@
 #include <signal.h>
 #include <math.h>
 
-#define PORT_NAME        "/dev/cu.wchusbserial31120"
-#define BAUD_RATE        B9600
+#define PORT_NAME "/dev/cu.wchusbserial31140"  // ← 改成实际端口
+#define BAUD_RATE B9600                        // 9600 bps 没问题
 #define READ_TIMEOUT_SEC 1
 
 #define FIELD_CNT   8
