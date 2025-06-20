@@ -1749,6 +1749,13 @@ const InspectionList = () => {
                       " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
                   } else if (errorMessage.includes("InvalidStateError")) {
                     userMessage += " 串口设备状态无效，可能已被占用。";
+                  } else if (
+                    errorMessage.includes(
+                      "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                    )
+                  ) {
+                    userMessage +=
+                      " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
                   } else {
                     userMessage += ` 错误信息：${errorMessage}`;
                   }
