@@ -923,7 +923,7 @@ const InspectionList = () => {
         const reader = getReader();
         if (!reader) {
           console.error("无法获取串口读取器");
-          setModalStatus("connectionError");
+
           setShowModal(true);
           return;
         }
@@ -931,7 +931,7 @@ const InspectionList = () => {
 
         const timeoutId = setTimeout(() => {
           console.warn("监听超时：未收到 A1005F 或 A1FF60");
-          setModalStatus("connectionError");
+
           setShowModal(true);
           releaseReader();
         }, 5000);
@@ -973,7 +973,7 @@ const InspectionList = () => {
         releaseReader();
       } catch (e) {
         console.error("发送或监听 A1 5F 失败", e);
-        setModalStatus("connectionError");
+
         setShowModal(true);
       }
     }
@@ -995,7 +995,7 @@ const InspectionList = () => {
         const reader = getReader();
         if (!reader) {
           console.error("无法获取串口读取器");
-          setModalStatus("connectionError");
+
           setShowModal(true);
           return;
         }
@@ -1052,7 +1052,7 @@ const InspectionList = () => {
           const reader2 = getReader();
           if (!reader2) {
             console.error("无法获取串口读取器");
-            setModalStatus("connectionError");
+
             setShowModal(true);
             return;
           }
@@ -1088,12 +1088,12 @@ const InspectionList = () => {
           }
         } catch (error) {
           console.error("监听A25E回包失败:", error);
-          setModalStatus("connectionError");
+
           setShowModal(true);
         }
       } catch (err) {
         console.error("实时检测或校准流程出错", err);
-        setModalStatus("connectionError");
+
         setShowModal(true);
       }
     }
@@ -1193,7 +1193,7 @@ const InspectionList = () => {
         const reader = getReader();
         if (!reader) {
           console.error("无法获取串口读取器");
-          setModalStatus("connectionError");
+
           return;
         }
         let gotA25E = false;
@@ -1225,10 +1225,8 @@ const InspectionList = () => {
         }, 3000);
       } catch (err) {
         console.error("设备校准/反馈失败", err);
-        setModalStatus("connectionError");
       }
     } else {
-      setModalStatus("connectionError");
     }
   }
 
@@ -2173,11 +2171,9 @@ const InspectionList = () => {
                           await writer2.write(new Uint8Array([0xa2, 0x5e]));
                           writer2.releaseLock();
                         } else {
-                          setModalStatus("connectionError");
                         }
                       } catch (err) {
                         console.error("实时检测或校准流程出错", err);
-                        setModalStatus("connectionError");
                       }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -2372,7 +2368,7 @@ const InspectionList = () => {
                             if (prev <= 1) {
                               clearInterval(countdownInterval);
                               setCountdown(0);
-                              setModalStatus("connectionError");
+
                               return 0;
                             }
                             return prev - 1;
@@ -2395,7 +2391,7 @@ const InspectionList = () => {
                       if (!reader) {
                         console.error("无法获取串口读取器");
                         setCountdown(0);
-                        setModalStatus("connectionError");
+
                         return;
                       }
 
@@ -2559,7 +2555,6 @@ const InspectionList = () => {
                       } catch (error) {
                         console.error("串口通信异常:", error);
                         setCountdown(0);
-                        setModalStatus("connectionError");
                       } finally {
                         await releaseReader();
                         releaseWriter();
