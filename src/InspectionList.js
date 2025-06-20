@@ -201,6 +201,34 @@ const InspectionList = () => {
       }
     }
     releaseSerialResources();
+
+    // 新增：获取已授权串口列表，尝试关闭并释放资源，避免“已配对”显示
+    async function closeAuthorizedPorts() {
+      if (!navigator.serial || !navigator.serial.getPorts) return;
+      try {
+        const ports = await navigator.serial.getPorts();
+        for (const port of ports) {
+          try {
+            if (port.readable) {
+              const reader = port.readable.getReader();
+              await reader.cancel();
+              reader.releaseLock();
+            }
+            if (port.writable) {
+              const writer = port.writable.getWriter();
+              writer.releaseLock();
+            }
+            await port.close();
+            console.log("关闭已授权串口:", port);
+          } catch (err) {
+            console.warn("关闭已授权串口失败:", err);
+          }
+        }
+      } catch (err) {
+        console.warn("获取已授权串口失败:", err);
+      }
+    }
+    closeAuthorizedPorts();
   }, []);
 
   // 新增：获取 reader
