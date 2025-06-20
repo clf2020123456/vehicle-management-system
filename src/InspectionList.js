@@ -245,7 +245,7 @@ const InspectionList = () => {
   // 新增：获取 reader
   function getReader() {
     if (readerRef.current) return readerRef.current;
-    if (!serialPort) return null;
+    if (!serialPort || !serialPort.readable) return null;
     readerRef.current = serialPort.readable.getReader();
     return readerRef.current;
   }
