@@ -39,6 +39,7 @@ function PrivateRoute({ element }) {
 }
 
 function IndexRedirect() {
+  // 根路径默认重定向，根据登录状态跳转到用户主页或登录页
   return isAuthenticated()
     ? React.createElement(Navigate, {
         to: "/user-home/user-tab",
