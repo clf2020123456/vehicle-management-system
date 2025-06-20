@@ -764,18 +764,23 @@ const InspectionList = () => {
 
   // 新增：自检倒计时自动递减及切换逻辑
   useEffect(() => {
-    if (modalStatus === "selfCheckMode" && selfCheckCountdown > 0) {
-      const timer = setInterval(() => {
-        setSelfCheckCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            // 3秒倒计时结束后，不自动切换状态，等待用户点击按钮
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
+    if (modalStatus === "selfCheckMode") {
+      if (selfCheckCountdown > 0) {
+        const timer = setInterval(() => {
+          setSelfCheckCountdown((prev) => {
+            if (prev <= 1) {
+              clearInterval(timer);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      } else if (selfCheckCountdown === 0) {
+        // ✅ 倒计时为0时，自动进入“准备高怠速检测”状态
+        setModalStatus("prepareHighIdle");
+        setCountdown(10); // 开启10秒倒计时
+      }
     }
   }, [modalStatus, selfCheckCountdown]);
 
@@ -2863,6 +2868,7 @@ const InspectionList = () => {
                 )}
               </>
             )}
+
             {modalStatus === "highIdleThrottle" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
