@@ -2506,6 +2506,7 @@ const InspectionList = () => {
                           writer,
                           0x14
                         );
+
                         let retryCount = 0;
                         const maxRetries = 10; // 最大重试次数
                         while (
@@ -2516,6 +2517,10 @@ const InspectionList = () => {
                           // 收到0x48或超时null，继续发送0x14
                           setModalStatus("preheating");
                           setShowModal(true);
+                          // 等待250ms后再发送
+                          await new Promise((resolve) =>
+                            setTimeout(resolve, 250)
+                          );
                           responseByte = await sendAndWaitForResponse(
                             writer,
                             0x14
