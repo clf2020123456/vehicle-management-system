@@ -2484,7 +2484,13 @@ const InspectionList = () => {
                           writer,
                           0x14
                         );
-                        while (responseByte === 0x48 || responseByte === null) {
+                        let retryCount = 0;
+                        const maxRetries = 10; // 最大重试次数
+                        while (
+                          (responseByte === 0x48 || responseByte === null) &&
+                          retryCount < maxRetries
+                        ) {
+                          retryCount++;
                           // 收到0x48或超时null，继续发送0x14
                           setModalStatus("preheating");
                           setShowModal(true);
@@ -2496,7 +2502,7 @@ const InspectionList = () => {
                         if (responseByte === 0x57) {
                           // 收到0x57，表示成功，继续流程
                         } else {
-                          // 其他情况，按原逻辑继续
+                          // 超过最大重试次数或其他情况，按原逻辑继续
                         }
                         releaseWriter();
 
