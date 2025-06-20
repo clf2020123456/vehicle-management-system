@@ -1661,7 +1661,7 @@ const InspectionList = () => {
                   if (serialPort) {
                     try {
                       await releaseReader();
-                      releaseWriter();
+                      await releaseWriter();
                       await serialPort.close();
                       console.log("已关闭之前打开的串口");
                     } catch (closeError) {
