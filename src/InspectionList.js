@@ -2368,7 +2368,7 @@ const InspectionList = () => {
                       try {
                         setModalStatus("selfCheckMode");
 
-                        // 1. 发送 0x14，等待 0x06 或 0x15，0x15 视为异常中断
+                        // 1. 发送 0x14，等待 0x48 或 0x57，
                         await sendAndWaitForResponse(0x14);
 
                         // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
