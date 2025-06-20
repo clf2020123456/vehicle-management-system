@@ -271,7 +271,8 @@ const InspectionList = () => {
 
   // 新增：获取 writer
   async function getWriter() {
-    if (writerRef.current) return writerRef.current;
+    if (writerRef.current && !writerRef.current.locked)
+      return writerRef.current;
     if (!serialPort) return null;
     writerRef.current = serialPort.writable.getWriter();
     return writerRef.current;
