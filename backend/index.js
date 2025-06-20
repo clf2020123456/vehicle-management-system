@@ -113,10 +113,10 @@ async function askDeepSeek(question) {
     // 缓存最新结果
     latestAiDiagnosisResult = fullReply;
 
-    // 提取 </think> 之后的部分
-    const trimmedReply = fullReply.includes("</think>")
-      ? fullReply.split("</think>").pop().trim()
-      : fullReply.trim();
+    // 删除 <think> 标签及其内容，只保留 </think> 之后的部分
+    const trimmedReply = fullReply
+      .replace(/<think>[\s\S]*?<\/think>/, "")
+      .trim();
 
     return trimmedReply;
   } catch (error) {
