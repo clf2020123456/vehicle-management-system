@@ -2368,10 +2368,10 @@ const InspectionList = () => {
 
                           // 设置超时，3秒未收到期望字节则拒绝
                           timeoutId = setTimeout(() => {
-                            // 超时后显示设备连接异常提示
+                            // 超时后不显示“检查设备是否连接存在异常”页面，改为仅关闭倒计时
                             setCountdown(0);
-                            setModalStatus("connectionError"); // 设置为“检查设备是否连接存在异常”
-                            setShowModal(true); // 显示modal
+                            // 不设置 setModalStatus("connectionError")
+                            // 不显示 modal
                             reject(new Error("等待响应超时"));
                           }, 3000);
 
