@@ -2509,50 +2509,58 @@ const InspectionList = () => {
                         );
 
                         let retryCount = 0;
-                        const maxRetries = 10; // 最大重试次数
+                        const maxRetries = 1000; // 最多重试 10 次
+
                         while (
                           (responseByte === 0x48 || responseByte === null) &&
                           retryCount < maxRetries
                         ) {
                           retryCount++;
-                          // 收到0x48或超时null，继续发送0x14
-                          setModalStatus("preheating");
+                          setModalStatus("preheating"); // 弹“预热中”
                           setShowModal(true);
-                          // 等待250ms后再发送
-                          await new Promise((resolve) =>
-                            setTimeout(resolve, 250)
-                          );
 
-                          // 重新获取writer，避免writer已释放导致写入失败
+                          await new Promise((r) => setTimeout(r, 250));
+
                           const newWriter = await getWriter();
                           if (
                             !newWriter ||
                             typeof newWriter.write !== "function"
                           ) {
-                            throw new Error(
-                              "获取的writer无效或不支持write方法"
-                            );
+                            throw new Error("获取 writer 失败");
                           }
                           responseByte = await sendAndWaitForResponse(
                             newWriter,
                             0x14
-                          );
+                          ); // ⭐
                         }
-                        if (responseByte === 0x57) {
-                          // 收到0x57，表示成功，继续流程
-                        } else {
-                          // 超过最大重试次数或其他情况，按原逻辑继续
+
+                        /* ---------- 关键新增：若未拿到 0x57，直接退出 ---------- */
+                        if (responseByte !== 0x57) {
+                          // 仍旧是 0x48 或超时
+                          //   setModalStatus("preheatFailed"); // 弹“预热失败”
+                          setShowModal(true);
+                          await releaseReader();
+                          releaseWriter();
+                          return; // ❌ 后面的 0x0E/0x01/0x03 不会执行
                         }
+                        /* ---------- 真正拿到 0x57，继续后续步骤 ---------- */
+
+                        releaseWriter(); // 先把刚才的 writer 释放
+
+                        // 2. 发送 0x0E
+                        const w2 = await getWriter();
+                        await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
                         releaseWriter();
 
-                        // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
-                        await sendAndWaitForResponse(0x0e);
+                        // 3. 发送 0x01
+                        const w3 = await getWriter();
+                        await sendAndWaitForResponse(w3, 0x01); // ⭐ 传 writer
+                        releaseWriter();
 
-                        // 3. 发送 0x01，等待 0x06 或 0x15，0x15 视为异常中断
-                        await sendAndWaitForResponse(0x01);
-
-                        // 4. 发送 0x03，完成流程
-                        await writer.write(new Uint8Array([0x03]));
+                        // 4. 发送 0x03
+                        const w4 = await getWriter();
+                        await w4.write(Uint8Array.of(0x03));
+                        releaseWriter();
                         console.log("发送字节: 0x03");
 
                         // 等待接收以0x06开头的19字节数据
