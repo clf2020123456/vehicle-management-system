@@ -1001,6 +1001,10 @@ const InspectionList = () => {
         // a. 等待A060回包
         const waitForA060 = async () => {
           while (true) {
+            if (!reader) {
+              console.error("读取器已释放或不存在，停止读取");
+              break;
+            }
             const { value, done } = await reader.read();
             if (done) break;
             if (value && value.length > 0) {
