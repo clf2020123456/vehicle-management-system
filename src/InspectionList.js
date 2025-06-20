@@ -2760,8 +2760,7 @@ const InspectionList = () => {
                             writer.releaseLock();
                             console.log("发送 A858 到串口设备");
                           }
-                          // 发送后倒计时3秒
-                          setCountdown(3);
+                          // 发送后倒计时10秒，去掉多余的3秒倒计时
                           setShowModal(false);
                           setModalStatus("prepareHighIdle");
                           setCountdown(10);
