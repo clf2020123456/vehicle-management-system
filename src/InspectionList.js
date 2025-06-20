@@ -2355,8 +2355,45 @@ const InspectionList = () => {
                       try {
                         setModalStatus("selfCheckMode");
 
-                        // 1. 发送 0x00，等待 0x06 或 0x15，0x15 视为异常中断
-                        await sendAndWaitForResponse(0x00);
+                        // 1. 发送 0x00，只等待 0x15 返回，收到 0x15 视为通过
+                        await new Promise((resolve, reject) => {
+                          const timeoutId = setTimeout(() => {
+                            setCountdown(0);
+                            setModalStatus("connectionError");
+                            setShowModal(true);
+                            reject(new Error("等待响应超时"));
+                          }, 3000);
+
+                          (async () => {
+                            try {
+                              while (true) {
+                                const { value, done } = await reader.read();
+                                if (done) {
+                                  reject(new Error("读取结束"));
+                                  break;
+                                }
+                                if (value && value.length > 0) {
+                                  console.log("串口收到数据:", value);
+                                  for (let i = 0; i < value.length; i++) {
+                                    const byte = value[i];
+                                    if (byte === 0x15) {
+                                      console.log(
+                                        "串口收到特殊字节 0x15，视为通过"
+                                      );
+                                      clearTimeout(timeoutId);
+                                      resolve(0x15);
+                                      return;
+                                    }
+                                  }
+                                }
+                              }
+                            } catch (error) {
+                              console.error("读取串口数据失败:", error);
+                              clearTimeout(timeoutId);
+                              reject(error);
+                            }
+                          })();
+                        });
 
                         // 2. 发送 0x0E，等待 0x06 或 0x15，0x15 视为异常中断
                         await sendAndWaitForResponse(0x0e);
