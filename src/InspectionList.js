@@ -1737,7 +1737,23 @@ const InspectionList = () => {
                   }
                 } catch (error) {
                   console.error("串口选择或打开失败:", error);
-                  alert("串口选择或打开失败，请检查设备连接和权限。");
+                  const errorMessage = error?.message || "未知错误";
+                  let userMessage = "串口选择或打开失败。";
+
+                  if (errorMessage.includes("NotFoundError")) {
+                    userMessage += " 未检测到串口设备，请确认设备已连接。";
+                  } else if (errorMessage.includes("SecurityError")) {
+                    userMessage += " 权限被拒绝，请允许浏览器访问串口设备。";
+                  } else if (errorMessage.includes("NetworkError")) {
+                    userMessage +=
+                      " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                  } else if (errorMessage.includes("InvalidStateError")) {
+                    userMessage += " 串口设备状态无效，可能已被占用。";
+                  } else {
+                    userMessage += ` 错误信息：${errorMessage}`;
+                  }
+
+                  alert(userMessage);
                 }
               }}
               className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200 flex-shrink-0"
