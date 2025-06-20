@@ -2369,12 +2369,14 @@ const InspectionList = () => {
                         setModalStatus("selfCheckMode");
 
                         // 1. 发送 0x14，等待 0x48 或 0x57，
-                        const responseByte = await sendAndWaitForResponse(0x14);
-                        if (responseByte === 0x48) {
-                          // 收到0x48，显示“预热状态请稍等”并带关闭按钮
+                        let responseByte = await sendAndWaitForResponse(0x14);
+                        while (responseByte === 0x48) {
+                          // 收到0x48，继续发送0x14
                           setModalStatus("preheating");
                           setShowModal(true);
-                        } else if (responseByte === 0x57) {
+                          responseByte = await sendAndWaitForResponse(0x14);
+                        }
+                        if (responseByte === 0x57) {
                           // 收到0x57，表示成功，继续流程
                         } else {
                           // 其他情况，按原逻辑继续
