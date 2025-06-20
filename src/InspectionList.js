@@ -2521,8 +2521,10 @@ const InspectionList = () => {
                           await new Promise((resolve) =>
                             setTimeout(resolve, 250)
                           );
+                          // 重新获取writer，避免writer已释放导致写入失败
+                          const newWriter = await getWriter();
                           responseByte = await sendAndWaitForResponse(
-                            writer,
+                            newWriter,
                             0x14
                           );
                         }
