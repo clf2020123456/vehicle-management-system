@@ -107,18 +107,16 @@ async function askDeepSeek(question) {
       }
     );
 
-    const fullReply = response.data.message.content;
+    let fullReply = response.data.message.content;
     console.log("\n🤖 DeepSeek 完整回复：\n" + fullReply + "\n");
+
+    // 删除 <think> 标签及其内容
+    fullReply = fullReply.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 
     // 缓存最新结果
     latestAiDiagnosisResult = fullReply;
 
-    // 删除 <think> 标签及其内容，只保留 </think> 之后的部分
-    const trimmedReply = fullReply
-      .replace(/<think>[\s\S]*?<\/think>/, "")
-      .trim();
-
-    return trimmedReply;
+    return fullReply;
   } catch (error) {
     console.error("请求 DeepSeek 失败：", error.message);
     return "无法获取诊断说明。";
