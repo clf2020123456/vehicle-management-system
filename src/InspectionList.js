@@ -2283,6 +2283,7 @@ const InspectionList = () => {
                       }
 
                       // 辅助函数：发送数据并等待接收特定字节
+
                       async function sendAndWaitForResponse(sendByte) {
                         await writer.write(new Uint8Array([sendByte]));
                         console.log(
@@ -2333,11 +2334,23 @@ const InspectionList = () => {
                                       }
                                       reject(new Error(`收到0x15，流程中断`));
                                       return;
-                                    } else if (byte === 0x06) {
-                                      console.log("串口收到特殊字节 0x06");
+                                    } else if (
+                                      (sendByte === 0x14 &&
+                                        (byte === 0x48 || byte === 0x57)) ||
+                                      byte === 0x06
+                                    ) {
+                                      console.log(
+                                        `串口收到特殊字节 ${
+                                          byte === 0x06
+                                            ? "0x06"
+                                            : byte === 0x48
+                                            ? "0x48"
+                                            : "0x57"
+                                        }`
+                                      );
                                       received = true;
                                       clearTimeout(timeoutId);
-                                      resolve(0x06); // 返回正常的响应
+                                      resolve(byte); // 返回正常的响应
                                       return;
                                     }
                                   }
