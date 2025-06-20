@@ -1591,6 +1591,19 @@ const InspectionList = () => {
             <button
               onClick={async () => {
                 try {
+                  // 如果已有打开的串口，先关闭并释放资源
+                  if (serialPort) {
+                    try {
+                      await releaseReader();
+                      releaseWriter();
+                      await serialPort.close();
+                      console.log("已关闭之前打开的串口");
+                    } catch (closeError) {
+                      console.warn("关闭之前串口失败:", closeError);
+                    }
+                    setSerialPort(null);
+                  }
+
                   // 请求用户选择串口
                   const port = await navigator.serial.requestPort();
                   // 打开串口，设置波特率等参数
