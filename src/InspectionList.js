@@ -172,6 +172,37 @@ const InspectionList = () => {
   const readerRef = useRef(null);
   const writerRef = useRef(null);
 
+  // 新增：组件挂载时释放串口资源，避免刷新后占用
+  React.useEffect(() => {
+    async function releaseSerialResources() {
+      if (serialPort) {
+        try {
+          if (readerRef.current) {
+            try {
+              await readerRef.current.cancel();
+            } catch (e) {}
+            try {
+              readerRef.current.releaseLock();
+            } catch (e) {}
+            readerRef.current = null;
+          }
+          if (writerRef.current) {
+            try {
+              writerRef.current.releaseLock();
+            } catch (e) {}
+            writerRef.current = null;
+          }
+          await serialPort.close();
+          console.log("组件挂载时释放串口资源成功");
+          setSerialPort(null);
+        } catch (error) {
+          console.warn("组件挂载时释放串口资源失败:", error);
+        }
+      }
+    }
+    releaseSerialResources();
+  }, []);
+
   // 新增：获取 reader
   function getReader() {
     if (readerRef.current) return readerRef.current;
