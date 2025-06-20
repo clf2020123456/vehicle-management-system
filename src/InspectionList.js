@@ -937,6 +937,10 @@ const InspectionList = () => {
         }, 5000);
 
         while (true) {
+          if (!reader) {
+            console.error("读取器已释放或不存在，停止读取");
+            break;
+          }
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 2) {
@@ -1115,12 +1119,17 @@ const InspectionList = () => {
         setDeviceValueCountdown(0);
         return;
       }
+
       const expectedLength = 19;
       let receivedBytes = [];
       let received = false;
 
       const readData = async () => {
         while (!received) {
+          if (!reader) {
+            console.error("读取器已释放或不存在，停止读取");
+            break;
+          }
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
