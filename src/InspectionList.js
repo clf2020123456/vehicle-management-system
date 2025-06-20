@@ -2419,7 +2419,8 @@ const InspectionList = () => {
                             setCountdown(0);
                             // 不设置 setModalStatus("connectionError")
                             // 不显示 modal
-                            reject(new Error("等待响应超时"));
+                            // 超时不reject，改为resolve继续发送
+                            resolve(null);
                           }, 3000);
 
                           (async () => {
@@ -2491,8 +2492,8 @@ const InspectionList = () => {
                           writer,
                           0x14
                         );
-                        while (responseByte === 0x48) {
-                          // 收到0x48，继续发送0x14
+                        while (responseByte === 0x48 || responseByte === null) {
+                          // 收到0x48或超时null，继续发送0x14
                           setModalStatus("preheating");
                           setShowModal(true);
                           responseByte = await sendAndWaitForResponse(
