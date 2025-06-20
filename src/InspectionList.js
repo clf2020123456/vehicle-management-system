@@ -2091,7 +2091,7 @@ const InspectionList = () => {
             {modalStatus === "selfCheckMode" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
-                  请等待设备进入自检模式结束
+                  自检模式已经结束
                 </h3>
                 {selfCheckCountdown > 0 ? (
                   <div className="text-center text-6xl font-bold text-blue-600 mb-4">
