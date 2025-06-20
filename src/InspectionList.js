@@ -2521,8 +2521,17 @@ const InspectionList = () => {
                           await new Promise((resolve) =>
                             setTimeout(resolve, 250)
                           );
+
                           // 重新获取writer，避免writer已释放导致写入失败
                           const newWriter = await getWriter();
+                          if (
+                            !newWriter ||
+                            typeof newWriter.write !== "function"
+                          ) {
+                            throw new Error(
+                              "获取的writer无效或不支持write方法"
+                            );
+                          }
                           responseByte = await sendAndWaitForResponse(
                             newWriter,
                             0x14
