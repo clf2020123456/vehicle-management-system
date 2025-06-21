@@ -38,7 +38,7 @@ const InspectionList = () => {
   const [deviceValueStep, setDeviceValueStep] = useState(""); // "", "viewing", "waitOBD"
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
   const [blowCountdown, setBlowCountdown] = useState(10);
-  const [isDetecting, setIsDetecting] = useState(false);
+  // modal 状态
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -195,7 +195,6 @@ const InspectionList = () => {
 
   // 新增：提交检测数据并生成报告函数
   const handleSubmitDiagnosis = async () => {
-    setIsDetecting(true);
     if (!selectedPlate) {
       alert("请选择车牌号后再发送");
       return;
@@ -255,7 +254,6 @@ const InspectionList = () => {
         }
         throw error;
       } finally {
-        setIsDetecting(false);
         clearTimeout(timeoutId);
       }
 
@@ -1240,25 +1238,23 @@ const InspectionList = () => {
   }, [highIdleData, lowIdleData]);
 
   // 新增：定时轮询后端最新AI诊断结果，刷新显示
-  useEffect(() => {
-    if (!isDetecting) return; // 没开始就不跑
+  React.useEffect(() => {
     const intervalId = setInterval(async () => {
       try {
         const response = await API_BASE.get("/api/latest-ai-diagnosis");
-        if (
-          response.data?.success &&
-          response.data.data &&
-          response.data.data !== result
-        ) {
-          setResult(response.data.data);
+        if (response.data && response.data.success && response.data.data) {
+          const latestResult = response.data.data;
+          if (latestResult && latestResult !== result) {
+            setResult(latestResult);
+          }
         }
       } catch (error) {
         console.error("轮询最新AI诊断结果失败:", error);
       }
-    }, 1000);
+    }, 1000); // 每1秒轮询一次，可根据需求调整
 
     return () => clearInterval(intervalId);
-  }, [isDetecting, result]);
+  }, [result]);
 
   // 新增：倒计时自动递减
   useEffect(() => {
