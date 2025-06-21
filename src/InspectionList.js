@@ -75,40 +75,69 @@ const InspectionList = () => {
       // 如果URL解析失败，保持原样
     }
 
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
+    let ws;
+    let retryCount = 0;
+    const maxRetries = 5;
+    let retryTimeoutId = null;
 
-    ws.onopen = () => {
-      setWsConnected(true);
-      console.log("WebSocket连接已建立");
-    };
+    const connectWebSocket = () => {
+      ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
 
-    ws.onmessage = (event) => {
-      console.log("尝试将消息数据解析为JSON，收到原始消息：", event.data);
-      try {
-        const message = JSON.parse(event.data);
-        if (message.type === "aiDiagnosis" && message.data) {
-          setAiDiagnosisWsResult(message.data);
-          console.log("收到WebSocket aiDiagnosis消息:", message.data);
+      ws.onopen = () => {
+        setWsConnected(true);
+        console.log("WebSocket连接已建立");
+        retryCount = 0;
+        if (retryTimeoutId) {
+          clearTimeout(retryTimeoutId);
+          retryTimeoutId = null;
         }
-      } catch (err) {
-        console.error("解析WebSocket消息失败:", err);
-      }
+      };
+
+      ws.onmessage = (event) => {
+        console.log("尝试将消息数据解析为JSON，收到原始消息：", event.data);
+        try {
+          const message = JSON.parse(event.data);
+          if (message.type === "aiDiagnosis" && message.data) {
+            setAiDiagnosisWsResult(message.data);
+            console.log("收到WebSocket aiDiagnosis消息:", message.data);
+          }
+        } catch (err) {
+          console.error("解析WebSocket消息失败:", err);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error("WebSocket错误:", error);
+      };
+
+      ws.onclose = () => {
+        setWsConnected(false);
+        console.log("WebSocket连接已关闭");
+        if (retryCount < maxRetries) {
+          retryCount++;
+          const delay = retryCount * 2000; // 递增延迟
+          console.log(
+            `尝试第 ${retryCount} 次重新连接 WebSocket，延迟 ${delay} ms`
+          );
+          retryTimeoutId = setTimeout(() => {
+            connectWebSocket();
+          }, delay);
+        } else {
+          console.error("WebSocket重连次数达到上限，停止重连");
+        }
+      };
     };
 
-    ws.onerror = (error) => {
-      console.error("WebSocket错误:", error);
-    };
-
-    ws.onclose = () => {
-      setWsConnected(false);
-      console.log("WebSocket连接已关闭");
-    };
+    connectWebSocket();
 
     return () => {
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
+      }
+      if (retryTimeoutId) {
+        clearTimeout(retryTimeoutId);
       }
     };
   }, []);
