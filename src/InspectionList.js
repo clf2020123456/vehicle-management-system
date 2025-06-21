@@ -628,13 +628,14 @@ const InspectionList = () => {
           selectedPlate || "unknown"
         }_${timestamp}.pdf`;
         const createdAt = now.toISOString();
-        const base64PDF = pdfDataUri.split(",")[1];
-
+        const pdfContent = pdfDataUri.split(",")[1];
+        const plate = `${selectedPlate}`;
+        const userId = `${localStorage.getItem("loginUser")}`;
         // 发送到后端保存
         await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
-          userId: localStorage.getItem("loginUser"),
-          pdfContent: base64PDF,
-          plate: selectedPlate,
+          userId,
+          pdfContent,
+          plate,
           filename,
           createdAt,
         });
