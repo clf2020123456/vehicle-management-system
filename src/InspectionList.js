@@ -809,18 +809,14 @@ const InspectionList = () => {
       }
     }
 
-    // 倒计时结束时自动采集数据并切换状态
+    // 立即采集数据并切换状态，取消倒计时等待
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
-        // 高怠速倒计时结束，采集高怠速数据
         fetchInspectionDataAndSave("highIdle");
-        // 切换到低怠速检测状态，重新设置倒计时30秒
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
-        // 低怠速倒计时结束，采集低怠速数据
         fetchInspectionDataAndSave("lowIdle");
-        // 检测流程结束，倒计时归0
         setModalStatus("pullOutSamplingGun");
         setCountdown(0);
       } else if (modalStatus === "prepareHighIdle") {
@@ -1902,7 +1898,7 @@ const InspectionList = () => {
       {/* 倒计时 Modal */}
       {countdown > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
+          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px]  h-[160px] relative flex flex-col items-center">
             <h3 className="text-2xl font-bold mb-4">
               {modalStatus === "highIdleThrottle"
                 ? "高怠速倒计时"
