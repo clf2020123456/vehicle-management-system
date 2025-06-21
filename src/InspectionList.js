@@ -1082,6 +1082,7 @@ const InspectionList = () => {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
+            console.log("串口收到数据:", value);
             for (let i = 0; i < value.length; i++) {
               receivedBytes.push(value[i]);
               if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
