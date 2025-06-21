@@ -631,21 +631,13 @@ const InspectionList = () => {
         const base64PDF = pdfDataUri.split(",")[1];
 
         // 发送到后端保存
-        const saveResult = await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
+        await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
           userId: localStorage.getItem("loginUser"),
           pdfContent: base64PDF,
           plate: selectedPlate,
           filename,
           createdAt,
         });
-
-        if (saveResult.data?.success) {
-          console.log("✅ PDF已成功保存到服务器：" + saveResult.data.pdfPath);
-        } else {
-          console.error(
-            "❌ PDF保存失败：" + (saveResult.data?.message || "未知错误")
-          );
-        }
       } catch (err) {
         console.error("❌ PDF 生成或保存失败，请重试");
         console.error("PDF生成或保存错误:", err);
