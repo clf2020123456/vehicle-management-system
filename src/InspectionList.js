@@ -789,26 +789,29 @@ const InspectionList = () => {
   }, [modalStatus]);
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
-    let intervalId = null;
+    let intervalId;
 
-    // 进入30秒倒计时时，每秒发送0x03到串口设备
+    // 只有在串口已打开、倒计时>0，并且处于高怠速或低怠速阶段时才启动定时发 0x03
     if (
+      serialPort &&
       countdown > 0 &&
       (modalStatus === "highIdleThrottle" ||
         modalStatus === "releaseThrottleIdle")
     ) {
-      if (serialPort) {
-        if (!writerRef.current || writerRef.current.locked === false) {
-          writerRef.current = serialPort.writable.getWriter();
+      intervalId = setInterval(async () => {
+        try {
+          // 每次都重新拿 writer
+          const writer = await serialPort.writable.getWriter();
+          await writer.write(new Uint8Array([0x03]));
+          // 写完立即释放
+          writer.releaseLock();
+        } catch (e) {
+          console.error("发送 0x03 失败：", e);
         }
-        intervalId = setInterval(() => {
-          writerRef.current.write(new Uint8Array([0x03])).catch((e) => {
-            console.error("发送0x03失败:", e);
-          });
-        }, 1000);
-      }
+      }, 1000);
     }
 
+    // 原来的倒计时触发采集逻辑保持不变
     if (countdown === 30) {
       if (modalStatus === "highIdleThrottle") {
         fetchInspectionDataAndSave("highIdle");
@@ -817,18 +820,14 @@ const InspectionList = () => {
       }
     }
 
-    // 立即采集数据并切换状态，取消倒计时等待
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
-        //        fetchInspectionDataAndSave("highIdle");
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
-        //    fetchInspectionDataAndSave("lowIdle");
         setModalStatus("pullOutSamplingGun");
         setCountdown(0);
       } else if (modalStatus === "prepareHighIdle") {
-        // 预备高怠速，10秒倒计时完进入高怠速检测
         setModalStatus("highIdleThrottle");
         setCountdown(30);
       }
@@ -836,12 +835,9 @@ const InspectionList = () => {
 
     return () => {
       if (intervalId) clearInterval(intervalId);
-      if (writerRef.current) {
-        writerRef.current.releaseLock();
-        writerRef.current = null;
-      }
     };
-  }, [countdown, modalStatus, serialPort]);
+  }, [serialPort, countdown, modalStatus]);
+
   useEffect(() => {
     if (deviceValueStep === "blowPrepare" && blowCountdown > 0) {
       const timer = setInterval(() => {
