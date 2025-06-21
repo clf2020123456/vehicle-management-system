@@ -303,7 +303,7 @@ const InspectionList = () => {
     O2: "",
     λ: "",
   });
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState("--");
   const [repairLevelDetails, setRepairLevelDetails] = useState(null);
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -315,7 +315,7 @@ const InspectionList = () => {
       return;
     }
     setLoading(true);
-    setDownloading(true); // 新增：开始请求时设置下载和结果加载状态为true
+    setDownloading(true); // 新增：开WhileOpening始请求时设置下载和结果加载状态为true
     try {
       // 构造检测数据对象，字段名与后端 detectionData 数组字段对应
       const detectionData = {
@@ -1397,8 +1397,6 @@ const InspectionList = () => {
 
   // 新增：定时轮询后端最新AI诊断结果，刷新显示
   React.useEffect(() => {
-    if (!selectedPlate) return;
-
     const intervalId = setInterval(async () => {
       try {
         const response = await API_BASE.get("/api/latest-ai-diagnosis");
@@ -1414,7 +1412,7 @@ const InspectionList = () => {
     }, 1000); // 每1秒轮询一次，可根据需求调整
 
     return () => clearInterval(intervalId);
-  }, [selectedPlate]);
+  }, [result]);
 
   // 新增：倒计时自动递减
   useEffect(() => {
@@ -2017,7 +2015,7 @@ const InspectionList = () => {
                       加载中，预计需要 25-50 秒，请耐心等待...
                     </span>
                   ) : (
-                    result || "——"
+                    result
                   )}
                 </pre>
               </div>
