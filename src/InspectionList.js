@@ -1099,14 +1099,17 @@ const InspectionList = () => {
 
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
-    const writer = serialPort.writable.getWriter();
+    const writer = await getWriter();
     const reader = getReader();
     if (!reader) {
       console.error("无法获取串口读取器");
-      writer.releaseLock();
+      if (writer) {
+        releaseWriter();
+      }
       return;
     }
     await writer.write(new Uint8Array([0x03]));
+    releaseWriter();
 
     const expectedLength = 19;
 
@@ -1121,51 +1124,67 @@ const InspectionList = () => {
     const startTime = Date.now();
     const maxWaitTime = 30000; // 最大等待时间30秒
 
+    let buffer = [];
     while (groupCount < maxGroups) {
-      let receivedBytes = [];
       try {
-        while (receivedBytes.length < expectedLength) {
-          // 超时判断
-          if (Date.now() - startTime > maxWaitTime) {
-            console.warn("读取串口数据超时，退出循环");
-            break;
-          }
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value && value.length > 0) {
-            // 实时打印每次读取的字节数据
-            console.log("实时读取串口数据:", value);
-            for (let i = 0; i < value.length; i++) {
-              receivedBytes.push(value[i]);
-              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-                throw new Error("数据开头不是0x06");
-              }
-              if (receivedBytes.length === expectedLength) break;
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          // 将新数据追加到缓冲区
+          buffer.push(...value);
+          // 处理缓冲区，查找以0x06开头的19字节数据包
+          while (buffer.length >= expectedLength) {
+            // 查找第一个0x06的位置
+            const startIndex = buffer.indexOf(0x06);
+            if (startIndex === -1) {
+              // 没有找到0x06，清空缓冲区
+              buffer = [];
+              break;
             }
+            if (buffer.length - startIndex < expectedLength) {
+              // 不足19字节，等待更多数据
+              break;
+            }
+            // 提取完整数据包
+            const packet = buffer.slice(
+              startIndex,
+              startIndex + expectedLength
+            );
+            // 移除已处理数据
+            buffer = buffer.slice(startIndex + expectedLength);
+            // 打印完整数据包
+            console.log("实时读取串口数据包:", new Uint8Array(packet));
+            // 解析数据包
+            const parsed = parseInspectionData(packet);
+            allParsedData.push(parsed);
+            console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
+              HC: parsed.HC,
+              CO: parsed.CO,
+              CO2: parsed.CO2,
+              O2: parsed.O2,
+              NO: parsed.NO,
+              RPM: parsed.RPM,
+              oilTemp: parsed.oilTemp,
+              lambda: parsed.lambda,
+            });
+            console.log(
+              `采集到检测数据 第${groupCount + 1}组`,
+              whichPhase,
+              parsed
+            );
+            groupCount++;
+            if (groupCount >= maxGroups) break;
           }
+        }
+        // 超时判断
+        if (Date.now() - startTime > maxWaitTime) {
+          console.warn("读取串口数据超时，退出循环");
+          break;
         }
       } catch (error) {
         console.error("读取串口数据异常:", error);
         break;
       }
-      if (receivedBytes.length !== expectedLength) {
-        break; // 数据不足，退出循环
-      }
-      const parsed = parseInspectionData(receivedBytes);
-      allParsedData.push(parsed);
-      console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
-        HC: parsed.HC,
-        CO: parsed.CO,
-        CO2: parsed.CO2,
-        O2: parsed.O2,
-        NO: parsed.NO,
-        RPM: parsed.RPM,
-        oilTemp: parsed.oilTemp,
-        lambda: parsed.lambda,
-      });
-      console.log(`采集到检测数据 第${groupCount + 1}组`, whichPhase, parsed);
-
-      groupCount++;
     }
 
     // 计算平均值函数
@@ -1237,7 +1256,6 @@ const InspectionList = () => {
       console.log(`采集到${whichPhase}数据平均值`, averageData);
     }
 
-    writer.releaseLock();
     releaseReader();
   };
 
