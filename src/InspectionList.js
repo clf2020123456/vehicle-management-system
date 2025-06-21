@@ -84,6 +84,7 @@ const InspectionList = () => {
     };
 
     ws.onmessage = (event) => {
+      console.log("尝试将消息数据解析为JSON，收到原始消息：", event.data);
       try {
         const message = JSON.parse(event.data);
         if (message.type === "aiDiagnosis" && message.data) {
