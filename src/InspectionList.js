@@ -146,6 +146,7 @@ const InspectionList = () => {
   React.useEffect(() => {
     if (aiDiagnosisWsResult) {
       setResult(aiDiagnosisWsResult);
+      setLoading(false); // 确保loading为false，显示结果
     }
   }, [aiDiagnosisWsResult]);
 
