@@ -51,14 +51,30 @@ const PORT = 4000;
 // 创建HTTP服务器并绑定Express应用
 const server = http.createServer(app);
 
+const allowedOriginsEnv =
+  process.env.ALLOWED_ORIGINS ||
+  "http://localhost:3000,https://www.motortestai.com,https://www.motortestai.com:3000";
+const allowedOrigins = allowedOriginsEnv
+  .split(",")
+  .map((origin) => origin.trim());
+
 // 创建WebSocket服务器
 const wss = new WebSocket.Server({ server });
 
 // 存储所有连接的客户端
 const clients = new Set();
 
-// 监听WebSocket连接
-wss.on("connection", (ws) => {
+wss.on("connection", (ws, request) => {
+  // 临时取消origin检查，允许所有连接，方便排查
+  /*
+  const origin = request.headers.origin;
+  if (allowedOrigins.indexOf(origin) === -1) {
+    console.warn("拒绝WebSocket连接，origin不允许:", origin);
+    ws.close(1008, "Origin not allowed");
+    return;
+  }
+  */
+
   clients.add(ws);
   console.log("WebSocket客户端已连接，当前连接数:", clients.size);
 
@@ -88,12 +104,7 @@ app.post("/api/send-rabbitmq-message", async (req, res) => {
   }
 });
 
-const allowedOriginsEnv =
-  process.env.ALLOWED_ORIGINS ||
-  "http://localhost:3000,https://www.motortestai.com,https://www.motortestai.com:3000";
-const allowedOrigins = allowedOriginsEnv
-  .split(",")
-  .map((origin) => origin.trim());
+// 删除重复声明的allowedOriginsEnv和allowedOrigins，保留第一次声明
 
 app.use(
   cors({
