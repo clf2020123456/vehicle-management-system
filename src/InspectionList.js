@@ -1060,7 +1060,7 @@ const InspectionList = () => {
       await writer.write(new Uint8Array([0xa9, 0x57]));
       writer.releaseLock();
 
-      // 3. 监听返回以0x06开头的19字节数据
+      // 3. 持续监听返回以0x06开头的19字节数据，实时打印
       const reader = getReader();
       if (!reader) {
         console.error("无法获取串口读取器");
@@ -1070,58 +1070,58 @@ const InspectionList = () => {
       }
 
       const expectedLength = 19;
-      let receivedBytes = [];
-      let received = false;
 
-      const readData = async () => {
-        while (!received) {
-          if (!reader) {
-            console.error("读取器已释放或不存在，停止读取");
-            break;
-          }
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value && value.length > 0) {
-            console.log("串口收到数据:", value);
-            for (let i = 0; i < value.length; i++) {
-              receivedBytes.push(value[i]);
-              if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
-                throw new Error("数据开头不是0x06");
-              }
-              if (receivedBytes.length === expectedLength) {
-                received = true;
-                break;
+      let isListening = true;
+
+      while (isListening) {
+        let receivedBytes = [];
+        try {
+          while (receivedBytes.length < expectedLength) {
+            if (!reader) {
+              console.error("读取器已释放或不存在，停止读取");
+              isListening = false;
+              break;
+            }
+            const { value, done } = await reader.read();
+            if (done) {
+              isListening = false;
+              break;
+            }
+            if (value && value.length > 0) {
+              // 实时打印串口收到的数据
+              console.log("串口收到数据:", value);
+              for (let i = 0; i < value.length; i++) {
+                receivedBytes.push(value[i]);
+                if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
+                  throw new Error("数据开头不是0x06");
+                }
+                if (receivedBytes.length === expectedLength) {
+                  break;
+                }
               }
             }
           }
+          if (
+            receivedBytes.length === expectedLength &&
+            receivedBytes[0] === 0x06
+          ) {
+            const parsed = parseInspectionData(receivedBytes);
+            if (phase === "highIdle") {
+              setHighIdleData(parsed);
+            } else if (phase === "lowIdle") {
+              setLowIdleData(parsed);
+            }
+            console.log("已保存检测数据：", parsed);
+          }
+        } catch (e) {
+          console.error("读取串口数据异常:", e);
+          isListening = false;
         }
-      };
-
-      // 4. 启动读取数据和3秒倒计时并行等待
-      await Promise.race([
-        readData(),
-        new Promise((resolve) => setTimeout(resolve, 3000)),
-      ]);
+      }
 
       releaseReader();
 
-      if (
-        receivedBytes.length === expectedLength &&
-        receivedBytes[0] === 0x06
-      ) {
-        const parsed = parseInspectionData(receivedBytes);
-        if (phase === "highIdle") {
-          setHighIdleData(parsed);
-        } else if (phase === "lowIdle") {
-          setLowIdleData(parsed);
-        }
-        console.log("已保存检测数据：", parsed);
-
-        // 跳转到“合格”页面
-        setModalStatus("qualified");
-      }
-
-      // 5. 切换到OBD选择页面
+      // 4. 监听结束后，切换到OBD选择页面
       setDeviceValueStep("waitOBD");
       setDeviceValueCountdown(0);
     } catch (e) {
@@ -1216,6 +1216,7 @@ const InspectionList = () => {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
+            // 串口原始数据打印
             console.log("串口原始数据:", value);
             for (let i = 0; i < value.length; i++) {
               receivedBytes.push(value[i]);
