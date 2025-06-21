@@ -4,6 +4,8 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const axios = require("axios");
 const fs = require("fs").promises;
+const http = require("http");
+const WebSocket = require("ws");
 // ✅ 中间件要在所有路由之前设置！
 const app = express();
 app.use(cors());
@@ -45,6 +47,30 @@ function createClient() {
 }
 
 const PORT = 4000;
+
+// 创建HTTP服务器并绑定Express应用
+const server = http.createServer(app);
+
+// 创建WebSocket服务器
+const wss = new WebSocket.Server({ server });
+
+// 存储所有连接的客户端
+const clients = new Set();
+
+// 监听WebSocket连接
+wss.on("connection", (ws) => {
+  clients.add(ws);
+  console.log("WebSocket客户端已连接，当前连接数:", clients.size);
+
+  ws.on("close", () => {
+    clients.delete(ws);
+    console.log("WebSocket客户端已断开，当前连接数:", clients.size);
+  });
+
+  ws.on("error", (error) => {
+    console.error("WebSocket错误:", error);
+  });
+});
 
 // 新增接口：接收前端消息并发送到 RabbitMQ
 app.post("/api/send-rabbitmq-message", async (req, res) => {
@@ -115,6 +141,13 @@ async function askDeepSeek(question) {
 
     // 缓存最新结果
     latestAiDiagnosisResult = fullReply;
+
+    // 通过WebSocket推送给所有连接的客户端
+    clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(JSON.stringify({ type: "aiDiagnosis", data: fullReply }));
+      }
+    });
 
     return fullReply;
   } catch (error) {
@@ -1469,6 +1502,6 @@ app.get("/api/latest-ai-diagnosis", (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
