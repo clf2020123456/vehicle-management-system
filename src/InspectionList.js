@@ -629,7 +629,7 @@ const InspectionList = () => {
         }_${timestamp}.pdf`;
         const createdAt = now.toISOString();
         const pdfContent = pdfDataUri.split(",")[1];
-        const plate = `${selectedPlate}`;
+        const plate = `用户_${selectedPlate}`;
         const userId = `${localStorage.getItem("loginUser")}`;
         // 发送到后端保存
         await API_BASE.post("/api/ai-chat-diagnosis-pdf", {
