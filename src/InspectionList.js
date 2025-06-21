@@ -1648,6 +1648,7 @@ const InspectionList = () => {
               开始检测
             </button>
             <button
+              type="button"
               onClick={async () => {
                 if (!result || downloading) return;
                 setDownloading(true);
@@ -1870,6 +1871,7 @@ const InspectionList = () => {
                 "下载PDF诊断结果"
               )}
             </button>
+
             <button
               onClick={() =>
                 window.history.length > 1
