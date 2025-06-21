@@ -1310,21 +1310,7 @@ const InspectionList = () => {
 
   // 新增：定时轮询后端最新AI诊断结果，刷新显示
   React.useEffect(() => {
-    const intervalId = setInterval(async () => {
-      try {
-        const response = await API_BASE.get("/api/latest-ai-diagnosis");
-        if (response.data && response.data.success && response.data.data) {
-          const latestResult = response.data.data;
-          if (latestResult && latestResult !== result) {
-            setResult(latestResult);
-          }
-        }
-      } catch (error) {
-        console.error("轮询最新AI诊断结果失败:", error);
-      }
-    }, 1000); // 每1秒轮询一次，可根据需求调整
-
-    return () => clearInterval(intervalId);
+    // 轮询代码已删除，改为仅依赖WebSocket推送
   }, []);
 
   // 新增：倒计时自动递减
