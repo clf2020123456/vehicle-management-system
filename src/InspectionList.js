@@ -1089,7 +1089,7 @@ const InspectionList = () => {
             }
             if (value && value.length > 0) {
               // 实时打印串口收到的数据
-              console.log("串口收到数据:", value);
+              console.log("监听0x06开头的串口数据:", value);
               for (let i = 0; i < value.length; i++) {
                 receivedBytes.push(value[i]);
                 if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
