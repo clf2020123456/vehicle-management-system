@@ -1281,11 +1281,6 @@ const InspectionList = () => {
         if (response.data && response.data.success) {
           setPlateOptions(response.data.data);
           if (response.data.data.length > 0) {
-            // 不默认选中任何车牌，用户需手动选择
-            // setSelectedPlate(response.data.data[0].plate);
-            // handlePlateChange({
-            //   target: { value: response.data.data[0].plate },
-            // });
           }
         }
       })
