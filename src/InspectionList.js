@@ -809,14 +809,22 @@ const InspectionList = () => {
       }
     }
 
+    if (countdown === 30) {
+      if (modalStatus === "highIdleThrottle") {
+        fetchInspectionDataAndSave("highIdle");
+      } else if (modalStatus === "releaseThrottleIdle") {
+        fetchInspectionDataAndSave("lowIdle");
+      }
+    }
+
     // 立即采集数据并切换状态，取消倒计时等待
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
-        fetchInspectionDataAndSave("highIdle");
+        //        fetchInspectionDataAndSave("highIdle");
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
-        fetchInspectionDataAndSave("lowIdle");
+        //    fetchInspectionDataAndSave("lowIdle");
         setModalStatus("pullOutSamplingGun");
         setCountdown(0);
       } else if (modalStatus === "prepareHighIdle") {
@@ -1096,6 +1104,10 @@ const InspectionList = () => {
   // 串口采集函数
   const fetchInspectionDataAndSave = async (whichPhase) => {
     const writer = await getWriter();
+    if (!writer) {
+      console.error("无法获取串口写入器");
+      return;
+    }
     const reader = getReader();
     if (!reader) {
       console.error("无法获取串口读取器");
@@ -1585,10 +1597,7 @@ const InspectionList = () => {
                           if (prev <= 1) {
                             clearInterval(countdownInterval);
                             setCountdown(0);
-
-                            // 👇异步部分要用独立函数，不要放在setInterval回调里
                             handleDieselStartDetection();
-
                             return 0;
                           }
                           return prev - 1;
