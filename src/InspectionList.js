@@ -1646,7 +1646,7 @@ const InspectionList = () => {
             <button
               type="button"
               onClick={async () => {
-                if (!result || downloading) return;
+                if (result === "" || result === "--" || downloading) return;
                 setDownloading(true);
                 try {
                   let jsPDF;
@@ -1835,9 +1835,11 @@ const InspectionList = () => {
                 }
               }}
               className={`px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-all duration-200 ${
-                !result || downloading ? "opacity-50 cursor-not-allowed" : ""
+                result === "" || result === "--" || downloading
+                  ? "opacity-50 cursor-not-allowed"
+                  : ""
               }`}
-              disabled={!result || downloading}
+              disabled={result === "" || result === "--" || downloading}
             >
               {loading || downloading ? (
                 <span className="inline-flex items-center space-x-2">
