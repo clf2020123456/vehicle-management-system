@@ -1133,8 +1133,8 @@ const InspectionList = () => {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
-            // 串口原始数据打印
-            console.log("串口原始数据:", value);
+            // 实时打印每次读取的字节数据
+            console.log("实时读取串口数据:", value);
             for (let i = 0; i < value.length; i++) {
               receivedBytes.push(value[i]);
               if (receivedBytes.length === 1 && receivedBytes[0] !== 0x06) {
