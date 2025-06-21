@@ -1494,14 +1494,6 @@ app.delete("/api/repair-levels/:id", async (req, res) => {
   }
 });
 
-app.get("/api/latest-ai-diagnosis", (req, res) => {
-  if (latestAiDiagnosisResult) {
-    res.json({ success: true, data: latestAiDiagnosisResult });
-  } else {
-    res.json({ success: false, message: "暂无最新AI诊断结果" });
-  }
-});
-
 server.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
