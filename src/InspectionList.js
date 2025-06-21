@@ -54,8 +54,27 @@ const InspectionList = () => {
 
   // 新增：建立WebSocket连接，监听aiDiagnosis消息
   React.useEffect(() => {
-    const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
-    const wsUrl = `${wsProtocol}://${window.location.hostname}:4000`;
+    // 从apiBase.defaults.baseURL构建WebSocket地址
+    let baseURL = API_BASE.defaults.baseURL || "";
+    let wsUrl = "";
+    if (baseURL.startsWith("https://")) {
+      wsUrl = "wss://" + baseURL.slice(8);
+    } else if (baseURL.startsWith("http://")) {
+      wsUrl = "ws://" + baseURL.slice(7);
+    } else {
+      wsUrl = baseURL;
+    }
+    // 确保端口是4000，如果baseURL中没有端口，添加4000端口
+    try {
+      const urlObj = new URL(wsUrl);
+      if (!urlObj.port) {
+        urlObj.port = "4000";
+      }
+      wsUrl = urlObj.toString();
+    } catch (e) {
+      // 如果URL解析失败，保持原样
+    }
+
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
