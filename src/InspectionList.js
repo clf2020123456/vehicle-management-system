@@ -628,13 +628,6 @@ const InspectionList = () => {
   // 新增：自检倒计时状态
   const [selfCheckCountdown, setSelfCheckCountdown] = useState(0);
 
-  // 声音开关，默认开启
-  const [soundEnabled, setSoundEnabled] = useState(true);
-
-  // 语音播报
-  const [voiceList, setVoiceList] = useState([]);
-  const [selectedVoice, setSelectedVoice] = useState(null);
-
   // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式，prepSafety: 检测准备与安全事项，checkConnection: 检查设备连接
   const [modalStatus, setModalStatus] = useState("normal");
 
@@ -682,43 +675,7 @@ const InspectionList = () => {
       return () => clearInterval(timer);
     }
   }, [deviceValueStep, deviceValueCountdown]);
-  // 加载 voice 列表并选定音色
-  useEffect(() => {
-    function updateVoices() {
-      const voices = window.speechSynthesis
-        ? window.speechSynthesis.getVoices()
-        : [];
-      setVoiceList(voices);
-      // 优先选用 zh-CN 且女声
-      let zhVoices = voices.filter(
-        (v) =>
-          v.lang === "zh-CN" ||
-          v.lang === "zh_CN" ||
-          v.lang?.toLowerCase().startsWith("zh")
-      );
-      // 优先女声
-      let femaleVoice =
-        zhVoices.find(
-          (v) =>
-            v.name.includes("女") ||
-            v.name.toLowerCase().includes("female") ||
-            v.name.includes("Google 普通话") ||
-            v.name.includes("Microsoft Huihui")
-        ) ||
-        zhVoices[0] ||
-        voices[0];
-      setSelectedVoice(femaleVoice || null);
-    }
-    updateVoices();
-    if (window.speechSynthesis) {
-      window.speechSynthesis.onvoiceschanged = updateVoices;
-    }
-    return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = null;
-      }
-    };
-  }, []);
+
   useEffect(() => {
     if (modalStatus === "calibrating") {
       handleCalibrateDevice();
