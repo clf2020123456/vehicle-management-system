@@ -335,22 +335,6 @@ const InspectionList = () => {
 
       if (data.aiExplanation) {
         setResult(data.aiExplanation.replace(/\*/g, ""));
-        // 主动调用一次最新AI诊断结果接口，确保同步
-        try {
-          const latestResponse = await API_BASE.get("/api/latest-ai-diagnosis");
-          if (
-            latestResponse.data &&
-            latestResponse.data.success &&
-            latestResponse.data.data
-          ) {
-            const latestResult = latestResponse.data.data;
-            if (latestResult && latestResult !== data.aiExplanation) {
-              setResult(latestResult);
-            }
-          }
-        } catch (err) {
-          console.error("主动同步最新AI诊断结果失败:", err);
-        }
       } else if (data.results?.length) {
         setResult(data.results[0].fault.replace(/^\d+\./, ""));
       } else if (data.message) {
