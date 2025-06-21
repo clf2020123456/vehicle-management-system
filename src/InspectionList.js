@@ -1521,6 +1521,10 @@ const InspectionList = () => {
           <div className="flex flex-col space-y-4 mt-8">
             <button
               onClick={async () => {
+                if (!selectedPlate) {
+                  alert("请选择车牌号后再开始检测");
+                  return;
+                }
                 try {
                   // 设置开始检测状态为true
 
