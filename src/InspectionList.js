@@ -45,6 +45,61 @@ const InspectionList = () => {
   // 新增：下拉提示显示控制
   const [showDropdown, setShowDropdown] = useState(false);
 
+  // 新增：WebSocket连接状态和最新AI诊断结果
+  const [wsConnected, setWsConnected] = useState(false);
+  const [aiDiagnosisWsResult, setAiDiagnosisWsResult] = useState("");
+
+  // 新增：WebSocket实例引用
+  const wsRef = React.useRef(null);
+
+  // 新增：建立WebSocket连接，监听aiDiagnosis消息
+  React.useEffect(() => {
+    const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const wsUrl = `${wsProtocol}://${window.location.hostname}:4000`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      setWsConnected(true);
+      console.log("WebSocket连接已建立");
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === "aiDiagnosis" && message.data) {
+          setAiDiagnosisWsResult(message.data);
+          console.log("收到WebSocket aiDiagnosis消息:", message.data);
+        }
+      } catch (err) {
+        console.error("解析WebSocket消息失败:", err);
+      }
+    };
+
+    ws.onerror = (error) => {
+      console.error("WebSocket错误:", error);
+    };
+
+    ws.onclose = () => {
+      setWsConnected(false);
+      console.log("WebSocket连接已关闭");
+    };
+
+    return () => {
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+    };
+  }, []);
+
+  // 新增：优先显示WebSocket推送的AI诊断结果，fallback到轮询结果
+  React.useEffect(() => {
+    if (aiDiagnosisWsResult) {
+      setResult(aiDiagnosisWsResult);
+    }
+  }, [aiDiagnosisWsResult]);
+
   // 新增：根据selectedPlate和plateOptions过滤匹配的车牌选项
   const filteredPlateOptions = plateOptions.filter(({ plate }) =>
     plate.toLowerCase().includes(selectedPlate.toLowerCase())
