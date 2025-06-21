@@ -4,6 +4,13 @@ import Chart from "chart.js/auto";
 import apiBase from "./env/apiBase";
 
 function App() {
+  React.useEffect(() => {
+    console.log("AiChatDiagnosis 组件挂载");
+    return () => {
+      console.log("AiChatDiagnosis 组件卸载");
+    };
+  }, []);
+
   const [highInputs, setHighInputs] = useState({
     CO: "",
     HC: "",
@@ -749,7 +756,8 @@ function App() {
       alert("PDF 生成失败，请重试");
       console.error("PDF生成错误:", err);
     } finally {
-      setDownloading(false);
+      // 延迟关闭下载状态，避免状态变化导致不必要的重新渲染
+      setTimeout(() => setDownloading(false), 1000);
     }
   };
 
