@@ -2020,12 +2020,8 @@ const InspectionList = () => {
                     <span className="text-blue-600 animate-pulse">
                       加载中，预计需要 25-50 秒，请耐心等待...
                     </span>
-                  ) : hasStartedDetection ? (
-                    result || "——"
                   ) : (
-                    <span className="text-gray-400">
-                      请点击“开始检测”按钮以显示诊断结果
-                    </span>
+                    result || "——"
                   )}
                 </pre>
               </div>
