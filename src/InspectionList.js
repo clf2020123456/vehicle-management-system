@@ -1088,6 +1088,13 @@ const InspectionList = () => {
             // 解析数据包
             const parsed = parseInspectionData(packet);
             allParsedData.push(parsed);
+            const currentAverage = calculateAverage([...allParsedData]);
+            if (whichPhase === "highIdle") {
+              setHighIdleData(currentAverage); // ⬅️ 实时刷新 UI
+            } else if (whichPhase === "lowIdle") {
+              setLowIdleData(currentAverage);
+            }
+
             console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
               HC: parsed.HC,
               CO: parsed.CO,
