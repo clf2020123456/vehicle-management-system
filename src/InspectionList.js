@@ -2076,7 +2076,7 @@ const InspectionList = () => {
             {modalStatus === "preheatSuccess" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  预热成功
+                  预热成功,
                 </h3>
                 <div className="flex justify-center">
                   <button
@@ -2250,7 +2250,7 @@ const InspectionList = () => {
                           setModalStatus("preheating"); // 弹“预热中”
                           setShowModal(true);
 
-                          await new Promise((r) => setTimeout(r, 2500));
+                          await new Promise((r) => setTimeout(r, 0));
 
                           const newWriter = await getWriter();
                           if (
@@ -2260,6 +2260,7 @@ const InspectionList = () => {
                             throw new Error("获取 writer 失败");
                           }
                           if (responseByte === 0x57) {
+                            setModalStatus("");
                             break; // 收到0x57，停止发送0x14
                           }
                           responseByte = await sendAndWaitForResponse(
@@ -2285,6 +2286,8 @@ const InspectionList = () => {
                         const w2 = await getWriter();
                         await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
                         releaseWriter();
+
+
 
                         // 3. 发送 0x01
                         const w3 = await getWriter();
