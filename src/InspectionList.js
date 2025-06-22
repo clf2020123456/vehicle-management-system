@@ -2480,6 +2480,17 @@ const InspectionList = () => {
                     {countdown}
                   </div>
                 )}
+                {highIdleData && (
+                  <div className="mt-2 text-gray-700 text-sm text-left w-full px-4">
+                    <div>高怠速检测数据：</div>
+                    <div>CO: {highIdleData.CO.toFixed(2)}</div>
+                    <div>HC: {highIdleData.HC.toFixed(2)}</div>
+                    <div>NO: {highIdleData.NO.toFixed(2)}</div>
+                    <div>CO2: {highIdleData.CO2.toFixed(2)}</div>
+                    <div>O2: {highIdleData.O2.toFixed(2)}</div>
+                    <div>λ: {highIdleData.lambda.toFixed(2)}</div>
+                  </div>
+                )}
               </>
             )}
             {modalStatus === "releaseThrottleIdle" && (
