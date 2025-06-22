@@ -2076,7 +2076,7 @@ const InspectionList = () => {
             {modalStatus === "preheatSuccess" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  预热成功,
+                  预热成功,准备调零中...
                 </h3>
                 <div className="flex justify-center">
                   <button
@@ -2287,7 +2287,9 @@ const InspectionList = () => {
                         await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
                         releaseWriter();
 
-
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 3000)
+                        );
 
                         // 3. 发送 0x01
                         const w3 = await getWriter();
