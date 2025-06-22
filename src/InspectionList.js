@@ -2482,13 +2482,18 @@ const InspectionList = () => {
                 )}
                 {highIdleData && (
                   <div className="mt-2 text-gray-700 text-sm text-left w-full px-4">
-                    <div>高怠速检测数据：</div>
-                    <div>CO: {highIdleData.CO.toFixed(2)}</div>
-                    <div>HC: {highIdleData.HC.toFixed(2)}</div>
-                    <div>NO: {highIdleData.NO.toFixed(2)}</div>
-                    <div>CO2: {highIdleData.CO2.toFixed(2)}</div>
-                    <div>O2: {highIdleData.O2.toFixed(2)}</div>
-                    <div>λ: {highIdleData.lambda.toFixed(2)}</div>
+                    {/* 标题 */}
+                    <div className="mb-1 font-medium">高怠速检测数据：</div>
+
+                    {/* 2行3列的网格布局 */}
+                    <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                      <div>CO: {highIdleData.CO.toFixed(2)}</div>
+                      <div>HC: {highIdleData.HC.toFixed(2)}</div>
+                      <div>NO: {highIdleData.NO.toFixed(2)}</div>
+                      <div>CO2: {highIdleData.CO2.toFixed(2)}</div>
+                      <div>O2: {highIdleData.O2.toFixed(2)}</div>
+                      <div>λ: {highIdleData.lambda.toFixed(2)}</div>
+                    </div>
                   </div>
                 )}
               </>
