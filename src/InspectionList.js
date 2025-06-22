@@ -2576,7 +2576,7 @@ const InspectionList = () => {
             {modalStatus === "pullOutSamplingGun" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
-                  拔出取样枪
+                  结束，拔出取样枪
                 </h3>
                 <div className="flex justify-center space-x-4">
                   <button
@@ -2598,7 +2598,7 @@ const InspectionList = () => {
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
-                    按钮确认
+                    确认拔出取样枪
                   </button>
                 </div>
               </>
