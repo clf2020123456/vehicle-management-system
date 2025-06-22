@@ -2252,6 +2252,9 @@ const InspectionList = () => {
                           ) {
                             throw new Error("获取 writer 失败");
                           }
+                          if (responseByte === 0x57) {
+                            break; // 收到0x57，停止发送0x14
+                          }
                           responseByte = await sendAndWaitForResponse(
                             newWriter,
                             0x14
