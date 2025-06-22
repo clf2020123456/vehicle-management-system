@@ -2226,25 +2226,28 @@ const InspectionList = () => {
                         setModalStatus("selfCheckMode");
 
                         // 1. 发送 0x0E
-                        const w2 = await getWriter();
-                        await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
+                        const writer = await getWriter();
+
+                        await sendAndWaitForResponse(writer, 0x0e); // ⭐ 传 writer
                         releaseWriter();
 
                         // 2. 发送 0x01
-                        const w3 = await getWriter();
-                        await sendAndWaitForResponse(w3, 0x01); // ⭐ 传 writer
+                        const w2 = await getWriter();
+
+                        await sendAndWaitForResponse(w2, 0x01); // ⭐ 传 writer
                         releaseWriter();
 
                         // 3. 发送 0x03
-                        const w4 = await getWriter();
-                        await w4.write(Uint8Array.of(0x03));
+                        const w3 = await getWriter();
+
+                        await w3.write(Uint8Array.of(0x03));
                         releaseWriter();
                         console.log("发送字节: 0x03");
 
                         // 4. 发送 0x14，等待 0x48 或 0x57，
-                        const writer = await getWriter();
+                        const w4 = await getWriter();
                         let responseByte = await sendAndWaitForResponse(
-                          writer,
+                          w4,
                           0x14
                         );
 
