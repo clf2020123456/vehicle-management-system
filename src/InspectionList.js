@@ -1177,22 +1177,17 @@ const InspectionList = () => {
     releaseReader();
   };
 
-  // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
+  // 新增工具函数
+  function isAllNumber(data) {
+    if (!data) return false;
+    return ["CO", "HC", "NO", "CO2", "O2", "λ"].every(
+      (k) => data[k] !== undefined && data[k] !== "" && !isNaN(Number(data[k]))
+    );
+  }
+
+  // 监听采集完成
   React.useEffect(() => {
-    console.log("useEffect 监听高怠速和低怠速数据变化", {
-      highIdleData,
-      lowIdleData,
-    });
-    if (
-      highIdleData &&
-      lowIdleData &&
-      Object.values(highIdleData).every(
-        (v) => v !== null && v !== undefined && !Number.isNaN(v)
-      ) &&
-      Object.values(lowIdleData).every(
-        (v) => v !== null && v !== undefined && !Number.isNaN(v)
-      )
-    ) {
+    if (isAllNumber(highIdleData) && isAllNumber(lowIdleData)) {
       handleSubmitDiagnosis();
     }
   }, [highIdleData, lowIdleData]);
