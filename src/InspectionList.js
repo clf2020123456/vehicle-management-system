@@ -726,21 +726,16 @@ const InspectionList = () => {
     }
 
     if (countdown === 0) {
-      const handlePhaseTransition = async () => {
-        if (modalStatus === "highIdleThrottle") {
-          await fetchInspectionDataAndSave("highIdle");
-          setModalStatus("releaseThrottleIdle");
-          setCountdown(30);
-        } else if (modalStatus === "releaseThrottleIdle") {
-          await fetchInspectionDataAndSave("lowIdle");
-          setModalStatus("pullOutSamplingGun");
-          setCountdown(0);
-        } else if (modalStatus === "prepareHighIdle") {
-          setModalStatus("highIdleThrottle");
-          setCountdown(30);
-        }
-      };
-      handlePhaseTransition();
+      if (modalStatus === "highIdleThrottle") {
+        setModalStatus("releaseThrottleIdle");
+        setCountdown(30);
+      } else if (modalStatus === "releaseThrottleIdle") {
+        setModalStatus("pullOutSamplingGun");
+        setCountdown(0);
+      } else if (modalStatus === "prepareHighIdle") {
+        setModalStatus("highIdleThrottle");
+        setCountdown(30);
+      }
     }
 
     return () => {
