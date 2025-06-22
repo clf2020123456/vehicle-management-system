@@ -2076,7 +2076,7 @@ const InspectionList = () => {
             {modalStatus === "preheatSuccess" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  预热成功,准备调零中...
+                  预热成功
                 </h3>
                 <div className="flex justify-center">
                   <button
@@ -2094,7 +2094,7 @@ const InspectionList = () => {
             {modalStatus === "preheat" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center text-green-600 h-[100px]">
-                  预热成功
+                  预热成功,准备调零中...
                 </h3>
               </>
             )}
