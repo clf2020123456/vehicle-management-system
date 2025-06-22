@@ -2251,7 +2251,7 @@ const InspectionList = () => {
                           setModalStatus("preheating"); // 弹“预热中”
                           setShowModal(true);
 
-                          await new Promise((r) => setTimeout(r, 2000));
+                          await new Promise((r) => setTimeout(r, 100));
 
                           const newWriter = await getWriter();
                           if (
