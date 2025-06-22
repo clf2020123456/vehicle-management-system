@@ -2230,16 +2230,16 @@ const InspectionList = () => {
                         await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
                         releaseWriter();
 
-                        //               // 2. 发送 0x01
-                        //               const w3 = await getWriter();
-                        //               await sendAndWaitForResponse(w3, 0x01); // ⭐ 传 writer
-                        //               releaseWriter();
+                        // 2. 发送 0x01
+                        const w3 = await getWriter();
+                        await sendAndWaitForResponse(w3, 0x01); // ⭐ 传 writer
+                        releaseWriter();
 
-                        //               // 3. 发送 0x03
-                        //               const w4 = await getWriter();
-                        //               await w4.write(Uint8Array.of(0x03));
-                        //               releaseWriter();
-                        //               console.log("发送字节: 0x03");
+                        // 3. 发送 0x03
+                        const w4 = await getWriter();
+                        await w4.write(Uint8Array.of(0x03));
+                        releaseWriter();
+                        console.log("发送字节: 0x03");
 
                         // 4. 发送 0x14，等待 0x48 或 0x57，
                         const writer = await getWriter();
