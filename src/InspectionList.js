@@ -1172,24 +1172,24 @@ const InspectionList = () => {
         setHighIdleData(averageData);
         setHighIdleAllData(allParsedData);
         setHighInputs({
-          CO: averageData.CO.toFixed(2),
-          HC: averageData.HC.toFixed(2),
-          NO: averageData.NO.toFixed(2),
-          CO2: averageData.CO2.toFixed(2),
-          O2: averageData.O2.toFixed(2),
-          λ: averageData.lambda.toFixed(2),
+          CO: averageData.CO.toFixed(4),
+          HC: averageData.HC.toFixed(4),
+          NO: averageData.NO.toFixed(4),
+          CO2: averageData.CO2.toFixed(4),
+          O2: averageData.O2.toFixed(4),
+          λ: averageData.lambda.toFixed(4),
         });
         console.log("保存高怠速所有组数据:", allParsedData);
       } else if (whichPhase === "lowIdle") {
         setLowIdleData(averageData);
         setLowIdleAllData(allParsedData);
         setLowInputs({
-          CO: averageData.CO.toFixed(2),
-          HC: averageData.HC.toFixed(2),
-          NO: averageData.NO.toFixed(2),
-          CO2: averageData.CO2.toFixed(2),
-          O2: averageData.O2.toFixed(2),
-          λ: averageData.lambda.toFixed(2),
+          CO: averageData.CO.toFixed(4),
+          HC: averageData.HC.toFixed(4),
+          NO: averageData.NO.toFixed(4),
+          CO2: averageData.CO2.toFixed(4),
+          O2: averageData.O2.toFixed(4),
+          λ: averageData.lambda.toFixed(4),
         });
         console.log("保存低怠速所有组数据:", allParsedData);
       }
@@ -2494,12 +2494,12 @@ const InspectionList = () => {
 
                     {/* 2行3列的网格布局 */}
                     <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                      <div>CO: {highIdleData.CO.toFixed(2)}</div>
-                      <div>HC: {highIdleData.HC.toFixed(2)}</div>
-                      <div>NO: {highIdleData.NO.toFixed(2)}</div>
-                      <div>CO2: {highIdleData.CO2.toFixed(2)}</div>
-                      <div>O2: {highIdleData.O2.toFixed(2)}</div>
-                      <div>λ: {highIdleData.lambda.toFixed(2)}</div>
+                      <div>CO: {highIdleData.CO.toFixed(4)}</div>
+                      <div>HC: {highIdleData.HC.toFixed(4)}</div>
+                      <div>NO: {highIdleData.NO.toFixed(4)}</div>
+                      <div>CO2: {highIdleData.CO2.toFixed(4)}</div>
+                      <div>O2: {highIdleData.O2.toFixed(4)}</div>
+                      <div>λ: {highIdleData.lambda.toFixed(4)}</div>
                     </div>
                   </div>
                 )}
@@ -2522,12 +2522,12 @@ const InspectionList = () => {
 
                     {/* 2行3列的网格布局 */}
                     <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                      <div>CO: {lowIdleData.CO.toFixed(2)}</div>
-                      <div>HC: {lowIdleData.HC.toFixed(2)}</div>
-                      <div>NO: {lowIdleData.NO.toFixed(2)}</div>
-                      <div>CO2: {lowIdleData.CO2.toFixed(2)}</div>
-                      <div>O2: {lowIdleData.O2.toFixed(2)}</div>
-                      <div>λ: {lowIdleData.lambda.toFixed(2)}</div>
+                      <div>CO: {lowIdleData.CO.toFixed(4)}</div>
+                      <div>HC: {lowIdleData.HC.toFixed(4)}</div>
+                      <div>NO: {lowIdleData.NO.toFixed(4)}</div>
+                      <div>CO2: {lowIdleData.CO2.toFixed(4)}</div>
+                      <div>O2: {lowIdleData.O2.toFixed(4)}</div>
+                      <div>λ: {lowIdleData.lambda.toFixed(4)}</div>
                     </div>
                   </div>
                 )}
