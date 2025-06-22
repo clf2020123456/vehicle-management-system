@@ -2242,8 +2242,7 @@ const InspectionList = () => {
                         );
 
                         let retryCount = 0;
-                        const maxRetries = 1000; // 最多重试 10 次
-
+                        const maxRetries = 100000;
                         while (
                           (responseByte === 0x48 || responseByte === null) &&
                           retryCount < maxRetries
@@ -2252,7 +2251,7 @@ const InspectionList = () => {
                           setModalStatus("preheating"); // 弹“预热中”
                           setShowModal(true);
 
-                          await new Promise((r) => setTimeout(r, 0));
+                          await new Promise((r) => setTimeout(r, 2000));
 
                           const newWriter = await getWriter();
                           if (
