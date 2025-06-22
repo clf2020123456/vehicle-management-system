@@ -34,6 +34,8 @@ const InspectionList = () => {
   const [fieldsAfter, setFieldsAfter] = useState({ ...defaultFields });
   const [highIdleData, setHighIdleData] = useState(null); // 高怠速数据（平均值）
   const [lowIdleData, setLowIdleData] = useState(null); // 低怠速数据（平均值）
+  const [highIdleDataReady, setHighIdleDataReady] = useState(false); // 高怠速数据采集完成标志
+  const [lowIdleDataReady, setLowIdleDataReady] = useState(false); // 低怠速数据采集完成标志
   const [highIdleAllData, setHighIdleAllData] = useState([]); // 高怠速所有组数据
   const [lowIdleAllData, setLowIdleAllData] = useState([]); // 低怠速所有组数据
   const [phase, setPhase] = useState("highIdle");
@@ -1157,6 +1159,7 @@ const InspectionList = () => {
           O2: averageData.O2.toFixed(4),
           λ: averageData.lambda.toFixed(4),
         });
+        setHighIdleDataReady(true); // 设置高怠速数据采集完成标志
         console.log("保存高怠速所有组数据:", allParsedData);
       } else if (whichPhase === "lowIdle") {
         setLowIdleData(averageData);
@@ -1169,6 +1172,7 @@ const InspectionList = () => {
           O2: averageData.O2.toFixed(4),
           λ: averageData.lambda.toFixed(4),
         });
+        setLowIdleDataReady(true); // 设置低怠速数据采集完成标志
         console.log("保存低怠速所有组数据:", allParsedData);
       }
       console.log(`采集到${whichPhase}数据平均值`, averageData);
@@ -1182,8 +1186,12 @@ const InspectionList = () => {
     console.log("useEffect 监听高怠速和低怠速数据变化", {
       highIdleData,
       lowIdleData,
+      highIdleDataReady,
+      lowIdleDataReady,
     });
     if (
+      highIdleDataReady &&
+      lowIdleDataReady &&
       highIdleData &&
       lowIdleData &&
       Object.values(highIdleData).every(
@@ -1195,7 +1203,7 @@ const InspectionList = () => {
     ) {
       handleSubmitDiagnosis();
     }
-  }, [highIdleData, lowIdleData]);
+  }, [highIdleData, lowIdleData, highIdleDataReady, lowIdleDataReady]);
 
   // 新增：定时轮询后端最新AI诊断结果，刷新显示
   React.useEffect(() => {
