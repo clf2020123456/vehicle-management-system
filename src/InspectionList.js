@@ -2054,6 +2054,11 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {modalStatus === "pumpOpening" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center">进行开泵</h3>
+              </div>
+            )}
 
             {modalStatus === "preheatFailed" && (
               <>
@@ -2090,6 +2095,21 @@ const InspectionList = () => {
                   </button>
                 </div>
               </>
+            )}
+
+            {modalStatus === "preheat01Success" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  打开泵成功
+                </h3>
+              </div>
+            )}
+            {modalStatus === "preheat01Failed" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  打开泵成功
+                </h3>
+              </div>
             )}
             {modalStatus === "preheat" && (
               <>
@@ -2293,8 +2313,31 @@ const InspectionList = () => {
 
                         // 3. 发送 0x01
                         const w3 = await getWriter();
-                        await sendAndWaitForResponse(w3, 0x01); // ⭐ 传 writer
+
+                        // 新增：发送0x01时显示“进行开泵”页面
+                        setModalStatus("pumpOpening");
+                        setShowModal(true);
+
+                        let response01Byte = await sendAndWaitForResponse(
+                          w3,
+                          0x01
+                        ); // ⭐ 传 writer
+
+                        if (response01Byte == 0x06) {
+                          // 仍旧是 0x48 或超时
+                          setModalStatus("preheat01Success"); // 弹“预热失败”
+                          setShowModal(true);
+                        } else if (response01Byte == 0x15) {
+                          // 仍旧是 0x48 或超时
+                          setModalStatus("preheat01Failed"); // 弹“预热失败”
+                          setShowModal(true);
+                        }
+
                         releaseWriter();
+
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 3000)
+                        );
 
                         // 4. 发送 0x03
                         const w4 = await getWriter();
