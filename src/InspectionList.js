@@ -1099,7 +1099,9 @@ const InspectionList = () => {
               lambda: parsed.lambda,
             });
             console.log(
-              `采集到检测数据 第${groupCount + 1}组`,
+              `采集到${
+                whichPhase === "highIdle" ? "高怠速" : "低怠速"
+              }检测数据 第${groupCount + 1}组`,
               whichPhase,
               parsed
             );
