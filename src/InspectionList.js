@@ -2515,6 +2515,22 @@ const InspectionList = () => {
                     {countdown}
                   </div>
                 )}
+                {lowIdleData && (
+                  <div className="mt-2 text-gray-700 text-sm text-left w-full px-4">
+                    {/* 标题 */}
+                    <div className="mb-1 font-medium">低怠速检测数据：</div>
+
+                    {/* 2行3列的网格布局 */}
+                    <div className="grid grid-cols-3 gap-x-4 gap-y-2">
+                      <div>CO: {lowIdleData.CO.toFixed(2)}</div>
+                      <div>HC: {lowIdleData.HC.toFixed(2)}</div>
+                      <div>NO: {lowIdleData.NO.toFixed(2)}</div>
+                      <div>CO2: {lowIdleData.CO2.toFixed(2)}</div>
+                      <div>O2: {lowIdleData.O2.toFixed(2)}</div>
+                      <div>λ: {lowIdleData.lambda.toFixed(2)}</div>
+                    </div>
+                  </div>
+                )}
               </>
             )}
             {modalStatus === "pullOutSamplingGun" && (
