@@ -2289,7 +2289,7 @@ const InspectionList = () => {
                         releaseWriter();
 
                         await new Promise((resolve) =>
-                          setTimeout(resolve, 7000)
+                          setTimeout(resolve, 12000)
                         );
 
                         // 3. 发送 0x01
