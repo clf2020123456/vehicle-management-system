@@ -1775,7 +1775,7 @@ const InspectionList = () => {
             {modalStatus === "preheating" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
-                  正在预热状态请稍等...
+                  进行预热准备,请稍等...
                 </h3>
                 <div className="flex justify-center mb-4">
                   <svg
