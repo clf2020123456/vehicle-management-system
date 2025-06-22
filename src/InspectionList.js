@@ -669,28 +669,6 @@ const InspectionList = () => {
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
 
-  // 新增：自检倒计时自动递减及切换逻辑
-  useEffect(() => {
-    if (modalStatus === "selfCheckMode") {
-      if (selfCheckCountdown > 0) {
-        const timer = setInterval(() => {
-          setSelfCheckCountdown((prev) => {
-            if (prev <= 1) {
-              clearInterval(timer);
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-        return () => clearInterval(timer);
-      } else if (selfCheckCountdown === 0) {
-        // ✅ 倒计时为0时，自动进入“准备高怠速检测”状态
-        setModalStatus("prepareHighIdle");
-        setCountdown(10); // 开启10秒倒计时
-      }
-    }
-  }, [modalStatus, selfCheckCountdown]);
-
   useEffect(() => {
     if (deviceValueStep === "viewing" && deviceValueCountdown > 0) {
       const timer = setInterval(() => {
@@ -2192,6 +2170,10 @@ const InspectionList = () => {
                           (async () => {
                             try {
                               while (true) {
+                                if (!reader) {
+                                  reject(new Error("读取器不存在"));
+                                  break;
+                                }
                                 const { value, done } = await reader.read();
                                 if (done) {
                                   reject(new Error("读取结束"));
@@ -2411,23 +2393,23 @@ const InspectionList = () => {
               </>
             )}
             {modalStatus === "confirmNextStep" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  设备进入自检模式
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-10 text-center">
+                  插入取样枪
                 </h3>
                 {selfCheckCountdown > 0 && (
                   <div className="text-center text-6xl font-bold text-blue-600 mb-4">
                     {selfCheckCountdown}
                   </div>
                 )}
-                <p className="text-center mb-4">请确认后进入下一步操作。</p>
+
                 <div className="flex justify-center space-x-4">
                   <button
                     disabled={selfCheckCountdown > 0}
                     onClick={() => {
                       setShowModal(false);
-                      setModalStatus("selfCheckMode");
-                      setSelfCheckCountdown(3);
+                      setModalStatus("prepareHighIdle");
+                      setCountdown(10); // 开启10秒倒计时
                       setShowModal(true);
                     }}
                     className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
@@ -2438,10 +2420,10 @@ const InspectionList = () => {
                   >
                     {selfCheckCountdown > 0
                       ? `请等待 ${selfCheckCountdown} 秒`
-                      : "确认"}
+                      : "确认插入取样枪"}
                   </button>
                 </div>
-              </>
+              </div>
             )}
 
             {modalStatus === "qualified" && (
