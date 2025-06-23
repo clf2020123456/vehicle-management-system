@@ -49,9 +49,16 @@ function createClient() {
 const PORT = 4000;
 
 // 读取证书文件
-const privateKey = fs.readFileSync("path/to/your/private.key", "utf8");
-const certificate = fs.readFileSync("path/to/your/certificate.crt", "utf8");
-const ca = fs.readFileSync("path/to/your/ca_bundle.crt", "utf8");
+const path = require("path");
+const privateKey = fs.readFileSync(
+  path.join(__dirname, "ssl/privkey.key"),
+  "utf8"
+);
+const certificate = fs.readFileSync(
+  path.join(__dirname, "ssl/fullchain.pem"),
+  "utf8"
+);
+const ca = null; // 目前没有单独的ca_bundle文件，设为null或可省略
 
 const credentials = {
   key: privateKey,
