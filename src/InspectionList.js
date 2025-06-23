@@ -1,7 +1,7 @@
 // InspectionList.js
 import React, { useState, useEffect, useRef } from "react";
 
-import API_BASE from "./env/apiBase";
+import API_BASE, { WS_BASE_URL } from "./env/apiBase";
 import { jsPDF } from "jspdf";
 import { createRadarChart } from "./utils/chartUtils";
 import Chart from "chart.js/auto";
@@ -58,26 +58,7 @@ const InspectionList = () => {
 
   // 新增：建立WebSocket连接，监听aiDiagnosis消息
   React.useEffect(() => {
-    // 从apiBase.defaults.baseURL构建WebSocket地址
-    let baseURL = API_BASE.defaults.baseURL || "";
-    let wsUrl = "";
-    if (baseURL.startsWith("https://")) {
-      wsUrl = "wss://" + baseURL.slice(8) + "/wss";
-    } else if (baseURL.startsWith("http://")) {
-      wsUrl = "ws://" + baseURL.slice(7) + "/wss";
-    } else {
-      wsUrl = baseURL;
-    }
-    // 确保端口是4000，如果baseURL中没有端口，添加4000端口
-    try {
-      const urlObj = new URL(wsUrl);
-      if (!urlObj.port) {
-        urlObj.port = "4000";
-      }
-      wsUrl = urlObj.toString();
-    } catch (e) {
-      // 如果URL解析失败，保持原样
-    }
+    const wsUrl = WS_BASE_URL;
 
     let ws;
     let retryCount = 0;
@@ -99,7 +80,6 @@ const InspectionList = () => {
       };
 
       ws.onmessage = (event) => {
-        console.log("尝试将消息数据解析为JSON，收到原始消息：", event.data);
         try {
           const message = JSON.parse(event.data);
           if (message.type === "aiDiagnosis" && message.data) {
@@ -120,15 +100,11 @@ const InspectionList = () => {
         console.log("WebSocket连接已关闭");
         if (retryCount < maxRetries) {
           retryCount++;
-          const delay = retryCount * 2000; // 递增延迟
-          console.log(
-            `尝试第 ${retryCount} 次重新连接 WebSocket，延迟 ${delay} ms`
-          );
-          retryTimeoutId = setTimeout(() => {
-            connectWebSocket();
-          }, delay);
+          const delay = retryCount * 2000;
+          console.log(`尝试第 ${retryCount} 次重连，延迟 ${delay}ms`);
+          retryTimeoutId = setTimeout(connectWebSocket, delay);
         } else {
-          console.error("WebSocket重连次数达到上限，停止重连");
+          console.error("WebSocket重连次数达到上限");
         }
       };
     };
