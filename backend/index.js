@@ -4,7 +4,7 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const axios = require("axios");
 const fs = require("fs").promises;
-const http = require("http");
+const https = require("https");
 const WebSocket = require("ws");
 // ✅ 中间件要在所有路由之前设置！
 const app = express();
@@ -48,8 +48,19 @@ function createClient() {
 
 const PORT = 4000;
 
-// 创建HTTP服务器并绑定Express应用
-const server = http.createServer(app);
+// 读取证书文件
+const privateKey = fs.readFileSync("path/to/your/private.key", "utf8");
+const certificate = fs.readFileSync("path/to/your/certificate.crt", "utf8");
+const ca = fs.readFileSync("path/to/your/ca_bundle.crt", "utf8");
+
+const credentials = {
+  key: privateKey,
+  cert: certificate,
+  ca: ca,
+};
+
+// 创建HTTPS服务器并绑定Express应用
+const server = https.createServer(credentials, app);
 
 const allowedOriginsEnv =
   process.env.ALLOWED_ORIGINS ||
@@ -58,7 +69,7 @@ const allowedOrigins = allowedOriginsEnv
   .split(",")
   .map((origin) => origin.trim());
 
-// 创建WebSocket服务器
+// 创建WebSocket服务器，使用HTTPS服务器
 const wss = new WebSocket.Server({ server });
 
 // 存储所有连接的客户端
