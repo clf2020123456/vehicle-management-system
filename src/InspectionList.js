@@ -62,7 +62,8 @@ const InspectionList = () => {
     let baseURL = API_BASE.defaults.baseURL || "";
     let wsUrl = "";
     if (baseURL.startsWith("https://")) {
-      wsUrl = "wss://" + baseURL.slice(8);
+      // 修改为使用ws协议而非wss，避免wss连接失败
+      wsUrl = "ws://" + baseURL.slice(8);
     } else if (baseURL.startsWith("http://")) {
       wsUrl = "ws://" + baseURL.slice(7);
     } else {
