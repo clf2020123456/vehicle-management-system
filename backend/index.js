@@ -58,8 +58,7 @@ const allowedOrigins = allowedOriginsEnv
   .split(",")
   .map((origin) => origin.trim());
 
-// 创建WebSocket服务器
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({ server, path: "/wss" });
 
 // 存储所有连接的客户端
 const clients = new Set();

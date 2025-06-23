@@ -62,9 +62,9 @@ const InspectionList = () => {
     let baseURL = API_BASE.defaults.baseURL || "";
     let wsUrl = "";
     if (baseURL.startsWith("https://")) {
-      wsUrl = "wss://" + baseURL.slice(8);
+      wsUrl = "wss://" + baseURL.slice(8) + "/wss";
     } else if (baseURL.startsWith("http://")) {
-      wsUrl = "ws://" + baseURL.slice(7);
+      wsUrl = "ws://" + baseURL.slice(7) + "/wss";
     } else {
       wsUrl = baseURL;
     }
