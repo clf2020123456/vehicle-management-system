@@ -6,8 +6,8 @@ const apiBase = axios.create({
     process.env.REACT_APP_API_BASE_URL ||
     (process.env.NODE_ENV === "development"
       ? "http://localhost:4000"
-      : "https://www.motortestai.com"), // ← 你的真实后端地址
-  timeout: 0, // 禁用超时，允许无限等待
+      : "http://www.motortestai.com"), // ← 真实后端地址
+  timeout: 0,
   headers: {
     "Content-Type": "application/json",
   },
