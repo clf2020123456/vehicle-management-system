@@ -58,19 +58,25 @@ const InspectionList = () => {
 
   // 新增：建立WebSocket连接，监听aiDiagnosis消息
   React.useEffect(() => {
+    // 从apiBase.defaults.baseURL构建WebSocket地址
+    let baseURL = API_BASE.defaults.baseURL || "";
     let wsUrl = "";
-    // 自动根据页面协议选择 ws/wss
-    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-    if (API_BASE.defaults.baseURL) {
-      // 删除 http(s)://
-      let host = API_BASE.defaults.baseURL.replace(/^https?:\/\//, "");
-      // 强制带端口
-      if (!/:\d+$/.test(host)) {
-        host += ":4000";
-      }
-      wsUrl = `${protocol}://${host}`;
+    if (baseURL.startsWith("https://")) {
+      wsUrl = "wss://" + baseURL.slice(8);
+    } else if (baseURL.startsWith("http://")) {
+      wsUrl = "ws://" + baseURL.slice(7);
     } else {
-      wsUrl = `${protocol}://www.motortestai.com:4000`;
+      wsUrl = baseURL;
+    }
+    // 确保端口是4000，如果baseURL中没有端口，添加4000端口
+    try {
+      const urlObj = new URL(wsUrl);
+      if (!urlObj.port) {
+        urlObj.port = "4000";
+      }
+      wsUrl = urlObj.toString();
+    } catch (e) {
+      // 如果URL解析失败，保持原样
     }
 
     let ws;
@@ -84,15 +90,16 @@ const InspectionList = () => {
 
       ws.onopen = () => {
         setWsConnected(true);
+        console.log("WebSocket连接已建立");
         retryCount = 0;
         if (retryTimeoutId) {
           clearTimeout(retryTimeoutId);
           retryTimeoutId = null;
         }
-        console.log("WebSocket连接已建立", wsUrl);
       };
 
       ws.onmessage = (event) => {
+        console.log("尝试将消息数据解析为JSON，收到原始消息：", event.data);
         try {
           const message = JSON.parse(event.data);
           if (message.type === "aiDiagnosis" && message.data) {
@@ -100,7 +107,7 @@ const InspectionList = () => {
             console.log("收到WebSocket aiDiagnosis消息:", message.data);
           }
         } catch (err) {
-          console.error("解析WebSocket消息失败:", err, event.data);
+          console.error("解析WebSocket消息失败:", err);
         }
       };
 
@@ -113,11 +120,13 @@ const InspectionList = () => {
         console.log("WebSocket连接已关闭");
         if (retryCount < maxRetries) {
           retryCount++;
-          const delay = retryCount * 2000;
+          const delay = retryCount * 2000; // 递增延迟
           console.log(
             `尝试第 ${retryCount} 次重新连接 WebSocket，延迟 ${delay} ms`
           );
-          retryTimeoutId = setTimeout(connectWebSocket, delay);
+          retryTimeoutId = setTimeout(() => {
+            connectWebSocket();
+          }, delay);
         } else {
           console.error("WebSocket重连次数达到上限，停止重连");
         }
