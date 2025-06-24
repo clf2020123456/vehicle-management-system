@@ -648,22 +648,6 @@ const InspectionList = () => {
   const [showNextPageModal, setShowNextPageModal] = useState(false);
 
   useEffect(() => {
-    if (modalStatus === "confirmNextStep") {
-      setSelfCheckCountdown(10);
-      const timer = setInterval(() => {
-        setSelfCheckCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [modalStatus]);
-
-  useEffect(() => {
     if (deviceValueStep === "viewing" && deviceValueCountdown > 0) {
       const timer = setInterval(() => {
         setDeviceValueCountdown((prev) => {
