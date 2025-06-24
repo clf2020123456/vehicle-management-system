@@ -2566,12 +2566,19 @@ const InspectionList = () => {
                     onClick={async () => {
                       if (serialPort) {
                         try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("发送 0x02 到嵌入式设备");
+                          // 延迟35秒后发送0x02
+                          setTimeout(async () => {
+                            try {
+                              const writer = serialPort.writable.getWriter();
+                              await writer.write(new Uint8Array([0x02]));
+                              writer.releaseLock();
+                              console.log("延迟35秒后发送 0x02 到嵌入式设备");
+                            } catch (error) {
+                              console.error("发送 0x02 失败:", error);
+                            }
+                          }, 35000);
                         } catch (error) {
-                          console.error("发送 0x02 失败:", error);
+                          console.error("设置延迟发送 0x02 失败:", error);
                         }
                       } else {
                         console.warn("串口未打开，无法发送 0x02");

@@ -2,7 +2,7 @@ const amqp = require("amqplib");
 
 const RABBITMQ_CONFIG = {
   protocol: "amqp",
-  hostname: "183.192.52.81",
+  hostname: "183.192.52.811", //  后面多增加了一个1 禁止真实部署
   port: 15672,
   username: "car-repair",
   password: "CR@123456",
