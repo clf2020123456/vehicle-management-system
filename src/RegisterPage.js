@@ -119,23 +119,23 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <div className="flex flex-col h-screen bg-[#080532] text-white">
       {/* 顶部背景 */}
-      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
+      <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
 
       {/* 注册框 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
         <div className="mb-4 text-center text-lg font-semibold text-white">
           尾气精灵AI智能诊断系统
         </div>
-        <div className="bg-white shadow-md rounded-lg p-10 w-[380px]">
-          <h2 className="text-center text-3xl font-bold text-gray-900 mb-8">
+        <div className="shadow-lg rounded-2xl p-10 w-[420px] max-w-full">
+          <h2 className="text-center text-3xl font-bold text-white mb-8">
             个人注册
           </h2>
 
           {/* 手机号 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
-            <span className="px-3 text-gray-500">
+          <div className="flex items-center bg-transparent border border-[#4c4cff] rounded-md py-3 px-2 mb-4">
+            <span className="px-2 text-white">
               <FontAwesomeIcon icon={faPhone} className="w-5 h-5" />
             </span>
             <input
@@ -143,13 +143,13 @@ const RegisterPage = () => {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="请输入手机号"
-              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
           </div>
 
           {/* 验证码 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
-            <span className="px-3 text-gray-500">
+          <div className="flex items-center bg-transparent border border-[#4c4cff] rounded-md py-3 px-2 mb-4">
+            <span className="px-2 text-white">
               <FontAwesomeIcon icon={faKey} className="w-5 h-5" />
             </span>
             <input
@@ -157,10 +157,10 @@ const RegisterPage = () => {
               value={verificationCode}
               onChange={(e) => setVerificationCode(e.target.value)}
               placeholder="请输入验证码"
-              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
             <button
-              className={`ml-2 bg-blue-500 text-white px-3 h-10 text-sm rounded whitespace-nowrap hover:bg-blue-600 transition-all duration-300 ${
+              className={`ml-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-3 h-10 text-sm rounded whitespace-nowrap hover:brightness-110 transition-all duration-300 ${
                 countdown > 0 ? "opacity-60 cursor-not-allowed" : ""
               }`}
               onClick={handleSendCode}
@@ -171,8 +171,8 @@ const RegisterPage = () => {
           </div>
 
           {/* 真实姓名 */}
-          <div className="flex items-center border-b-2 border-gray-200 py-2 mb-4">
-            <span className="px-3 text-gray-500">
+          <div className="flex items-center bg-transparent border border-[#4c4cff] rounded-md py-3 px-2 mb-4">
+            <span className="px-2 text-white">
               <FontAwesomeIcon icon={faUser} className="w-5 h-5" />
             </span>
             <input
@@ -180,14 +180,14 @@ const RegisterPage = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="请输入真实姓名"
-              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
               autoComplete="name"
             />
           </div>
 
           {/* 密码 */}
-          <div className="relative flex items-center border-b-2 border-gray-200 py-2 mb-4">
-            <span className="px-3 text-gray-500">
+          <div className="relative flex items-center bg-transparent border border-[#4c4cff] rounded-md py-3 px-2 mb-4">
+            <span className="px-2 text-white">
               <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
@@ -195,12 +195,12 @@ const RegisterPage = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white"
               tabIndex={-1}
             >
               <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
@@ -208,8 +208,8 @@ const RegisterPage = () => {
           </div>
 
           {/* 确认密码 */}
-          <div className="relative flex items-center border-b-2 border-gray-200 py-2 mb-6">
-            <span className="px-3 text-gray-500">
+          <div className="relative flex items-center bg-transparent border border-[#4c4cff] rounded-md py-3 px-2 mb-6">
+            <span className="px-2 text-white">
               <FontAwesomeIcon icon={faLock} className="w-5 h-5" />
             </span>
             <input
@@ -217,12 +217,12 @@ const RegisterPage = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="请再次输入密码"
-              className="w-full px-4 py-2 text-gray-700 focus:outline-none"
+              className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white"
               tabIndex={-1}
             >
               <FontAwesomeIcon
@@ -233,12 +233,12 @@ const RegisterPage = () => {
 
           {/* 提示信息 */}
           {errorMsg && (
-            <div className="text-red-500 text-sm mb-4 text-center">
+            <div className="text-red-400 text-sm mb-4 text-center">
               {errorMsg}
             </div>
           )}
           {registerSuccess && (
-            <div className="text-green-600 text-sm mb-4 text-center">
+            <div className="text-green-400 text-sm mb-4 text-center">
               注册成功，正在跳转...
             </div>
           )}
@@ -246,7 +246,7 @@ const RegisterPage = () => {
           {/* 注册按钮 */}
           <button
             onClick={handleRegister}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300"
+            className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white py-3 rounded-xl shadow-lg hover:brightness-110 transition duration-300"
           >
             注册
           </button>
@@ -254,7 +254,7 @@ const RegisterPage = () => {
           {/* 返回登录按钮 */}
           <button
             onClick={() => navigate("/login")}
-            className="w-full bg-sky-500 text-white py-3 rounded-lg mt-4 hover:bg-sky-600 transition-all duration-300"
+            className="w-full bg-gradient-to-br from-[#63B3ED] to-[#3182CE] text-white py-3 rounded-xl mt-4 hover:brightness-110 transition-all duration-300"
           >
             返回登录
           </button>
