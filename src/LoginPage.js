@@ -85,6 +85,11 @@ const LoginPage = () => {
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleLogin();
+                }
+              }}
               placeholder="请输入手机号"
               className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
@@ -99,6 +104,11 @@ const LoginPage = () => {
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleLogin();
+                }
+              }}
               placeholder="请输入密码"
               className="w-full bg-transparent text-white placeholder-gray-400 focus:outline-none"
             />
