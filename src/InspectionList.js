@@ -2004,7 +2004,7 @@ const InspectionList = () => {
                           ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
                           : modalStatus === "releaseThrottleIdle"
                           ? "低怠速检测中"
-                          : ""}
+                          : "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"}
                       </div>
                     </h3>
                     <div className="text-6xl font-bold text-blue-600">
