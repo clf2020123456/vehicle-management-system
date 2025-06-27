@@ -788,6 +788,8 @@ const InspectionList = () => {
       } else if (modalStatus === "prepareLowIdle") {
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
+        // 立刻开始读包
+        fetchInspectionDataAndSave("lowIdle");
       } else if (modalStatus === "releaseThrottleIdle") {
         // 切到“等待关泵”状态，同时初始化 60 秒倒计时
         setModalStatus("afterLowIdleWaitClosePump");
@@ -795,6 +797,7 @@ const InspectionList = () => {
       } else if (modalStatus === "prepareHighIdle") {
         setModalStatus("highIdleThrottle");
         setCountdown(30);
+        // 立即开始实时读包
         fetchInspectionDataAndSave("highIdle");
       }
     }
