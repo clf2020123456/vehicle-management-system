@@ -1999,7 +1999,7 @@ const InspectionList = () => {
                 </>
               )}
               {countdown > 0 && (
-                <div className="flex items-center justify-center  ">
+                <div className="flex items-center justify-center">
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <h3 className="text-2xl font-bold">
                       <div className="text-base text-white mt-2 text-center">
@@ -2009,7 +2009,9 @@ const InspectionList = () => {
                           ? "准备低怠速检测，倒计时15秒"
                           : modalStatus === "releaseThrottleIdle"
                           ? "低怠速检测中"
-                          : "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"}
+                          : modalStatus === "prepareHighIdle"
+                          ? "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"
+                          : ""}
                       </div>
                     </h3>
                     <div className="text-6xl font-bold text-blue-600">
