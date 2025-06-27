@@ -665,14 +665,14 @@ const InspectionList = () => {
       const timer = setInterval(() => {
         setAfterDetectionCountdown((prev) => {
           if (prev <= 1) {
-            clearInterval(timer);
-            // ← 这里去掉 setModalStatus("normal")
-            return 0;
+            clearInterval(timer); // ✅ 在这里清除定时器
+            return 0; // ✅ 设置倒计时为 0
           }
           return prev - 1;
         });
       }, 1000);
-      return () => clearInterval(timer);
+
+      return () => clearInterval(timer); // ✅ 清理副作用，防止重复
     }
   }, [modalStatus, afterDetectionCountdown]);
 
@@ -1434,7 +1434,7 @@ const InspectionList = () => {
         setAfterDetectionCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
-            setModalStatus("normal"); // 或其他你定义的下一阶段
+
             return 0;
           }
           return prev - 1;
@@ -2100,51 +2100,45 @@ const InspectionList = () => {
               )}
 
               {modalStatus === "afterLowIdleWaitClosePump" && (
-                <div className=" min-h-[300px] rounded-xl   p-6 mx-auto my-4 text-white z-[10] text-center">
-                  <h3 className="text-2xl font-bold mb-4">
-                    请保持页面处于打开状态
-                  </h3>
-                  <p className="text-lg mb-6">等待 60 秒自动关泵...</p>
-                  <div className="text-6xl font-bold text-blue-400">
-                    {afterDetectionCountdown}
-                  </div>
+                <div className="flex flex-col items-center justify-center text-white p-8">
+                  {afterDetectionCountdown > 0 ? (
+                    <>
+                      <h3 className="text-xl font-bold mb-4">
+                        请保持页面处于打开状态
+                      </h3>
+                      <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
+                      <div className="text-6xl font-bold text-blue-400 mb-2">
+                        {afterDetectionCountdown}
+                      </div>
+                      <div className="text-sm text-gray-300">
+                        倒计时结束后将自动生成结果
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-xl font-bold text-green-400 mb-4">
+                        已完成自动关泵
+                      </div>
+                      <div className="flex flex-col items-center justify-center space-y-4 w-full">
+                        <button
+                          onClick={resetAll}
+                          className="bg-gradient-to-br from-red-400 to-red-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                        >
+                          重新测试
+                        </button>
+                        <button
+                          onClick={handleSubmitDiagnosis}
+                          className="bg-gradient-to-br from-green-400 to-green-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                        >
+                          生成诊断报告
+                        </button>
+                      </div>
+                      <div className="mt-6 text-sm text-gray-400 text-center">
+                        AI 诊断结果：{result}
+                      </div>
+                    </>
+                  )}
                 </div>
-              )}
-
-              {/* 倒计时结束后显示按钮和诊断 */}
-              {afterDetectionCountdown === 0 && (
-                <>
-                  <div className="flex flex-col items-center justify-center space-y-4 w-full">
-                    <button
-                      onClick={() => resetAll()}
-                      className="w-full px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
-                    >
-                      重新测试
-                    </button>
-                    <button
-                      onClick={() => handleSubmitDiagnosis()}
-                      className="w-full px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
-                    >
-                      {loading || downloading ? "生成中..." : "生成诊断报告"}
-                    </button>
-                  </div>
-
-                  {/* AI 诊断结果显示 */}
-                  <div className="flex items-center space-x-4 flex-grow mt-4">
-                    <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
-                      <pre className="whitespace-pre-wrap text-base font-medium m-0">
-                        AI 诊断结果：
-                        {loading ? (
-                          <span className="text-[#00C6FF] animate-pulse">
-                            加载中，预计需要 25-50 秒，请耐心等待...
-                          </span>
-                        ) : (
-                          result
-                        )}
-                      </pre>
-                    </div>
-                  </div>
-                </>
               )}
 
               {/* 高怠速检测面板 */}
