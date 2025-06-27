@@ -911,21 +911,17 @@ function App() {
                 "发送"
               )}
             </button>
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                if (!result || downloading) return;
-                handleDownloadPDF();
-              }}
-              className={`w-full py-3 rounded-lg mt-4 transition-all duration-300 font-semibold text-lg shadow ${
-                !result || downloading
-                  ? "bg-gray-400 cursor-not-allowed text-gray-200"
-                  : "bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
-              }`}
-              disabled={!result || downloading}
-            >
-              {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
-            </button>
+            {result && !downloading && (
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleDownloadPDF();
+                }}
+                className="w-full py-3 rounded-lg mt-4 transition-all duration-300 font-semibold text-lg shadow bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
+              >
+                下载PDF诊断结果
+              </button>
+            )}
             <div
               className={`bg-[#101040] border border-[#4c4cff] rounded-lg p-4 mt-2 text-[#a0a0a0]`}
             >
