@@ -1401,7 +1401,7 @@ const InspectionList = () => {
             </button>
           </div>
           {/* tab 内容 */}
-          <div className="bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
+          <div className="rounded-xl bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
             {selectedTab === "before"
               ? renderFields(fieldsBefore, "before")
               : renderFields(fieldsAfter, "after")}
