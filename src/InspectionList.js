@@ -1408,7 +1408,7 @@ const InspectionList = () => {
           </div>
 
           {/* 检测步骤 页面内显示 */}
-          <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6  mx-auto my-4 text-white z-[10]">
+          <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto my-4 text-white z-[10] flex flex-col items-center justify-center space-y-6">
             {modalStatus === "preheating" && (
               <>
                 <h3 className="text-xl font-bold mb-4 text-center">
@@ -2103,6 +2103,21 @@ const InspectionList = () => {
                 </div>
               </>
             )}
+            {countdown > 0 && (
+              <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                <h3 className="text-2xl font-bold">
+                  {modalStatus === "highIdleThrottle"
+                    ? "高怠速倒计时"
+                    : modalStatus === "releaseThrottleIdle"
+                    ? "低怠速倒计时"
+                    : "倒计时"}
+                </h3>
+                <div className="text-6xl font-bold text-blue-600">
+                  {countdown}
+                </div>
+                <div className="text-base">检测即将开始，请稍候...</div>
+              </div>
+            )}
           </div>
           {/* 操作按钮 */}
           <div className="flex flex-col space-y-4 mt-8">
@@ -2377,19 +2392,6 @@ const InspectionList = () => {
         </div>
       </div>
       {/* 倒计时 页面内显示 */}
-      {countdown > 0 && (
-        <div className="bg-[#101040] rounded-xl border border-[#4c4cff] p-6 w-[480px] mx-auto my-4 text-center text-white">
-          <h3 className="text-2xl font-bold mb-4">
-            {modalStatus === "highIdleThrottle"
-              ? "高怠速倒计时"
-              : modalStatus === "releaseThrottleIdle"
-              ? "低怠速倒计时"
-              : "倒计时"}
-          </h3>
-          <div className="text-6xl font-bold text-blue-600">{countdown}</div>
-          <div className="mt-4">检测即将开始，请稍候...</div>
-        </div>
-      )}
     </div>
   );
 };
