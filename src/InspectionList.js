@@ -1679,24 +1679,56 @@ const InspectionList = () => {
               <div className="h-[100px] flex flex-col items-center justify-center">
                 <h3 className="text-xl font-bold mb-4 text-center">进行开泵</h3>
                 <button
-                  onClick={async () => {
-                    if (serialPort) {
-                      try {
-                        const writer = serialPort.writable.getWriter();
-                        await writer.write(new Uint8Array([0x01]));
-                        writer.releaseLock();
-                        console.log("已发送开泵命令 0x01");
-                      } catch (error) {
-                        console.error("发送开泵命令失败:", error);
-                      }
-                    } else {
-                      console.warn("串口未打开，无法发送开泵命令");
-                    }
+                  onClick={() => {
+                    setModalStatus("pumpOpenConfirm");
                   }}
                   className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                 >
                   开泵
                 </button>
+              </div>
+            )}
+
+            {modalStatus === "pumpOpenConfirm" && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+                <div className="bg-white rounded-lg p-6 w-96 max-w-full text-center">
+                  <h3 className="text-lg font-bold mb-4 text-gray-900">
+                    开泵提示
+                  </h3>
+                  <p className="mb-6 text-gray-700">
+                    开泵前确认排期及滤杯内无积水，否则可能导致设备损坏
+                  </p>
+                  <div className="flex justify-center space-x-4">
+                    <button
+                      onClick={async () => {
+                        if (serialPort) {
+                          try {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0x01]));
+                            writer.releaseLock();
+                            console.log("已发送开泵命令 0x01");
+                          } catch (error) {
+                            console.error("发送开泵命令失败:", error);
+                          }
+                        } else {
+                          console.warn("串口未打开，无法发送开泵命令");
+                        }
+                        setModalStatus("normal");
+                      }}
+                      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      确认
+                    </button>
+                    <button
+                      onClick={() => {
+                        setModalStatus("normal");
+                      }}
+                      className="px-6 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
