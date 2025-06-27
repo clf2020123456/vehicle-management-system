@@ -2110,41 +2110,6 @@ const InspectionList = () => {
                   </div>
                 </div>
               )}
-              <div className="mt-4">
-                {afterDetectionCountdown === 0 && (
-                  <>
-                    <div className="flex flex-col items-center justify-center space-y-4 w-full">
-                      <button
-                        onClick={() => resetAll()}
-                        className="w-full px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
-                      >
-                        重新测试
-                      </button>
-                      <button
-                        onClick={() => handleSubmitDiagnosis()}
-                        className="w-full px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
-                      >
-                        {loading || downloading ? "生成中..." : "生成诊断报告"}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center space-x-4 flex-grow mt-4">
-                      <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
-                        <pre className="whitespace-pre-wrap text-base font-medium m-0">
-                          AI 诊断结果：
-                          {loading ? (
-                            <span className="text-[#00C6FF] animate-pulse">
-                              加载中，预计需要 25-50 秒，请耐心等待...
-                            </span>
-                          ) : (
-                            result
-                          )}
-                        </pre>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
 
               {/* 倒计时结束后显示按钮和诊断 */}
               {afterDetectionCountdown === 0 && (
