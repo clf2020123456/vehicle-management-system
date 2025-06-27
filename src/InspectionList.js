@@ -29,7 +29,7 @@ const InspectionList = () => {
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
   const [blowCountdown, setBlowCountdown] = useState(10);
   const [startedDetection, setStartedDetection] = useState(false);
-
+  const [afterDetectionCountdown, setAfterDetectionCountdown] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -635,6 +635,25 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
+  useEffect(() => {
+    if (
+      modalStatus === "afterLowIdleWaitClosePump" &&
+      afterDetectionCountdown > 0
+    ) {
+      const timer = setInterval(() => {
+        setAfterDetectionCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // 倒计时结束后执行关泵命令或切回主界面
+            setModalStatus("normal");
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [modalStatus, afterDetectionCountdown]);
 
   // 新增：设备自检中倒计时递减
   useEffect(() => {
@@ -737,11 +756,14 @@ const InspectionList = () => {
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
-        setModalStatus("pullOutSamplingGun");
-        setCountdown(0);
+        setModalStatus("afterLowIdleWaitClosePump");
+        setAfterDetectionCountdown(60);
       } else if (modalStatus === "prepareHighIdle") {
         setModalStatus("highIdleThrottle");
         setCountdown(30);
+      } else if (modalStatus === "releaseThrottleIdle") {
+        setModalStatus("afterLowIdleWaitClosePump"); // 新增页面状态
+        setAfterDetectionCountdown(60); // 启动60秒倒计时
       }
     }
 
@@ -1997,6 +2019,17 @@ const InspectionList = () => {
                     </button>
                   </div>
                 </>
+              )}
+              {modalStatus === "afterLowIdleWaitClosePump" && (
+                <div className="flex flex-col items-center justify-center space-y-6 text-center">
+                  <h3 className="text-xl font-bold">请保持页面处于打开状态</h3>
+                  <div className="text-white text-lg">
+                    等待 60 秒自动关泵...
+                  </div>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {afterDetectionCountdown}
+                  </div>
+                </div>
               )}
               {countdown > 0 && (
                 <div className="flex items-center justify-center">
