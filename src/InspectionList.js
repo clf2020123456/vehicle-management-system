@@ -29,7 +29,7 @@ const InspectionList = () => {
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
   const [blowCountdown, setBlowCountdown] = useState(10);
   const [startedDetection, setStartedDetection] = useState(false);
-  const [afterDetectionCountdown, setAfterDetectionCountdown] = useState(0);
+  const [afterDetectionCountdown, setAfterDetectionCountdown] = useState(60);
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -755,14 +755,12 @@ const InspectionList = () => {
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
+        // 切到“等待关泵”状态，同时初始化 60 秒倒计时
         setModalStatus("afterLowIdleWaitClosePump");
         setAfterDetectionCountdown(60);
       } else if (modalStatus === "prepareHighIdle") {
         setModalStatus("highIdleThrottle");
         setCountdown(30);
-      } else if (modalStatus === "releaseThrottleIdle") {
-        setModalStatus("afterLowIdleWaitClosePump"); // 新增页面状态
-        setAfterDetectionCountdown(60); // 启动60秒倒计时
       }
     }
 
@@ -1286,6 +1284,22 @@ const InspectionList = () => {
         console.error("获取车牌列表失败:", err);
       });
   }, []);
+  useEffect(() => {
+    if (modalStatus !== "afterLowIdleWaitClosePump") return;
+    if (afterDetectionCountdown <= 0) return;
+
+    const timer = setInterval(() => {
+      setAfterDetectionCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [modalStatus, afterDetectionCountdown]);
 
   // 新增：监听串口返回，检查 A1005F 和 A1FF60
   useEffect(() => {
@@ -1398,7 +1412,7 @@ const InspectionList = () => {
       <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="  shadow-lg rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
+        <div className="   rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
           <h2 className="text-center text-2xl font-bold mb-8">检测信息</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
@@ -2194,26 +2208,36 @@ const InspectionList = () => {
                     </button>
                   </div>
                 ))}
-
               {countdown > 0 && (
-                <div className="flex items-center justify-center">
-                  <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                    <h3 className="text-2xl font-bold">
-                      <div className="text-base text-white mt-2 text-center">
-                        {modalStatus === "highIdleThrottle"
-                          ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
-                          : modalStatus === "prepareLowIdle"
-                          ? "准备低怠速检测，倒计时15秒"
-                          : modalStatus === "releaseThrottleIdle"
-                          ? "低怠速检测中"
-                          : modalStatus === "prepareHighIdle"
-                          ? "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"
-                          : ""}
-                      </div>
-                    </h3>
-                    <div className="text-6xl font-bold text-blue-600">
-                      {countdown}
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  {/* 标题 */}
+                  <h3 className="text-2xl font-bold">
+                    <span className="text-base text-white mt-2 text-center">
+                      {modalStatus === "highIdleThrottle"
+                        ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
+                        : modalStatus === "prepareLowIdle"
+                        ? "准备低怠速检测，倒计时15秒"
+                        : modalStatus === "releaseThrottleIdle"
+                        ? "低怠速检测中"
+                        : modalStatus === "prepareHighIdle"
+                        ? "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"
+                        : ""}
+                    </span>
+                  </h3>
+                  {/* 如果是低怠速阶段，额外显示排放数据 */}
+                  {modalStatus === "releaseThrottleIdle" && (
+                    <div className="grid grid-cols-2 gap-4 text-left text-sm">
+                      <div>CO：{lowInputs.CO}</div>
+                      <div>HC：{lowInputs.HC}</div>
+                      <div>NO：{lowInputs.NO}</div>
+                      <div>CO₂：{lowInputs.CO2}</div>
+                      <div>O₂：{lowInputs.O2}</div>
+                      <div>λ：{lowInputs.λ}</div>
                     </div>
+                  )}
+                  {/* 倒计时 */}
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown}
                   </div>
                 </div>
               )}
@@ -2320,7 +2344,7 @@ const InspectionList = () => {
                     alert(userMessage);
                   }
                 }}
-                className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300 flex-shrink-0"
+                className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
               >
                 开始检测
               </button>
@@ -2435,7 +2459,7 @@ const InspectionList = () => {
                     setDownloading(false);
                   }
                 }}
-                className="px-4 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300"
+                className="px-4 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300"
               >
                 {loading || downloading ? (
                   <span className="inline-flex items-center space-x-2">
@@ -2478,20 +2502,22 @@ const InspectionList = () => {
                 返回
               </button>
             )}
-            <div className="flex items-center space-x-4 flex-grow">
-              <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
-                <pre className="whitespace-pre-wrap text-base font-medium m-0">
-                  AI 诊断结果：
-                  {loading ? (
-                    <span className="text-[#00C6FF] animate-pulse">
-                      加载中，预计需要 25-50 秒，请耐心等待...
-                    </span>
-                  ) : (
-                    result
-                  )}
-                </pre>
+            {afterDetectionCountdown === 0 && (
+              <div className="flex items-center space-x-4 flex-grow">
+                <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
+                  <pre className="whitespace-pre-wrap text-base font-medium m-0">
+                    AI 诊断结果：
+                    {loading ? (
+                      <span className="text-[#00C6FF] animate-pulse">
+                        加载中，预计需要 25-50 秒，请耐心等待...
+                      </span>
+                    ) : (
+                      result
+                    )}
+                  </pre>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
