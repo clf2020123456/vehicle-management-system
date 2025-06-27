@@ -1067,6 +1067,7 @@ const InspectionList = () => {
   }
 
   // 串口采集函数
+
   const fetchInspectionDataAndSave = async (whichPhase) => {
     const writer = await getWriter();
     if (!writer) {
@@ -1076,100 +1077,23 @@ const InspectionList = () => {
     const reader = getReader();
     if (!reader) {
       console.error("无法获取串口读取器");
-      if (writer) {
-        releaseWriter();
-      }
+      releaseWriter();
       return;
     }
+
+    // 先发送 0x03 触发测量
     await writer.write(new Uint8Array([0x03]));
     releaseWriter();
 
     const expectedLength = 19;
-
-    // 读取多组数据，直到没有更多数据或达到一定次数限制，防止死循环
-    const maxGroups = 30; // 最大读取组数，防止无限循环
+    const maxGroups = 30;
     let groupCount = 0;
-
-    // 新增：存储所有采集数据的数组
     const allParsedData = [];
-
-    // 新增：设置超时，防止长时间等待
     const startTime = Date.now();
-    const maxWaitTime = 30000; // 最大等待时间30秒
-
+    const maxWaitTime = 30000; // 30 秒超时
     let buffer = [];
-    while (groupCount < maxGroups) {
-      try {
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (value && value.length > 0) {
-          // 将新数据追加到缓冲区
-          buffer.push(...value);
-          // 处理缓冲区，查找以0x06开头的19字节数据包
-          while (buffer.length >= expectedLength) {
-            // 查找第一个0x06的位置
-            const startIndex = buffer.indexOf(0x06);
-            if (startIndex === -1) {
-              // 没有找到0x06，清空缓冲区
-              buffer = [];
-              break;
-            }
-            if (buffer.length - startIndex < expectedLength) {
-              // 不足19字节，等待更多数据
-              break;
-            }
-            // 提取完整数据包
-            const packet = buffer.slice(
-              startIndex,
-              startIndex + expectedLength
-            );
-            // 移除已处理数据
-            buffer = buffer.slice(startIndex + expectedLength);
-            // 打印完整数据包
-            console.log("实时读取串口数据包:", new Uint8Array(packet));
-            // 解析数据包
-            const parsed = parseInspectionData(packet);
-            allParsedData.push(parsed);
-            const currentAverage = calculateAverage([...allParsedData]);
-            if (whichPhase === "highIdle") {
-              setHighIdleData(currentAverage); // ⬅️ 实时刷新 UI
-            } else if (whichPhase === "lowIdle") {
-              setLowIdleData(currentAverage);
-            }
 
-            console.log(`采集到检测数据详细值 第${groupCount + 1}组:`, {
-              HC: parsed.HC,
-              CO: parsed.CO,
-              CO2: parsed.CO2,
-              O2: parsed.O2,
-              NO: parsed.NO,
-              RPM: parsed.RPM,
-              oilTemp: parsed.oilTemp,
-              lambda: parsed.lambda,
-            });
-            console.log(
-              `采集到${
-                whichPhase === "highIdle" ? "高怠速" : "低怠速"
-              }检测数据 第${groupCount + 1}组`,
-              whichPhase,
-              parsed
-            );
-            groupCount++;
-            if (groupCount >= maxGroups) break;
-          }
-        }
-        // 超时判断
-        if (Date.now() - startTime > maxWaitTime) {
-          console.warn("读取串口数据超时，退出循环");
-          break;
-        }
-      } catch (error) {
-        console.error("读取串口数据异常:", error);
-        break;
-      }
-    }
-
-    // 计算平均值函数
+    // 辅助：计算平均值
     function calculateAverage(dataArray) {
       const sum = dataArray.reduce(
         (acc, cur) => {
@@ -1183,16 +1107,7 @@ const InspectionList = () => {
           acc.lambda += cur.lambda;
           return acc;
         },
-        {
-          HC: 0,
-          CO: 0,
-          CO2: 0,
-          O2: 0,
-          NO: 0,
-          RPM: 0,
-          oilTemp: 0,
-          lambda: 0,
-        }
+        { HC: 0, CO: 0, CO2: 0, O2: 0, NO: 0, RPM: 0, oilTemp: 0, lambda: 0 }
       );
       const count = dataArray.length;
       return {
@@ -1207,40 +1122,92 @@ const InspectionList = () => {
       };
     }
 
-    // 计算平均值并保存
+    // 开始循环读取
+    while (groupCount < maxGroups) {
+      try {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          buffer.push(...value);
+
+          // 当缓冲区足够时，提取完整包
+          while (buffer.length >= expectedLength) {
+            const startIndex = buffer.indexOf(0x06);
+            if (startIndex < 0) {
+              buffer = [];
+              break;
+            }
+            if (buffer.length - startIndex < expectedLength) break;
+
+            const packet = buffer.slice(
+              startIndex,
+              startIndex + expectedLength
+            );
+            buffer = buffer.slice(startIndex + expectedLength);
+
+            // 解析
+            const parsed = parseInspectionData(packet);
+            allParsedData.push(parsed);
+            groupCount++;
+
+            // 实时计算平均并更新 state
+            const currentAverage = calculateAverage(allParsedData);
+            if (whichPhase === "highIdle") {
+              setHighIdleData(currentAverage);
+              setHighInputs({
+                CO: currentAverage.CO.toFixed(2),
+                HC: currentAverage.HC.toFixed(2),
+                NO: currentAverage.NO.toFixed(2),
+                CO2: currentAverage.CO2.toFixed(2),
+                O2: currentAverage.O2.toFixed(2),
+                λ: currentAverage.lambda.toFixed(2),
+              });
+            } else {
+              setLowIdleData(currentAverage);
+              setLowInputs({
+                CO: currentAverage.CO.toFixed(2),
+                HC: currentAverage.HC.toFixed(2),
+                NO: currentAverage.NO.toFixed(2),
+                CO2: currentAverage.CO2.toFixed(2),
+                O2: currentAverage.O2.toFixed(2),
+                λ: currentAverage.lambda.toFixed(2),
+              });
+            }
+
+            // 如果已达最大组数，跳出
+            if (groupCount >= maxGroups) break;
+          }
+        }
+
+        // 超时退出
+        if (Date.now() - startTime > maxWaitTime) {
+          console.warn("读取串口数据超时，退出循环");
+          break;
+        }
+      } catch (err) {
+        console.error("读取串口数据异常:", err);
+        break;
+      }
+    }
+
+    // 最终把所有数据保存到 state
     if (allParsedData.length > 0) {
       const averageData = calculateAverage(allParsedData);
       if (whichPhase === "highIdle") {
-        setHighIdleData(averageData);
         setHighIdleAllData(allParsedData);
-        setHighInputs({
-          CO: averageData.CO.toFixed(2),
-          HC: averageData.HC.toFixed(2),
-          NO: averageData.NO.toFixed(2),
-          CO2: averageData.CO2.toFixed(2),
-          O2: averageData.O2.toFixed(2),
-          λ: averageData.lambda.toFixed(2),
-        });
-        setHighIdleDataReady(true); // 设置高怠速数据采集完成标志
-        console.log("保存高怠速所有组数据:", allParsedData);
-      } else if (whichPhase === "lowIdle") {
-        setLowIdleData(averageData);
+        setHighIdleDataReady(true);
+      } else {
         setLowIdleAllData(allParsedData);
-        setLowInputs({
-          CO: averageData.CO.toFixed(2),
-          HC: averageData.HC.toFixed(2),
-          NO: averageData.NO.toFixed(2),
-          CO2: averageData.CO2.toFixed(2),
-          O2: averageData.O2.toFixed(2),
-          λ: averageData.lambda.toFixed(2),
-        });
-        setLowIdleDataReady(true); // 设置低怠速数据采集完成标志
-        console.log("保存低怠速所有组数据:", allParsedData);
+        setLowIdleDataReady(true);
       }
-      console.log(`采集到${whichPhase}数据平均值`, averageData);
+      console.log(
+        `采集完毕(${whichPhase})，平均值：`,
+        averageData,
+        allParsedData
+      );
     }
 
-    releaseReader();
+    await releaseReader();
   };
 
   // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
