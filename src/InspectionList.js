@@ -1305,20 +1305,26 @@ const InspectionList = () => {
       });
   }, []);
   useEffect(() => {
-    if (modalStatus !== "afterLowIdleWaitClosePump") return;
-    if (afterDetectionCountdown <= 0) return;
+    // 仅在 afterLowIdleWaitClosePump 且倒计时 > 0 时才启动定时器
+    if (
+      modalStatus === "afterLowIdleWaitClosePump" &&
+      afterDetectionCountdown > 0
+    ) {
+      const timer = setInterval(() => {
+        setAfterDetectionCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
 
-    const timer = setInterval(() => {
-      setAfterDetectionCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
+      // 清理
+      return () => clearInterval(timer);
+    }
+    // 其它情况不启用定时器，也不需要清理
+    return undefined;
   }, [modalStatus, afterDetectionCountdown]);
 
   // 新增：监听串口返回，检查 A1005F 和 A1FF60
@@ -1425,24 +1431,6 @@ const InspectionList = () => {
       )}
     </div>
   );
-  useEffect(() => {
-    if (
-      modalStatus === "afterLowIdleWaitClosePump" &&
-      afterDetectionCountdown > 0
-    ) {
-      const timer = setInterval(() => {
-        setAfterDetectionCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [modalStatus, afterDetectionCountdown]);
 
   return (
     <div className="flex flex-col h-screen bg-[#080532] text-white">
@@ -2100,44 +2088,31 @@ const InspectionList = () => {
               )}
 
               {modalStatus === "afterLowIdleWaitClosePump" && (
-                <div className="flex flex-col items-center justify-center text-white p-8">
-                  {afterDetectionCountdown > 0 ? (
-                    <>
-                      <h3 className="text-xl font-bold mb-4">
-                        请保持页面处于打开状态
-                      </h3>
-                      <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
-                      <div className="text-6xl font-bold text-blue-400 mb-2">
-                        {afterDetectionCountdown}
-                      </div>
-                      <div className="text-sm text-gray-300">
-                        倒计时结束后将自动生成结果
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="text-xl font-bold text-green-400 mb-4">
-                        已完成自动关泵
-                      </div>
-                      <div className="flex flex-col items-center justify-center space-y-4 w-full">
-                        <button
-                          onClick={resetAll}
-                          className="bg-gradient-to-br from-red-400 to-red-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                        >
-                          重新测试
-                        </button>
-                        <button
-                          onClick={handleSubmitDiagnosis}
-                          className="bg-gradient-to-br from-green-400 to-green-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                        >
-                          生成诊断报告
-                        </button>
-                      </div>
-                      <div className="mt-6 text-sm text-gray-400 text-center">
-                        AI 诊断结果：{result}
-                      </div>
-                    </>
-                  )}
+                <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                  <h3 className="text-xl font-bold mb-4">
+                    请保持页面处于打开状态
+                  </h3>
+                  <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
+                  <div className="text-6xl font-bold text-blue-400 mb-2">
+                    {afterDetectionCountdown}
+                  </div>
+
+                  <button
+                    onClick={resetAll}
+                    className="w-full mb-10 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    重新测试
+                  </button>
+                  <button
+                    onClick={handleSubmitDiagnosis}
+                    className="w-full bg-gradient-to-br from-green-400 to-green-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    生成诊断报告
+                  </button>
+
+                  <div className="w-full mt-6 text-sm text-gray-400 text-center">
+                    AI 诊断结果：{result}
+                  </div>
                 </div>
               )}
 
