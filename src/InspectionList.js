@@ -1677,8 +1677,27 @@ const InspectionList = () => {
               </>
             )}
             {modalStatus === "pumpOpening" && (
-              <div className="h-[100px]">
+              <div className="h-[100px] flex flex-col items-center justify-center">
                 <h3 className="text-xl font-bold mb-4 text-center">进行开泵</h3>
+                <button
+                  onClick={async () => {
+                    if (serialPort) {
+                      try {
+                        const writer = serialPort.writable.getWriter();
+                        await writer.write(new Uint8Array([0x01]));
+                        writer.releaseLock();
+                        console.log("已发送开泵命令 0x01");
+                      } catch (error) {
+                        console.error("发送开泵命令失败:", error);
+                      }
+                    } else {
+                      console.warn("串口未打开，无法发送开泵命令");
+                    }
+                  }}
+                  className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  开泵
+                </button>
               </div>
             )}
 
