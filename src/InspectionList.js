@@ -1406,6 +1406,704 @@ const InspectionList = () => {
               ? renderFields(fieldsBefore, "before")
               : renderFields(fieldsAfter, "after")}
           </div>
+
+          {/* 检测步骤 页面内显示 */}
+          <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6  mx-auto my-4 text-white z-[10]">
+            {modalStatus === "preheating" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  进行预热准备,请稍等...
+                </h3>
+                <div className="flex justify-center mb-4">
+                  <svg
+                    className="animate-spin h-10 w-10 text-blue-600"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    ></path>
+                  </svg>
+                </div>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    关闭
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "selfCheckMode" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  自检模式已经结束
+                </h3>
+                {selfCheckCountdown > 0 ? (
+                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                    {selfCheckCountdown}
+                  </div>
+                ) : (
+                  <div className="flex justify-center space-x-4">
+                    <button
+                      onClick={() => {
+                        setModalStatus("insertSamplingGunConfirm");
+                      }}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      请插入取样枪
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+            {modalStatus === "preheatDone" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  已经完成预热，可以执行下一步操作
+                </h3>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={async () => {
+                      try {
+                        setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
+                        // 发送 A0 01 5F，等待 A060
+                        if (serialPort) {
+                          // 1. 发送 A0 01 5F
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(
+                            new Uint8Array([0xa0, 0x01, 0x5f])
+                          );
+                          writer.releaseLock();
+
+                          // 2. 至少等待3秒，期间监听A060回包
+                          const reader = serialPort.readable.getReader();
+                          let gotA060 = false;
+                          let timerResolved = false;
+
+                          // 3秒定时器
+                          const wait3s = new Promise((resolve) =>
+                            setTimeout(() => {
+                              timerResolved = true;
+                              resolve();
+                            }, 3000)
+                          );
+
+                          // 监听A060回包
+                          const waitA060 = async () => {
+                            while (true) {
+                              const { value, done } = await reader.read();
+                              if (done) break;
+                              if (value && value.length > 0) {
+                                // 检查是否包含A060
+                                for (let i = 0; i < value.length - 1; i++) {
+                                  if (
+                                    value[i] === 0xa0 &&
+                                    value[i + 1] === 0x60
+                                  ) {
+                                    gotA060 = true;
+                                    return;
+                                  }
+                                }
+                              }
+                            }
+                          };
+
+                          await Promise.race([waitA060(), wait3s]);
+
+                          // 保证页面最少停留3秒
+                          if (!timerResolved)
+                            await new Promise((r) => setTimeout(r, 3000));
+                          reader.releaseLock();
+
+                          // 3秒倒计时等待
+                          await new Promise((resolve) =>
+                            setTimeout(resolve, 3000)
+                          );
+
+                          // 进入“校准设备”页面
+                          // 发送A2 5E
+                          setModalStatus("calibrating");
+                          const writer2 = serialPort.writable.getWriter();
+                          await writer2.write(new Uint8Array([0xa2, 0x5e]));
+                          writer2.releaseLock();
+                        } else {
+                        }
+                      } catch (err) {
+                        console.error("实时检测或校准流程出错", err);
+                      }
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    下一步
+                  </button>
+                </div>
+              </>
+            )}
+            {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
+            {deviceValueStep === "viewing" && (
+              <div className="flex flex-col items-center">
+                <h3 className="text-xl font-bold mb-4">查看设备数值</h3>
+                <div className="text-6xl font-bold text-blue-600">
+                  {deviceValueCountdown > 0 ? deviceValueCountdown : null}
+                </div>
+                <div className="mt-4">正在读取设备数值...</div>
+              </div>
+            )}
+            {deviceValueStep === "blowPrepare" && (
+              <div className="flex flex-col items-center">
+                <h3 className="text-xl font-bold mb-4">吹拂准备</h3>
+                <div className="text-6xl font-bold text-blue-600 mb-2">
+                  {blowCountdown}
+                </div>
+                <div className="mt-4">请准备好进行吹拂...</div>
+              </div>
+            )}
+
+            {deviceValueStep === "waitOBD" && (
+              <div className="flex flex-col items-center">
+                <h3 className="text-xl font-bold mb-4">是否读取OBD数据？</h3>
+                <div className="flex space-x-4 mt-6">
+                  <button
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg"
+                    onClick={() => {
+                      setDeviceValueStep("");
+                      setModalStatus("blowPrepare");
+                    }}
+                  >
+                    需要
+                  </button>
+                  <button
+                    className="px-6 py-2 bg-gray-400 text-white rounded-lg"
+                    onClick={() => {
+                      setDeviceValueStep("");
+                      setModalStatus("blowPrepare");
+                    }}
+                  >
+                    不需要
+                  </button>
+                </div>
+              </div>
+            )}
+            {modalStatus === "realtimeDetecting" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  进入实时检测模式
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  正在等待设备反馈，请稍候…
+                </div>
+              </>
+            )}
+            {modalStatus === "calibrating" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">校准设备</h3>
+                <div className="text-center text-gray-600 mb-4">
+                  正在等待设备反馈，请稍候…
+                </div>
+              </>
+            )}
+            {modalStatus === "calibrateSuccess" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  反馈接收成功
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  即将查看设备数值…
+                </div>
+              </>
+            )}
+            {modalStatus === "zeroingFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  调零失败
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "viewingDeviceValue" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  查看设备数值
+                </h3>
+                <div className="text-center text-gray-600 mb-4">
+                  已请求设备数据，请稍候…
+                </div>
+              </>
+            )}
+            {modalStatus === "pumpOpenFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  打开泵失败
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "pumpOpening" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center">进行开泵</h3>
+              </div>
+            )}
+
+            {modalStatus === "preheatFailed" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  没有进入预热状态
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    关闭
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "preheatSuccess" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  预热成功
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    继续
+                  </button>
+                </div>
+              </>
+            )}
+
+            {modalStatus === "preheat01Success" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  打开泵成功
+                </h3>
+              </div>
+            )}
+            {modalStatus === "preheat01Failed" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                  打开泵成功
+                </h3>
+              </div>
+            )}
+            {modalStatus === "preheat" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600 h-[100px]">
+                  预热成功,准备调零中...
+                </h3>
+              </>
+            )}
+            {modalStatus === "prepSafety" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  检测准备与安全事项
+                </h3>
+                <div className="mb-4 whitespace-pre-line text-sm leading-relaxed">
+                  1、发动机预热 (冷却液温度80°以上)
+                  {"\n"}2、三元催化预热到工作温度
+                  {"\n"}3、关闭空调，灯光等负载设备
+                  {"\n"}4、检查设备滤芯管路连接是否正常
+                  {"\n"}5、排气管与水杯内有无积水
+                </div>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={async () => {
+                      if (!serialPort) {
+                        // 串口未打开，显示倒计时5秒后显示错误页面
+                        setCountdown(5);
+                        const countdownInterval = setInterval(() => {
+                          setCountdown((prev) => {
+                            if (prev <= 1) {
+                              clearInterval(countdownInterval);
+                              setCountdown(0);
+
+                              return 0;
+                            }
+                            return prev - 1;
+                          });
+                        }, 1000);
+                        return;
+                      }
+
+                      // 新增：显示设备进入自检模式的提示
+                      setModalStatus("selfCheckMode");
+                      setCountdown(5);
+
+                      // 先释放已有的 reader 和 writer，避免重复锁定
+                      await releaseReader();
+                      releaseWriter();
+
+                      const writer = await getWriter();
+                      const reader = getReader();
+
+                      if (!reader) {
+                        console.error("无法获取串口读取器");
+                        setCountdown(0);
+
+                        return;
+                      }
+
+                      // 辅助函数：发送数据并等待接收特定字节
+
+                      async function sendAndWaitForResponse(writer, sendByte) {
+                        await writer.write(new Uint8Array([sendByte]));
+                        console.log(
+                          `发送字节: 0x${sendByte
+                            .toString(16)
+                            .padStart(2, "0")}`
+                        );
+
+                        return new Promise((resolve, reject) => {
+                          let timeoutId = null;
+                          let received = false;
+
+                          // 设置超时，3秒未收到期望字节则拒绝
+                          timeoutId = setTimeout(() => {
+                            setCountdown(0);
+
+                            resolve(null);
+                          }, 3000);
+
+                          (async () => {
+                            try {
+                              while (true) {
+                                if (!reader) {
+                                  reject(new Error("读取器不存在"));
+                                  break;
+                                }
+                                const { value, done } = await reader.read();
+                                if (done) {
+                                  reject(new Error("读取结束"));
+                                  break;
+                                }
+                                if (value && value.length > 0) {
+                                  console.log("串口收到数据:", value);
+                                  for (let i = 0; i < value.length; i++) {
+                                    const byte = value[i];
+                                    if (byte === 0x15) {
+                                      console.log("串口收到特殊字节 0x15");
+                                      clearTimeout(timeoutId);
+                                      // 根据不同的命令来显示不同的错误页面
+                                      if (sendByte === 0x0e) {
+                                        // 发送 0x0E 时收到 0x15，显示“调零失败”页面
+                                        setCountdown(0);
+                                        setModalStatus("zeroingFailed"); // 设置为"调零失败"
+                                      } else if (sendByte === 0x01) {
+                                        // 发送 0x01 时收到 0x15，显示“打开泵失败”页面
+                                        setCountdown(0);
+                                        setModalStatus("pumpOpenFailed"); // 设置为"打开泵失败"
+                                      }
+                                      return;
+                                    } else if (
+                                      (sendByte === 0x14 &&
+                                        (byte === 0x48 || byte === 0x57)) ||
+                                      byte === 0x06
+                                    ) {
+                                      console.log(
+                                        `串口收到特殊字节 ${
+                                          byte === 0x06
+                                            ? "0x06"
+                                            : byte === 0x48
+                                            ? "0x48"
+                                            : "0x57"
+                                        }`
+                                      );
+                                      received = true;
+                                      clearTimeout(timeoutId);
+                                      resolve(byte); // 返回正常的响应
+                                      return;
+                                    }
+                                  }
+                                }
+                              }
+                            } catch (error) {
+                              console.error("读取串口数据失败:", error);
+                              clearTimeout(timeoutId);
+                              reject(error);
+                            }
+                          })();
+                        });
+                      }
+
+                      try {
+                        setModalStatus("preheat");
+
+                        // 1. 发送 0x14，等待 0x48 或 0x57，
+                        const writer = await getWriter();
+                        let responseByte = await sendAndWaitForResponse(
+                          writer,
+                          0x14
+                        );
+
+                        let retryCount = 0;
+                        const maxRetries = 25;
+                        while (
+                          (responseByte === 0x48 || responseByte === null) &&
+                          retryCount < maxRetries
+                        ) {
+                          retryCount++;
+                          setModalStatus("preheating"); // 弹“预热中”
+
+                          await new Promise((r) => setTimeout(r, 1000));
+
+                          const newWriter = await getWriter();
+                          if (
+                            !newWriter ||
+                            typeof newWriter.write !== "function"
+                          ) {
+                            throw new Error("获取 writer 失败");
+                          }
+                          if (responseByte === 0x57) {
+                            setModalStatus("");
+                            break; // 收到0x57，停止发送0x14
+                          }
+                          responseByte = await sendAndWaitForResponse(
+                            newWriter,
+                            0x14
+                          ); // ⭐
+                        }
+
+                        /* ---------- 关键新增：若未拿到 0x57，直接退出 ---------- */
+                        if (responseByte !== 0x57) {
+                          // 仍旧是 0x48 或超时
+                          setModalStatus("preheatFailed"); // 弹“预热失败”
+                          return; // ❌ 后面的 0x0E/0x01/0x03 不会执行
+                        }
+                        /* ---------- 真正拿到 0x57，继续后续步骤 ---------- */
+
+                        // 2. 发送 0x0E
+                        const w2 = await getWriter();
+                        await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
+
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 12000)
+                        );
+
+                        // 3. 发送 0x01
+                        const w3 = await getWriter();
+
+                        // 新增：发送0x01时显示“进行开泵”页面
+                        setModalStatus("pumpOpening");
+
+                        let response01Byte = await sendAndWaitForResponse(
+                          w3,
+                          0x01
+                        ); // ⭐ 传 writer
+
+                        if (response01Byte == 0x06) {
+                          setModalStatus("preheat01Success"); // 弹“预热失败”
+                        } else if (response01Byte == 0x15) {
+                          setModalStatus("preheat01Failed"); // 弹“预热失败”
+                        }
+
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, 3000)
+                        );
+
+                        // 4. 发送 0x03
+                        const w4 = await getWriter();
+                        await w4.write(Uint8Array.of(0x03));
+                        console.log("发送字节: 0x03");
+
+                        // 等待接收以0x06开头的19字节数据
+                        const expectedLength = 19;
+                        let receivedBytes = [];
+                        while (receivedBytes.length < expectedLength) {
+                          const { value, done } = await reader.read();
+                          if (done) {
+                            throw new Error("读取结束");
+                          }
+                          if (value && value.length > 0) {
+                            console.log("串口收到数据:", value);
+                            for (let i = 0; i < value.length; i++) {
+                              receivedBytes.push(value[i]);
+                              if (
+                                receivedBytes.length === 1 &&
+                                receivedBytes[0] !== 0x06
+                              ) {
+                                throw new Error("数据开头不是0x06");
+                              }
+                              if (receivedBytes.length === expectedLength) {
+                                break;
+                              }
+                            }
+                          }
+                        }
+                        if (
+                          receivedBytes.length === expectedLength &&
+                          receivedBytes[0] === 0x06
+                        ) {
+                          const parsed = parseInspectionData(receivedBytes);
+                          if (phase === "highIdle") {
+                            setHighIdleData(parsed);
+                          } else if (phase === "lowIdle") {
+                            setLowIdleData(parsed);
+                          }
+                          console.log("已保存检测数据：", parsed);
+                        }
+                        setCountdown(0);
+                        setModalStatus("confirmNextStep");
+                      } catch (error) {
+                        console.error("串口通信异常:", error);
+                        setCountdown(0);
+                      }
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    同意并继续
+                  </button>
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    取消
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "confirmNextStep" && (
+              <div className="h-[100px]">
+                <h3 className="text-xl font-bold mb-10 text-center">
+                  插入取样枪
+                </h3>
+                {selfCheckCountdown > 0 && (
+                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                    {selfCheckCountdown}
+                  </div>
+                )}
+
+                <div className="flex justify-center space-x-4">
+                  <button
+                    disabled={selfCheckCountdown > 0}
+                    onClick={() => {
+                      setModalStatus("prepareHighIdle");
+                      setCountdown(10);
+                    }}
+                    className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
+                      selfCheckCountdown > 0
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-blue-600"
+                    }`}
+                  >
+                    {selfCheckCountdown > 0
+                      ? `请等待 ${selfCheckCountdown} 秒`
+                      : "确认插入取样枪"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {modalStatus === "qualified" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">检测合格</h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                      setDeviceValueStep("waitOBD");
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "insertSamplingGunConfirm" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  请插入取样枪
+                </h3>
+                <div className="flex justify-center space-x-4">
+                  <button
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const energy =
+                            selectedTab === "before"
+                              ? fieldsBefore.energy
+                              : fieldsAfter.energy;
+                          if (energy === "柴油车") {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0xa8, 0x58]));
+                            writer.releaseLock();
+                            console.log("发送 A858 到串口设备");
+                          }
+                          setModalStatus("prepareHighIdle");
+                          setCountdown(10);
+                        } catch (error) {
+                          console.error("发送 A858 失败:", error);
+                        }
+                      } else {
+                        console.warn("串口未打开，无法发送 A858");
+                      }
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    按钮确认
+                  </button>
+                </div>
+              </>
+            )}
+            {modalStatus === "connectionError" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                  检查设备是否连接存在异常
+                </h3>
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => {
+                      setModalStatus("normal");
+                    }}
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                  >
+                    确认
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           {/* 操作按钮 */}
           <div className="flex flex-col space-y-4 mt-8">
             <button
@@ -1678,886 +2376,18 @@ const InspectionList = () => {
           </div>
         </div>
       </div>
-      {/* 倒计时 Modal */}
+      {/* 倒计时 页面内显示 */}
       {countdown > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px]  h-[160px] relative flex flex-col items-center">
-            <h3 className="text-2xl font-bold mb-4">
-              {modalStatus === "highIdleThrottle"
-                ? "高怠速倒计时"
-                : modalStatus === "releaseThrottleIdle"
-                ? "低怠速倒计时"
-                : "倒计时"}
-            </h3>
-            <div className="text-6xl font-bold text-blue-600">{countdown}</div>
-            <div className="mt-4 text-white">检测即将开始，请稍候...</div>
-          </div>
-        </div>
-      )}
-      {/* 检测步骤 Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative">
-            {modalStatus === "preheating" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  进行预热准备,请稍等...
-                </h3>
-                <div className="flex justify-center mb-4">
-                  <svg
-                    className="animate-spin h-10 w-10 text-blue-600"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path>
-                  </svg>
-                </div>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    关闭
-                  </button>
-                </div>
-              </>
-            )}
-            {modalStatus === "selfCheckMode" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  自检模式已经结束
-                </h3>
-                {selfCheckCountdown > 0 ? (
-                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                    {selfCheckCountdown}
-                  </div>
-                ) : (
-                  <div className="flex justify-center space-x-4">
-                    <button
-                      onClick={() => {
-                        setShowModal(false);
-                        setModalStatus("insertSamplingGunConfirm");
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      请插入取样枪
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-            {modalStatus === "preheatDone" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  已经完成预热，可以执行下一步操作
-                </h3>
-                <div className="flex justify-center space-x-4">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    关闭
-                  </button>
-                  <button
-                    onClick={async () => {
-                      try {
-                        setShowModal(true);
-                        setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
-                        // 发送 A0 01 5F，等待 A060
-                        if (serialPort) {
-                          // 1. 发送 A0 01 5F
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(
-                            new Uint8Array([0xa0, 0x01, 0x5f])
-                          );
-                          writer.releaseLock();
-
-                          // 2. 至少等待3秒，期间监听A060回包
-                          const reader = serialPort.readable.getReader();
-                          let gotA060 = false;
-                          let timerResolved = false;
-
-                          // 3秒定时器
-                          const wait3s = new Promise((resolve) =>
-                            setTimeout(() => {
-                              timerResolved = true;
-                              resolve();
-                            }, 3000)
-                          );
-
-                          // 监听A060回包
-                          const waitA060 = async () => {
-                            while (true) {
-                              const { value, done } = await reader.read();
-                              if (done) break;
-                              if (value && value.length > 0) {
-                                // 检查是否包含A060
-                                for (let i = 0; i < value.length - 1; i++) {
-                                  if (
-                                    value[i] === 0xa0 &&
-                                    value[i + 1] === 0x60
-                                  ) {
-                                    gotA060 = true;
-                                    return;
-                                  }
-                                }
-                              }
-                            }
-                          };
-
-                          await Promise.race([waitA060(), wait3s]);
-
-                          // 保证页面最少停留3秒
-                          if (!timerResolved)
-                            await new Promise((r) => setTimeout(r, 3000));
-                          reader.releaseLock();
-
-                          // 3秒倒计时等待
-                          await new Promise((resolve) =>
-                            setTimeout(resolve, 3000)
-                          );
-
-                          // 进入“校准设备”页面
-                          // 发送A2 5E
-                          setModalStatus("calibrating");
-                          const writer2 = serialPort.writable.getWriter();
-                          await writer2.write(new Uint8Array([0xa2, 0x5e]));
-                          writer2.releaseLock();
-                        } else {
-                        }
-                      } catch (err) {
-                        console.error("实时检测或校准流程出错", err);
-                      }
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    下一步
-                  </button>
-                </div>
-              </>
-            )}
-            {/* === 新增：设备数值查看与OBD选择 Modal === */}
-            {deviceValueStep === "viewing" && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">查看设备数值</h3>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {deviceValueCountdown > 0 ? deviceValueCountdown : null}
-                  </div>
-                  <div className="mt-4 text-white">正在读取设备数值...</div>
-                </div>
-              </div>
-            )}
-            {deviceValueStep === "blowPrepare" && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">吹拂准备</h3>
-                  <div className="text-6xl font-bold text-blue-600 mb-2">
-                    {blowCountdown}
-                  </div>
-                  <div className="mt-4 text-white">请准备好进行吹拂...</div>
-                </div>
-              </div>
-            )}
-
-            {deviceValueStep === "waitOBD" && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-                <div className="bg-white rounded-lg shadow-lg p-8 w-[480px] relative flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">是否读取OBD数据？</h3>
-                  <div className="flex space-x-4 mt-6">
-                    <button
-                      className="px-6 py-2 bg-blue-600 text-white rounded-lg"
-                      onClick={() => {
-                        setDeviceValueStep("");
-                        setModalStatus("blowPrepare");
-                      }}
-                    >
-                      需要
-                    </button>
-                    <button
-                      className="px-6 py-2 bg-gray-400 text-white rounded-lg"
-                      onClick={() => {
-                        setDeviceValueStep("");
-                        setModalStatus("blowPrepare");
-                      }}
-                    >
-                      不需要
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-            {modalStatus === "realtimeDetecting" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  进入实时检测模式
-                </h3>
-                <div className="text-center text-gray-600 mb-4">
-                  正在等待设备反馈，请稍候…
-                </div>
-              </>
-            )}
-            {modalStatus === "calibrating" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">校准设备</h3>
-                <div className="text-center text-gray-600 mb-4">
-                  正在等待设备反馈，请稍候…
-                </div>
-              </>
-            )}
-            {modalStatus === "calibrateSuccess" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  反馈接收成功
-                </h3>
-                <div className="text-center text-gray-600 mb-4">
-                  即将查看设备数值…
-                </div>
-              </>
-            )}
-            {modalStatus === "zeroingFailed" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  调零失败
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    确认
-                  </button>
-                </div>
-              </>
-            )}
-            {modalStatus === "viewingDeviceValue" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  查看设备数值
-                </h3>
-                <div className="text-center text-gray-600 mb-4">
-                  已请求设备数据，请稍候…
-                </div>
-              </>
-            )}
-            {modalStatus === "pumpOpenFailed" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  打开泵失败
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    确认
-                  </button>
-                </div>
-              </>
-            )}
-            {modalStatus === "pumpOpening" && (
-              <div className="h-[100px]">
-                <h3 className="text-xl font-bold mb-4 text-center">进行开泵</h3>
-              </div>
-            )}
-
-            {modalStatus === "preheatFailed" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  没有进入预热状态
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    关闭
-                  </button>
-                </div>
-              </>
-            )}
-            {modalStatus === "preheatSuccess" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  预热成功
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    继续
-                  </button>
-                </div>
-              </>
-            )}
-
-            {modalStatus === "preheat01Success" && (
-              <div className="h-[100px]">
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  打开泵成功
-                </h3>
-              </div>
-            )}
-            {modalStatus === "preheat01Failed" && (
-              <div className="h-[100px]">
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                  打开泵成功
-                </h3>
-              </div>
-            )}
-            {modalStatus === "preheat" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600 h-[100px]">
-                  预热成功,准备调零中...
-                </h3>
-              </>
-            )}
-            {modalStatus === "prepSafety" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  检测准备与安全事项
-                </h3>
-                <div className="mb-4 text-white whitespace-pre-line text-sm leading-relaxed">
-                  1、发动机预热 (冷却液温度80°以上)
-                  {"\n"}2、三元催化预热到工作温度
-                  {"\n"}3、关闭空调，灯光等负载设备
-                  {"\n"}4、检查设备滤芯管路连接是否正常
-                  {"\n"}5、排气管与水杯内有无积水
-                </div>
-                <div className="flex justify-center space-x-4">
-                  <button
-                    onClick={async () => {
-                      if (!serialPort) {
-                        // 串口未打开，显示倒计时5秒后显示错误页面
-                        setCountdown(5);
-                        const countdownInterval = setInterval(() => {
-                          setCountdown((prev) => {
-                            if (prev <= 1) {
-                              clearInterval(countdownInterval);
-                              setCountdown(0);
-
-                              return 0;
-                            }
-                            return prev - 1;
-                          });
-                        }, 1000);
-                        return;
-                      }
-
-                      // 新增：显示设备进入自检模式的提示
-                      setModalStatus("selfCheckMode");
-                      setCountdown(5);
-
-                      // 先释放已有的 reader 和 writer，避免重复锁定
-                      await releaseReader();
-                      releaseWriter();
-
-                      const writer = await getWriter();
-                      const reader = getReader();
-
-                      if (!reader) {
-                        console.error("无法获取串口读取器");
-                        setCountdown(0);
-
-                        return;
-                      }
-
-                      // 辅助函数：发送数据并等待接收特定字节
-
-                      async function sendAndWaitForResponse(writer, sendByte) {
-                        await writer.write(new Uint8Array([sendByte]));
-                        console.log(
-                          `发送字节: 0x${sendByte
-                            .toString(16)
-                            .padStart(2, "0")}`
-                        );
-
-                        return new Promise((resolve, reject) => {
-                          let timeoutId = null;
-                          let received = false;
-
-                          // 设置超时，3秒未收到期望字节则拒绝
-                          timeoutId = setTimeout(() => {
-                            setCountdown(0);
-
-                            resolve(null);
-                          }, 3000);
-
-                          (async () => {
-                            try {
-                              while (true) {
-                                if (!reader) {
-                                  reject(new Error("读取器不存在"));
-                                  break;
-                                }
-                                const { value, done } = await reader.read();
-                                if (done) {
-                                  reject(new Error("读取结束"));
-                                  break;
-                                }
-                                if (value && value.length > 0) {
-                                  console.log("串口收到数据:", value);
-                                  for (let i = 0; i < value.length; i++) {
-                                    const byte = value[i];
-                                    if (byte === 0x15) {
-                                      console.log("串口收到特殊字节 0x15");
-                                      clearTimeout(timeoutId);
-                                      // 根据不同的命令来显示不同的错误页面
-                                      if (sendByte === 0x0e) {
-                                        // 发送 0x0E 时收到 0x15，显示“调零失败”页面
-                                        setCountdown(0);
-                                        setModalStatus("zeroingFailed"); // 设置为"调零失败"
-                                        setShowModal(true); // 显示modal
-                                      } else if (sendByte === 0x01) {
-                                        // 发送 0x01 时收到 0x15，显示“打开泵失败”页面
-                                        setCountdown(0);
-                                        setModalStatus("pumpOpenFailed"); // 设置为"打开泵失败"
-                                        setShowModal(true); // 显示modal
-                                      }
-                                      reject(new Error(`收到0x15，流程中断`));
-                                      return;
-                                    } else if (
-                                      (sendByte === 0x14 &&
-                                        (byte === 0x48 || byte === 0x57)) ||
-                                      byte === 0x06
-                                    ) {
-                                      console.log(
-                                        `串口收到特殊字节 ${
-                                          byte === 0x06
-                                            ? "0x06"
-                                            : byte === 0x48
-                                            ? "0x48"
-                                            : "0x57"
-                                        }`
-                                      );
-                                      received = true;
-                                      clearTimeout(timeoutId);
-                                      resolve(byte); // 返回正常的响应
-                                      return;
-                                    }
-                                  }
-                                }
-                              }
-                            } catch (error) {
-                              console.error("读取串口数据失败:", error);
-                              clearTimeout(timeoutId);
-                              reject(error);
-                            }
-                          })();
-                        });
-                      }
-
-                      try {
-                        setModalStatus("preheat");
-
-                        // 1. 发送 0x14，等待 0x48 或 0x57，
-                        const writer = await getWriter();
-                        let responseByte = await sendAndWaitForResponse(
-                          writer,
-                          0x14
-                        );
-
-                        let retryCount = 0;
-                        const maxRetries = 25;
-                        while (
-                          (responseByte === 0x48 || responseByte === null) &&
-                          retryCount < maxRetries
-                        ) {
-                          retryCount++;
-                          setModalStatus("preheating"); // 弹“预热中”
-                          setShowModal(true);
-
-                          await new Promise((r) => setTimeout(r, 1000));
-
-                          const newWriter = await getWriter();
-                          if (
-                            !newWriter ||
-                            typeof newWriter.write !== "function"
-                          ) {
-                            throw new Error("获取 writer 失败");
-                          }
-                          if (responseByte === 0x57) {
-                            setModalStatus("");
-                            break; // 收到0x57，停止发送0x14
-                          }
-                          responseByte = await sendAndWaitForResponse(
-                            newWriter,
-                            0x14
-                          ); // ⭐
-                        }
-
-                        /* ---------- 关键新增：若未拿到 0x57，直接退出 ---------- */
-                        if (responseByte !== 0x57) {
-                          // 仍旧是 0x48 或超时
-                          //   setModalStatus("preheatFailed"); // 弹“预热失败”
-                          setShowModal(true);
-                          await releaseReader();
-                          releaseWriter();
-                          return; // ❌ 后面的 0x0E/0x01/0x03 不会执行
-                        }
-                        /* ---------- 真正拿到 0x57，继续后续步骤 ---------- */
-
-                        releaseWriter(); // 先把刚才的 writer 释放
-
-                        // 2. 发送 0x0E
-                        const w2 = await getWriter();
-                        await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
-                        releaseWriter();
-
-                        await new Promise((resolve) =>
-                          setTimeout(resolve, 12000)
-                        );
-
-                        // 3. 发送 0x01
-                        const w3 = await getWriter();
-
-                        // 新增：发送0x01时显示“进行开泵”页面
-                        setModalStatus("pumpOpening");
-                        setShowModal(true);
-
-                        let response01Byte = await sendAndWaitForResponse(
-                          w3,
-                          0x01
-                        ); // ⭐ 传 writer
-
-                        if (response01Byte == 0x06) {
-                          // 仍旧是 0x48 或超时
-                          setModalStatus("preheat01Success"); // 弹“预热失败”
-                          setShowModal(true);
-                        } else if (response01Byte == 0x15) {
-                          // 仍旧是 0x48 或超时
-                          setModalStatus("preheat01Failed"); // 弹“预热失败”
-                          setShowModal(true);
-                        }
-
-                        releaseWriter();
-
-                        await new Promise((resolve) =>
-                          setTimeout(resolve, 3000)
-                        );
-
-                        // 4. 发送 0x03
-                        const w4 = await getWriter();
-                        await w4.write(Uint8Array.of(0x03));
-                        releaseWriter();
-                        console.log("发送字节: 0x03");
-
-                        // 等待接收以0x06开头的19字节数据
-                        const expectedLength = 19;
-                        let receivedBytes = [];
-                        while (receivedBytes.length < expectedLength) {
-                          const { value, done } = await reader.read();
-                          if (done) {
-                            throw new Error("读取结束");
-                          }
-                          if (value && value.length > 0) {
-                            console.log("串口收到数据:", value);
-                            for (let i = 0; i < value.length; i++) {
-                              receivedBytes.push(value[i]);
-                              if (
-                                receivedBytes.length === 1 &&
-                                receivedBytes[0] !== 0x06
-                              ) {
-                                throw new Error("数据开头不是0x06");
-                              }
-                              if (receivedBytes.length === expectedLength) {
-                                break;
-                              }
-                            }
-                          }
-                        }
-                        if (
-                          receivedBytes.length === expectedLength &&
-                          receivedBytes[0] === 0x06
-                        ) {
-                          const parsed = parseInspectionData(receivedBytes); // 解析函数上面已给
-                          if (phase === "highIdle") {
-                            setHighIdleData(parsed);
-                          } else if (phase === "lowIdle") {
-                            setLowIdleData(parsed);
-                          }
-                          // 你可以在这里做日志、页面流程跳转等其他操作
-                          console.log("已保存检测数据：", parsed);
-                        }
-                        setCountdown(0);
-                        // 新增：显示确认弹窗，等待用户确认后再进入下一步
-                        setModalStatus("confirmNextStep");
-                        setShowModal(true);
-                      } catch (error) {
-                        console.error("串口通信异常:", error);
-                        setCountdown(0);
-                      } finally {
-                        await releaseReader();
-                        releaseWriter();
-                      }
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    同意并继续
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    取消
-                  </button>
-                </div>
-              </>
-            )}
-            {modalStatus === "confirmNextStep" && (
-              <div className="h-[100px]">
-                <h3 className="text-xl font-bold mb-10 text-center">
-                  插入取样枪
-                </h3>
-                {selfCheckCountdown > 0 && (
-                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                    {selfCheckCountdown}
-                  </div>
-                )}
-
-                <div className="flex justify-center space-x-4">
-                  <button
-                    disabled={selfCheckCountdown > 0}
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("prepareHighIdle");
-                      setCountdown(10); // 开启10秒倒计时
-                      setShowModal(true);
-                    }}
-                    className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
-                      selfCheckCountdown > 0
-                        ? "bg-gray-400 cursor-not-allowed"
-                        : "bg-blue-600"
-                    }`}
-                  >
-                    {selfCheckCountdown > 0
-                      ? `请等待 ${selfCheckCountdown} 秒`
-                      : "确认插入取样枪"}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {modalStatus === "qualified" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">检测合格</h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setModalStatus("normal");
-                      setDeviceValueStep("waitOBD");
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    确认
-                  </button>
-                </div>
-              </>
-            )}
-
-            {modalStatus === "insertSamplingGunConfirm" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  请插入取样枪
-                </h3>
-                <div className="flex justify-center space-x-4">
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const energy =
-                            selectedTab === "before"
-                              ? fieldsBefore.energy
-                              : fieldsAfter.energy;
-                          if (energy === "柴油车") {
-                            const writer = serialPort.writable.getWriter();
-                            await writer.write(new Uint8Array([0xa8, 0x58]));
-                            writer.releaseLock();
-                            console.log("发送 A858 到串口设备");
-                          }
-                          // 发送后倒计时10秒，去掉多余的3秒倒计时
-                          setShowModal(false);
-                          setModalStatus("prepareHighIdle");
-                          setCountdown(10);
-                        } catch (error) {
-                          console.error("发送 A858 失败:", error);
-                        }
-                      } else {
-                        console.warn("串口未打开，无法发送 A858");
-                      }
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    按钮确认
-                  </button>
-                </div>
-              </>
-            )}
-
-            {modalStatus === "connectionError" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                  检查设备是否连接存在异常
-                </h3>
-                <div className="flex justify-center">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                  >
-                    确认
-                  </button>
-                </div>
-              </>
-            )}
-
-            {modalStatus === "prepareHighIdle" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  准备高怠速检测
-                </h3>
-                {countdown > 0 && (
-                  <div className="text-center text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                )}
-              </>
-            )}
-
-            {modalStatus === "highIdleThrottle" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  缓慢将油门加至2500-3500转，并保持转速
-                </h3>
-                <p className="text-center text-red-600 mb-4">
-                  若转速未达2500，提醒转速未达标可能会影响检验结果。
-                </p>
-                {countdown > 0 && (
-                  <div className="text-center text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                )}
-                {highIdleData && (
-                  <div className="mt-2 text-white text-sm text-left w-full px-4">
-                    {/* 标题 */}
-                    <div className="mb-1 font-medium">高怠速检测数据：</div>
-
-                    {/* 2行3列的网格布局 */}
-                    <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                      <div>CO: {highIdleData.CO.toFixed(4)}</div>
-                      <div>HC: {highIdleData.HC.toFixed(4)}</div>
-                      <div>NO: {highIdleData.NO.toFixed(4)}</div>
-                      <div>CO2: {highIdleData.CO2.toFixed(4)}</div>
-                      <div>O2: {highIdleData.O2.toFixed(4)}</div>
-                      <div>λ: {highIdleData.lambda.toFixed(4)}</div>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-            {modalStatus === "releaseThrottleIdle" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  松掉油门踏板，保持车辆处于怠速状态。
-                </h3>
-                {countdown > 0 && (
-                  <div className="text-center text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                )}
-                {lowIdleData && (
-                  <div className="mt-2 text-white text-sm text-left w-full px-4">
-                    {/* 标题 */}
-                    <div className="mb-1 font-medium">低怠速检测数据：</div>
-
-                    {/* 2行3列的网格布局 */}
-                    <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-                      <div>CO: {lowIdleData.CO.toFixed(4)}</div>
-                      <div>HC: {lowIdleData.HC.toFixed(4)}</div>
-                      <div>NO: {lowIdleData.NO.toFixed(4)}</div>
-                      <div>CO2: {lowIdleData.CO2.toFixed(4)}</div>
-                      <div>O2: {lowIdleData.O2.toFixed(4)}</div>
-                      <div>λ: {lowIdleData.lambda.toFixed(4)}</div>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-            {modalStatus === "pullOutSamplingGun" && (
-              <>
-                <h3 className="text-xl font-bold mb-4 text-center">
-                  结束，拔出取样枪
-                </h3>
-                <div className="flex justify-center space-x-4">
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          // 延迟35秒后发送0x02
-                          setTimeout(async () => {
-                            try {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0x02]));
-                              writer.releaseLock();
-                              console.log("延迟35秒后发送 0x02 到嵌入式设备");
-                            } catch (error) {
-                              console.error("发送 0x02 失败:", error);
-                            }
-                          }, 35000);
-                        } catch (error) {
-                          console.error("设置延迟发送 0x02 失败:", error);
-                        }
-                      } else {
-                        console.warn("串口未打开，无法发送 0x02");
-                      }
-                      setShowModal(false);
-                      setModalStatus("normal");
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    确认拔出取样枪
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+        <div className="bg-[#101040] rounded-xl border border-[#4c4cff] p-6 w-[480px] mx-auto my-4 text-center text-white">
+          <h3 className="text-2xl font-bold mb-4">
+            {modalStatus === "highIdleThrottle"
+              ? "高怠速倒计时"
+              : modalStatus === "releaseThrottleIdle"
+              ? "低怠速倒计时"
+              : "倒计时"}
+          </h3>
+          <div className="text-6xl font-bold text-blue-600">{countdown}</div>
+          <div className="mt-4">检测即将开始，请稍候...</div>
         </div>
       )}
     </div>
