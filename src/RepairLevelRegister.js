@@ -454,6 +454,16 @@ function RepairLevelRegister(props) {
               ]
             ),
             renderEnergyType(),
+            form.plateFirstChar === "" ||
+            form.plateRest.trim() === "" ||
+            form.energyType.trim() === "" ||
+            form.plateColor.trim() === ""
+              ? React.createElement(
+                  "div",
+                  { key: "errorMsg", className: "text-red-600 mt-2" },
+                  "请填写所有必填项"
+                )
+              : null,
             React.createElement(
               "div",
               { key: "btns", className: "flex justify-between mt-8 gap-4" },
@@ -481,16 +491,6 @@ function RepairLevelRegister(props) {
                 ),
               ]
             ),
-            form.plateFirstChar === "" ||
-            form.plateRest.trim() === "" ||
-            form.energyType.trim() === "" ||
-            form.plateColor.trim() === ""
-              ? React.createElement(
-                  "div",
-                  { key: "errorMsg", className: "text-red-600 mt-2" },
-                  "请填写所有必填项"
-                )
-              : null,
           ]
         )
       ),
