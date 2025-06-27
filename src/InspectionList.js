@@ -731,6 +731,9 @@ const InspectionList = () => {
 
     if (countdown === 0) {
       if (modalStatus === "highIdleThrottle") {
+        setModalStatus("prepareLowIdle");
+        setCountdown(15);
+      } else if (modalStatus === "prepareLowIdle") {
         setModalStatus("releaseThrottleIdle");
         setCountdown(30);
       } else if (modalStatus === "releaseThrottleIdle") {
@@ -2002,6 +2005,8 @@ const InspectionList = () => {
                       <div className="text-base text-white mt-2 text-center">
                         {modalStatus === "highIdleThrottle"
                           ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
+                          : modalStatus === "prepareLowIdle"
+                          ? "准备低怠速检测，倒计时15秒"
                           : modalStatus === "releaseThrottleIdle"
                           ? "低怠速检测中"
                           : "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"}
