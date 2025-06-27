@@ -625,6 +625,9 @@ const InspectionList = () => {
   // 新增：自检倒计时状态
   const [selfCheckCountdown, setSelfCheckCountdown] = useState(0);
 
+  // 新增：设备自检中倒计时状态
+  const [deviceSelfCheckCountdown, setDeviceSelfCheckCountdown] = useState(15);
+
   const [modalStatus, setModalStatus] = useState("normal");
 
   // 计时器引用，避免多次创建
@@ -632,6 +635,24 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
+
+  // 新增：设备自检中倒计时递减
+  useEffect(() => {
+    if (modalStatus === "SelfInspection" && deviceSelfCheckCountdown > 0) {
+      const timer = setInterval(() => {
+        setDeviceSelfCheckCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // 倒计时结束后自动关闭modal或切换状态
+            setModalStatus("normal");
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [modalStatus, deviceSelfCheckCountdown]);
 
   useEffect(() => {
     if (deviceValueStep === "viewing" && deviceValueCountdown > 0) {
@@ -1556,6 +1577,17 @@ const InspectionList = () => {
                     下一步
                   </button>
                 </div>
+              </>
+            )}
+            {modalStatus === "SelfInspection" && (
+              <>
+                <h3 className="text-xl font-bold mb-4 text-center">
+                  设备自检中
+                </h3>
+                <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                  {deviceSelfCheckCountdown}
+                </div>
+                <div className="text-center">请等待自检完成...</div>
               </>
             )}
             {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
