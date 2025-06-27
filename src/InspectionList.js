@@ -1425,6 +1425,24 @@ const InspectionList = () => {
       )}
     </div>
   );
+  useEffect(() => {
+    if (
+      modalStatus === "afterLowIdleWaitClosePump" &&
+      afterDetectionCountdown > 0
+    ) {
+      const timer = setInterval(() => {
+        setAfterDetectionCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            setModalStatus("normal"); // 或其他你定义的下一阶段
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [modalStatus, afterDetectionCountdown]);
 
   return (
     <div className="flex flex-col h-screen bg-[#080532] text-white">
@@ -2080,23 +2098,58 @@ const InspectionList = () => {
                   </div>
                 </>
               )}
-              {/* 把原来那段 afterLowIdleWaitClosePump 复制出来，替换成下面这个 */}
-              {modalStatus === "afterLowIdleWaitClosePump" &&
-                (afterDetectionCountdown > 0 ? (
-                  <div className="flex flex-col items-center justify-center space-y-6 text-center">
-                    <h3 className="text-xl font-bold">
-                      请保持页面处于打开状态
-                    </h3>
-                    <div className="text-white text-lg">
-                      等待 {afterDetectionCountdown} 秒自动关泵...
-                    </div>
-                    <div className="text-6xl font-bold text-blue-600">
-                      {afterDetectionCountdown}
-                    </div>
+
+              {modalStatus === "afterLowIdleWaitClosePump" && (
+                <div className=" min-h-[300px] rounded-xl   p-6 mx-auto my-4 text-white z-[10] text-center">
+                  <h3 className="text-2xl font-bold mb-4">
+                    请保持页面处于打开状态
+                  </h3>
+                  <p className="text-lg mb-6">等待 60 秒自动关泵...</p>
+                  <div className="text-6xl font-bold text-blue-400">
+                    {afterDetectionCountdown}
                   </div>
-                ) : (
+                </div>
+              )}
+              <div className="mt-4">
+                {afterDetectionCountdown === 0 && (
+                  <>
+                    <div className="flex flex-col items-center justify-center space-y-4 w-full">
+                      <button
+                        onClick={() => resetAll()}
+                        className="w-full px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
+                      >
+                        重新测试
+                      </button>
+                      <button
+                        onClick={() => handleSubmitDiagnosis()}
+                        className="w-full px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
+                      >
+                        {loading || downloading ? "生成中..." : "生成诊断报告"}
+                      </button>
+                    </div>
+
+                    <div className="flex items-center space-x-4 flex-grow mt-4">
+                      <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
+                        <pre className="whitespace-pre-wrap text-base font-medium m-0">
+                          AI 诊断结果：
+                          {loading ? (
+                            <span className="text-[#00C6FF] animate-pulse">
+                              加载中，预计需要 25-50 秒，请耐心等待...
+                            </span>
+                          ) : (
+                            result
+                          )}
+                        </pre>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* 倒计时结束后显示按钮和诊断 */}
+              {afterDetectionCountdown === 0 && (
+                <>
                   <div className="flex flex-col items-center justify-center space-y-4 w-full">
-                    {/* 注意这里要写成 ()=>resetAll，不要写成 resetAll() */}
                     <button
                       onClick={() => resetAll()}
                       className="w-full px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:bg-white transition duration-300"
@@ -2110,7 +2163,24 @@ const InspectionList = () => {
                       {loading || downloading ? "生成中..." : "生成诊断报告"}
                     </button>
                   </div>
-                ))}
+
+                  {/* AI 诊断结果显示 */}
+                  <div className="flex items-center space-x-4 flex-grow mt-4">
+                    <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
+                      <pre className="whitespace-pre-wrap text-base font-medium m-0">
+                        AI 诊断结果：
+                        {loading ? (
+                          <span className="text-[#00C6FF] animate-pulse">
+                            加载中，预计需要 25-50 秒，请耐心等待...
+                          </span>
+                        ) : (
+                          result
+                        )}
+                      </pre>
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* 高怠速检测面板 */}
               {modalStatus === "highIdleThrottle" && (
@@ -2443,22 +2513,6 @@ const InspectionList = () => {
               >
                 返回
               </button>
-            )}
-            {afterDetectionCountdown === 0 && (
-              <div className="flex items-center space-x-4 flex-grow">
-                <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
-                  <pre className="whitespace-pre-wrap text-base font-medium m-0">
-                    AI 诊断结果：
-                    {loading ? (
-                      <span className="text-[#00C6FF] animate-pulse">
-                        加载中，预计需要 25-50 秒，请耐心等待...
-                      </span>
-                    ) : (
-                      result
-                    )}
-                  </pre>
-                </div>
-              </div>
             )}
           </div>
         </div>
