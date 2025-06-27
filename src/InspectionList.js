@@ -1325,19 +1325,17 @@ const InspectionList = () => {
   );
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <div className="flex flex-col h-screen bg-[#080532] text-white">
       {/* 顶部背景 */}
-      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full"></div>
+      <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-white shadow-md rounded-lg p-10 w-[480px] max-h-[80vh] overflow-y-auto">
-          <h2 className="text-center text-2xl font-bold text-gray-900 mb-8">
-            检测信息
-          </h2>
+        <div className="bg-[#101040] shadow-lg rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
+          <h2 className="text-center text-2xl font-bold mb-8">检测信息</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
             <label
-              className="text-gray-700 text-base font-medium mb-1 self-center text-center w-full"
+              className="text-white text-base font-medium mb-1 self-center text-center w-full"
               htmlFor="plate-input"
               style={{ whiteSpace: "nowrap" }}
             >
@@ -1356,16 +1354,16 @@ const InspectionList = () => {
                 // 延迟关闭下拉，防止点击选项时被关闭
                 setTimeout(() => setShowDropdown(false), 200);
               }}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full px-4 py-2 border border-[#4c4cff] rounded-md bg-transparent text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400"
               autoComplete="off"
               placeholder="输入车牌号关键字"
             />
             {showDropdown && filteredPlateOptions.length > 0 && (
-              <ul className="absolute z-10 top-full left-0 right-0 max-h-48 overflow-y-auto border border-gray-300 bg-white rounded-b-lg shadow-md">
+              <ul className="absolute z-10 top-full left-0 right-0 max-h-48 overflow-y-auto border border-[#4c4cff] bg-[#101040] rounded-b-md shadow-lg">
                 {filteredPlateOptions.map(({ plate, plateColor }, index) => (
                   <li
                     key={`${plate}-${plateColor}-${index}`}
-                    className="px-4 py-2 cursor-pointer hover:bg-blue-100"
+                    className="px-4 py-2 cursor-pointer hover:bg-blue-600"
                     onMouseDown={() => {
                       setSelectedPlate(plate);
                       setShowDropdown(false);
@@ -1384,8 +1382,8 @@ const InspectionList = () => {
             <button
               className={`px-6 py-2 rounded-t-lg font-semibold text-base ${
                 selectedTab === "before"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-700"
+                  ? "bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
+                  : "bg-[#101040] text-white"
               }`}
               onClick={() => handleTabChange("before")}
             >
@@ -1394,8 +1392,8 @@ const InspectionList = () => {
             <button
               className={`px-6 py-2 rounded-t-lg font-semibold text-base ml-2 ${
                 selectedTab === "after"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-700"
+                  ? "bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
+                  : "bg-[#101040] text-white"
               }`}
               onClick={() => handleTabChange("after")}
             >
@@ -1403,7 +1401,7 @@ const InspectionList = () => {
             </button>
           </div>
           {/* tab 内容 */}
-          <div className="bg-gray-50 border border-gray-200 rounded-b-lg p-6">
+          <div className="bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
             {selectedTab === "before"
               ? renderFields(fieldsBefore, "before")
               : renderFields(fieldsAfter, "after")}
