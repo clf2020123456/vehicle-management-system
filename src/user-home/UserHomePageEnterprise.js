@@ -36,14 +36,14 @@ const UserHomePageEnterprise = () => {
             </span>
           </button>
 
-          {/* 2. 尾气检测 */}
+          {/* 2. AI尾气检测 */}
           <button
             className="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFCB52] to-[#FFB200] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
             onClick={() => navigate("/inspection-list")}
           >
             <FaHeartbeat size={36} className="mb-2" />
             <span className="text-base font-medium whitespace-nowrap">
-              尾气检测
+              AI尾气检测
             </span>
           </button>
 
