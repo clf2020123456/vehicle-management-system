@@ -163,13 +163,13 @@ function RepairLevelRegister(props) {
   ) {
     return React.createElement(
       "div",
-      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      { className: "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2" },
       [
         React.createElement(
           "label",
           {
             key: "label",
-            className: "w-28 text-gray-600 text-base",
+            className: "w-28 text-white text-base",
             htmlFor: name,
           },
           label
@@ -183,7 +183,7 @@ function RepairLevelRegister(props) {
           onChange: handleChange,
           placeholder,
           className:
-            "w-full px-4 py-2 text-gray-700 focus:outline-none bg-transparent",
+            "w-full px-4 py-2 text-white focus:outline-none bg-transparent",
           ...extraProps,
         }),
       ]
@@ -193,20 +193,20 @@ function RepairLevelRegister(props) {
   function renderPlateInput() {
     return React.createElement(
       "div",
-      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      { className: "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2" },
       [
         React.createElement(
           "label",
           {
             key: "label",
-            className: "w-28 text-gray-600 text-base flex items-center",
+            className: "w-28 text-white text-base flex items-center mr-4",
             htmlFor: "plateFirstChar",
           },
           [
             "车牌号",
             React.createElement(
               "span",
-              { key: "required", className: "text-red-600 ml-1" },
+              { key: "required", className: "text-red-400 ml-1" },
               "*"
             ),
           ]
@@ -220,7 +220,7 @@ function RepairLevelRegister(props) {
             value: form.plateFirstChar,
             onChange: handleChange,
             className:
-              "px-4 py-2 text-gray-700 h-[45px] bg-transparent border border-gray-300 rounded-l-md focus:outline-none",
+              "px-4 py-2 text-white h-[45px] bg-transparent border border-[#4c4cff] rounded-l-md focus:outline-none",
           },
           [
             React.createElement("option", { key: "", value: "" }, "请选择"),
@@ -240,7 +240,7 @@ function RepairLevelRegister(props) {
           pattern: "^[A-Z0-9]{1,7}$",
           title: "请输入车牌号剩余部分，支持字母和数字，长度1-7",
           className:
-            "w-full px-4 py-2 h-[45px] text-gray-700 focus:outline-none bg-transparent rounded-r-md border border-l-0 border-gray-300",
+            "w-full px-4 py-2 h-[45px] text-white focus:outline-none bg-transparent rounded-r-md border border-l-0 border-[#4c4cff]",
           style: { maxWidth: "200px" },
         }),
       ]
@@ -250,19 +250,19 @@ function RepairLevelRegister(props) {
   function renderEnergyType() {
     return React.createElement(
       "div",
-      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-4" },
+      { className: "flex items-center border-b-2 border-[#4c4cff] py-2 mb-4" },
       [
         React.createElement(
           "label",
           {
             key: "label",
-            className: "w-28 text-gray-600 text-base flex items-center",
+            className: "w-28 text-white text-base flex items-center",
           },
           [
             "能源类型",
             React.createElement(
               "span",
-              { key: "required", className: "text-red-600 ml-1" },
+              { key: "required", className: "text-red-400 ml-1" },
               "*"
             ),
           ]
@@ -273,7 +273,7 @@ function RepairLevelRegister(props) {
           ["汽油车", "柴油车", "天然气车"].map((type) =>
             React.createElement(
               "label",
-              { key: type, className: "flex items-center text-gray-700" },
+              { key: type, className: "flex items-center text-white" },
               [
                 React.createElement("input", {
                   key: "radio",
@@ -296,13 +296,13 @@ function RepairLevelRegister(props) {
   function renderLocationSelect() {
     return React.createElement(
       "div",
-      { className: "flex items-center border-b-2 border-gray-200 py-2 mb-2" },
+      { className: "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2" },
       [
         React.createElement(
           "label",
           {
             key: "label",
-            className: "w-28 text-gray-600 text-base",
+            className: "w-28 text-white text-base",
             htmlFor: "location",
           },
           "车辆所在地"
@@ -322,11 +322,12 @@ function RepairLevelRegister(props) {
 
   return React.createElement(
     "div",
-    { className: "flex flex-col h-screen bg-gray-50" },
+    { className: "flex flex-col h-screen bg-[#080532] text-white" },
     [
       React.createElement("div", {
         key: "topbg",
-        className: "bg-gradient-to-r from-blue-500 to-teal-500 h-[40%] w-full",
+        className:
+          "bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full",
       }),
       React.createElement(
         "div",
@@ -339,14 +340,15 @@ function RepairLevelRegister(props) {
           "form",
           {
             onSubmit: handleSubmit,
-            className: "bg-white shadow-md rounded-lg p-10 w-[800px]",
+            className:
+              "bg-transparent shadow-md rounded-2xl p-10 w-[800px] border border-[#4c4cff]",
           },
           [
             React.createElement(
               "h2",
               {
                 key: "title",
-                className: "text-center text-3xl font-bold text-gray-900 mb-8",
+                className: "text-center text-3xl font-bold text-white mb-8",
               },
               "维修登记"
             ),
@@ -361,14 +363,14 @@ function RepairLevelRegister(props) {
                   {
                     key: "plateColor",
                     className:
-                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                      "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2",
                   },
                   [
                     React.createElement(
                       "label",
                       {
                         key: "label",
-                        className: "w-28 text-gray-600 text-base",
+                        className: "w-28 text-white text-base",
                         htmlFor: "plateColor",
                       },
                       "车牌颜色"
@@ -386,7 +388,7 @@ function RepairLevelRegister(props) {
                             {
                               key: color,
                               className:
-                                "flex items-center text-gray-700 whitespace-nowrap",
+                                "flex items-center text-white whitespace-nowrap",
                             },
                             [
                               React.createElement("input", {
@@ -459,7 +461,7 @@ function RepairLevelRegister(props) {
                   "div",
                   {
                     className:
-                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                      "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2",
                   },
                   [
                     React.createElement(
@@ -467,13 +469,13 @@ function RepairLevelRegister(props) {
                       {
                         key: "label",
                         className:
-                          "w-28 text-gray-600 text-base flex items-center",
+                          "w-28 text-white text-base flex items-center",
                       },
                       [
                         "驱动类型",
                         React.createElement(
                           "span",
-                          { key: "required", className: "text-red-600 ml-1" },
+                          { key: "required", className: "text-red-400 ml-1" },
                           "*"
                         ),
                       ]
@@ -486,7 +488,7 @@ function RepairLevelRegister(props) {
                           "label",
                           {
                             key: type,
-                            className: "flex items-center text-gray-700",
+                            className: "flex items-center text-white",
                           },
                           [
                             React.createElement("input", {
@@ -510,7 +512,7 @@ function RepairLevelRegister(props) {
                   "div",
                   {
                     className:
-                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                      "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2",
                   },
                   [
                     React.createElement(
@@ -518,13 +520,13 @@ function RepairLevelRegister(props) {
                       {
                         key: "label",
                         className:
-                          "w-28 text-gray-600 text-base flex items-center",
+                          "w-28 text-white text-base flex items-center",
                       },
                       [
                         "排放标准",
                         React.createElement(
                           "span",
-                          { key: "required", className: "text-red-600 ml-1" },
+                          { key: "required", className: "text-red-400 ml-1" },
                           "*"
                         ),
                       ]
@@ -537,7 +539,7 @@ function RepairLevelRegister(props) {
                           "label",
                           {
                             key: type,
-                            className: "flex items-center text-gray-700",
+                            className: "flex items-center text-white",
                           },
                           [
                             React.createElement("input", {
@@ -563,7 +565,7 @@ function RepairLevelRegister(props) {
             form.plateColor.trim() === ""
               ? React.createElement(
                   "div",
-                  { key: "errorMsg", className: "text-red-600 mt-2" },
+                  { key: "errorMsg", className: "text-red-400 mt-2" },
                   "请填写所有必填项"
                 )
               : null,
@@ -578,7 +580,7 @@ function RepairLevelRegister(props) {
                     type: "button",
                     onClick: handleBack,
                     className:
-                      "w-1/2 bg-gray-300 text-gray-700 py-3 rounded-lg hover:bg-gray-400 transition-all duration-300",
+                      "w-1/2 bg-gradient-to-r from-[#4FD1C5] to-[#319795] text-white py-3 rounded-lg hover:brightness-110 transition-all duration-300",
                   },
                   "返回"
                 ),
@@ -588,7 +590,7 @@ function RepairLevelRegister(props) {
                     key: "save",
                     type: "submit",
                     className:
-                      "w-1/2 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-all duration-300",
+                      "w-1/2 bg-gradient-to-r from-[#00C6FF] to-[#0072FF] text-white py-3 rounded-lg hover:brightness-110 transition-all duration-300",
                   },
                   "保存"
                 ),
