@@ -1791,7 +1791,6 @@ const InspectionList = () => {
 
                       // 新增：显示设备进入自检模式的提示
                       setModalStatus("selfCheckMode");
-                      setCountdown(10);
 
                       // 先释放已有的 reader 和 writer，避免重复锁定
                       await releaseReader();
@@ -1891,6 +1890,11 @@ const InspectionList = () => {
 
                       try {
                         setModalStatus("preheat");
+                        setCountdown(10);
+
+                        setTimeout(() => {
+                          setModalStatus("pumpOpening");
+                        }, 10000);
 
                         // 1. 发送 0x14，等待 0x48 或 0x57，
                         const writer = await getWriter();
@@ -1945,9 +1949,6 @@ const InspectionList = () => {
 
                         // 3. 发送 0x01
                         const w3 = await getWriter();
-
-                        // 新增：发送0x01时显示“进行开泵”页面
-                        setModalStatus("pumpOpening");
 
                         let response01Byte = await sendAndWaitForResponse(
                           w3,
