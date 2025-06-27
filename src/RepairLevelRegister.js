@@ -20,6 +20,7 @@ function RepairLevelRegister(props) {
     mileage: "",
     energyType: "汽油车",
     driveType: "",
+    emissionStandard: "",
     maxWeight: "",
     firstRegisterDate: "",
     engineDisplacement: "",
@@ -494,6 +495,57 @@ function RepairLevelRegister(props) {
                               name: "driveType",
                               value: type,
                               checked: form.driveType === type,
+                              onChange: handleChange,
+                              className: "mr-1",
+                            }),
+                            type,
+                          ]
+                        )
+                      )
+                    ),
+                  ]
+                )
+              : form.energyType === "柴油车"
+              ? React.createElement(
+                  "div",
+                  {
+                    className:
+                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                  },
+                  [
+                    React.createElement(
+                      "label",
+                      {
+                        key: "label",
+                        className:
+                          "w-28 text-gray-600 text-base flex items-center",
+                      },
+                      [
+                        "排放标准",
+                        React.createElement(
+                          "span",
+                          { key: "required", className: "text-red-600 ml-1" },
+                          "*"
+                        ),
+                      ]
+                    ),
+                    React.createElement(
+                      "div",
+                      { key: "radios", className: "flex gap-4" },
+                      ["国三", "国四", "国五", "国六"].map((type) =>
+                        React.createElement(
+                          "label",
+                          {
+                            key: type,
+                            className: "flex items-center text-gray-700",
+                          },
+                          [
+                            React.createElement("input", {
+                              key: "radio",
+                              type: "radio",
+                              name: "emissionStandard",
+                              value: type,
+                              checked: form.emissionStandard === type,
                               onChange: handleChange,
                               className: "mr-1",
                             }),
