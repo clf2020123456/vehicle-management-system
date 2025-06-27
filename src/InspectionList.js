@@ -1661,7 +1661,7 @@ const InspectionList = () => {
                   ? window.history.back()
                   : (window.location.href = "/")
               }
-              className="px-8 py-3 bg-white border border-[#4c4cff] text-[#4c4cff] rounded-xl font-semibold hover:bg-[#4c4cff] hover:text-white transition duration-300 flex-shrink-0"
+              className="px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white rounded-xl font-semibold hover:bg-white  transition duration-300 flex-shrink-0"
             >
               返回
             </button>
