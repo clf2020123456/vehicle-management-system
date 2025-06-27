@@ -770,33 +770,32 @@ function App() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
-      {/* 顶部渐变背景 */}
-      <div className="bg-gradient-to-r from-blue-500 to-teal-500 h-[32vh] w-full"></div>
-      {/* 主体内容卡片 */}
+    <div className="flex flex-col h-screen bg-[#080532] text-white">
+      {/* 顶部背景 */}
+      <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
+      {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="bg-white shadow-md rounded-lg p-8">
+        <div className="bg-[#101040] border border-[#4c4cff] rounded-2xl p-8 shadow-lg">
           {/* 返回按钮 */}
-
           <button
             onClick={handleBack}
-            className="mb-3 px-5 py-2 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200"
+            className="mb-3 px-5 py-2 bg-[#080532] border border-[#4c4cff] text-white rounded-lg font-medium hover:bg-[#4c4cff] transition-all duration-200"
             style={{ alignSelf: "flex-start" }}
           >
             返回
           </button>
           <header className="text-center mb-4">
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">
+            <h1 className="text-2xl font-bold text-white mb-1">
               你好，我是AI车检专家。
             </h1>
-            <p className="text-gray-500 text-base mb-2">
+            <p className="text-[#a0a0a0] text-base mb-2">
               请输入车辆尾气检测数据，AI将为你诊断结果。
             </p>
           </header>
           {/* 车牌选择模块 */}
           <div className="mb-4 flex flex-row items-center justify-center space-x-4">
             <label
-              className="text-gray-700 text-base font-medium"
+              className="text-white text-base font-medium"
               htmlFor="plate-select"
               style={{ whiteSpace: "nowrap" }}
             >
@@ -806,17 +805,21 @@ function App() {
               id="plate-select"
               value={selectedPlate}
               onChange={handlePlateChange}
-              className="w-60 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-60 px-4 py-2 border border-[#4c4cff] rounded-lg bg-transparent text-white focus:outline-none focus:ring-2 focus:ring-[#4c4cff]"
             >
               {plateOptions.map((option) => (
-                <option key={option.value} value={option.value}>
+                <option
+                  key={option.value}
+                  value={option.value}
+                  className="text-black"
+                >
                   {option.label}
                 </option>
               ))}
             </select>
           </div>
           {repairLevelDetails && (
-            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-900">
+            <div className="mb-4 p-4 bg-[#101040] border border-[#4c4cff] rounded-lg text-white">
               <h3 className="text-lg font-semibold mb-2">车辆登记信息</h3>
               <p>
                 登记时间:{" "}
@@ -849,12 +852,12 @@ function App() {
             ].map((section) => (
               <section
                 key={section.prefix}
-                className="bg-gray-50 border border-gray-200 rounded-lg p-6 shadow-sm"
+                className="bg-[#101040] border border-[#4c4cff] rounded-lg p-6 shadow-sm"
               >
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">
+                <h2 className="text-xl font-semibold text-white mb-2">
                   {section.title}
                 </h2>
-                <p className="text-gray-500 text-sm mb-4">
+                <p className="text-[#a0a0a0] text-sm mb-4">
                   {section.description}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -865,7 +868,7 @@ function App() {
                       value={section.inputs[key]}
                       onChange={handleInputChange(section.prefix)}
                       placeholder={`${key} (${descriptions[key]})`}
-                      className="bg-white border-b-2 border-gray-200 text-gray-700 px-4 py-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-300"
+                      className="bg-transparent border-b-2 border-[#4c4cff] text-white px-4 py-3 rounded focus:outline-none focus:ring-2 focus:ring-[#4c4cff]"
                     />
                   ))}
                 </div>
@@ -877,7 +880,7 @@ function App() {
               className={`w-full py-3 rounded-lg transition-all duration-300 font-semibold text-lg shadow ${
                 loading
                   ? "bg-gray-400 cursor-not-allowed text-gray-200"
-                  : "bg-blue-600 hover:bg-blue-700 text-white"
+                  : "bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
               }`}
             >
               {loading ? (
@@ -917,14 +920,14 @@ function App() {
               className={`w-full py-3 rounded-lg mt-4 transition-all duration-300 font-semibold text-lg shadow ${
                 !result || downloading
                   ? "bg-gray-400 cursor-not-allowed text-gray-200"
-                  : "bg-sky-500 hover:bg-sky-600 text-white"
+                  : "bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white"
               }`}
               disabled={!result || downloading}
             >
               {downloading ? "正在生成PDF..." : "下载PDF诊断结果"}
             </button>
             <div
-              className={`bg-gray-50 border border-gray-200 rounded-lg p-4 mt-2 text-gray-400`}
+              className={`bg-[#101040] border border-[#4c4cff] rounded-lg p-4 mt-2 text-[#a0a0a0]`}
             >
               <pre className="whitespace-pre-wrap text-lg font-medium">
                 🧠 AI 诊断结果：{result || "——"}
