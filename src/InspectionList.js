@@ -28,7 +28,8 @@ const InspectionList = () => {
   const [deviceValueStep, setDeviceValueStep] = useState(""); // "", "viewing", "waitOBD"
   const [deviceValueCountdown, setDeviceValueCountdown] = useState(0);
   const [blowCountdown, setBlowCountdown] = useState(10);
-  // modal 状态
+  const [startedDetection, setStartedDetection] = useState(false);
+
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -1279,48 +1280,52 @@ const InspectionList = () => {
           {fields.plate}
         </div>
       </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">VIN：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.vin}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">发动机号：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.engine}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">车型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.model}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">年份：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.year}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">行驶里程：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.mileage}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">能源类型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.energy}
-        </div>
-      </div>
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">驱动类型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.drive}
-        </div>
-      </div>
+      {!startedDetection && (
+        <>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">VIN：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.vin}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">发动机号：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.engine}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">车型：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.model}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">年份：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.year}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">行驶里程：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.mileage}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">能源类型：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.energy}
+            </div>
+          </div>
+          <div className="flex items-center">
+            <label className="w-24 text-white font-medium">驱动类型：</label>
+            <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+              {fields.drive}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 
@@ -2129,6 +2134,7 @@ const InspectionList = () => {
                   alert("请选择车牌号后再开始检测");
                   return;
                 }
+                setStartedDetection(true);
                 try {
                   // 设置开始检测状态为true
 
