@@ -625,7 +625,6 @@ const InspectionList = () => {
   // 新增：自检倒计时状态
   const [selfCheckCountdown, setSelfCheckCountdown] = useState(0);
 
-  // 新增：modal显示状态，normal: 默认检测步骤，preheating: 预热状态，preheatDone: 预热完成，realTime: 实时检测模式，prepSafety: 检测准备与安全事项，checkConnection: 检查设备连接
   const [modalStatus, setModalStatus] = useState("normal");
 
   // 计时器引用，避免多次创建
@@ -1771,247 +1770,13 @@ const InspectionList = () => {
                 </div>
                 <div className="flex justify-center space-x-4">
                   <button
-                    onClick={async () => {
-                      if (!serialPort) {
-                        // 串口未打开，显示倒计时5秒后显示错误页面
-                        setCountdown(5);
-                        const countdownInterval = setInterval(() => {
-                          setCountdown((prev) => {
-                            if (prev <= 1) {
-                              clearInterval(countdownInterval);
-                              setCountdown(0);
+                    onClick={() => {
+                      setModalStatus("preheat");
+                      setCountdown(10);
 
-                              return 0;
-                            }
-                            return prev - 1;
-                          });
-                        }, 1000);
-                        return;
-                      }
-
-                      // 新增：显示设备进入自检模式的提示
-                      setModalStatus("selfCheckMode");
-
-                      // 先释放已有的 reader 和 writer，避免重复锁定
-                      await releaseReader();
-                      releaseWriter();
-
-                      const writer = await getWriter();
-                      const reader = getReader();
-
-                      if (!reader) {
-                        console.error("无法获取串口读取器");
-                        setCountdown(0);
-
-                        return;
-                      }
-
-                      // 辅助函数：发送数据并等待接收特定字节
-
-                      async function sendAndWaitForResponse(writer, sendByte) {
-                        await writer.write(new Uint8Array([sendByte]));
-                        console.log(
-                          `发送字节: 0x${sendByte
-                            .toString(16)
-                            .padStart(2, "0")}`
-                        );
-
-                        return new Promise((resolve, reject) => {
-                          let timeoutId = null;
-                          let received = false;
-
-                          // 设置超时，3秒未收到期望字节则拒绝
-                          timeoutId = setTimeout(() => {
-                            setCountdown(0);
-
-                            resolve(null);
-                          }, 3000);
-
-                          (async () => {
-                            try {
-                              while (true) {
-                                if (!reader) {
-                                  reject(new Error("读取器不存在"));
-                                  break;
-                                }
-                                const { value, done } = await reader.read();
-                                if (done) {
-                                  reject(new Error("读取结束"));
-                                  break;
-                                }
-                                if (value && value.length > 0) {
-                                  console.log("串口收到数据:", value);
-                                  for (let i = 0; i < value.length; i++) {
-                                    const byte = value[i];
-                                    if (byte === 0x15) {
-                                      console.log("串口收到特殊字节 0x15");
-                                      clearTimeout(timeoutId);
-                                      // 根据不同的命令来显示不同的错误页面
-                                      if (sendByte === 0x0e) {
-                                        // 发送 0x0E 时收到 0x15，显示“调零失败”页面
-                                        setCountdown(0);
-                                        setModalStatus("zeroingFailed"); // 设置为"调零失败"
-                                      } else if (sendByte === 0x01) {
-                                        // 发送 0x01 时收到 0x15，显示“打开泵失败”页面
-                                        setCountdown(0);
-                                        setModalStatus("pumpOpenFailed"); // 设置为"打开泵失败"
-                                      }
-                                      return;
-                                    } else if (
-                                      (sendByte === 0x14 &&
-                                        (byte === 0x48 || byte === 0x57)) ||
-                                      byte === 0x06
-                                    ) {
-                                      console.log(
-                                        `串口收到特殊字节 ${
-                                          byte === 0x06
-                                            ? "0x06"
-                                            : byte === 0x48
-                                            ? "0x48"
-                                            : "0x57"
-                                        }`
-                                      );
-                                      received = true;
-                                      clearTimeout(timeoutId);
-                                      resolve(byte); // 返回正常的响应
-                                      return;
-                                    }
-                                  }
-                                }
-                              }
-                            } catch (error) {
-                              console.error("读取串口数据失败:", error);
-                              clearTimeout(timeoutId);
-                              reject(error);
-                            }
-                          })();
-                        });
-                      }
-
-                      try {
-                        setModalStatus("preheat");
-                        setCountdown(10);
-
-                        setTimeout(() => {
-                          setModalStatus("pumpOpening");
-                        }, 10000);
-
-                        // 1. 发送 0x14，等待 0x48 或 0x57，
-                        const writer = await getWriter();
-                        let responseByte = await sendAndWaitForResponse(
-                          writer,
-                          0x14
-                        );
-
-                        let retryCount = 0;
-                        const maxRetries = 25;
-                        while (
-                          (responseByte === 0x48 || responseByte === null) &&
-                          retryCount < maxRetries
-                        ) {
-                          retryCount++;
-                          setModalStatus("preheating"); // 弹“预热中”
-
-                          await new Promise((r) => setTimeout(r, 1000));
-
-                          const newWriter = await getWriter();
-                          if (
-                            !newWriter ||
-                            typeof newWriter.write !== "function"
-                          ) {
-                            throw new Error("获取 writer 失败");
-                          }
-                          if (responseByte === 0x57) {
-                            setModalStatus("");
-                            break; // 收到0x57，停止发送0x14
-                          }
-                          responseByte = await sendAndWaitForResponse(
-                            newWriter,
-                            0x14
-                          ); // ⭐
-                        }
-
-                        /* ---------- 关键新增：若未拿到 0x57，直接退出 ---------- */
-                        if (responseByte !== 0x57) {
-                          // 仍旧是 0x48 或超时
-                          setModalStatus("preheatFailed"); // 弹“预热失败”
-                          return; // ❌ 后面的 0x0E/0x01/0x03 不会执行
-                        }
-                        /* ---------- 真正拿到 0x57，继续后续步骤 ---------- */
-
-                        // 2. 发送 0x0E
-                        const w2 = await getWriter();
-                        await sendAndWaitForResponse(w2, 0x0e); // ⭐ 传 writer
-
-                        await new Promise((resolve) =>
-                          setTimeout(resolve, 12000)
-                        );
-
-                        // 3. 发送 0x01
-                        const w3 = await getWriter();
-
-                        let response01Byte = await sendAndWaitForResponse(
-                          w3,
-                          0x01
-                        ); // ⭐ 传 writer
-
-                        if (response01Byte == 0x06) {
-                          setModalStatus("preheat01Success"); // 弹“预热失败”
-                        } else if (response01Byte == 0x15) {
-                          setModalStatus("preheat01Failed"); // 弹“预热失败”
-                        }
-
-                        await new Promise((resolve) =>
-                          setTimeout(resolve, 3000)
-                        );
-
-                        // 4. 发送 0x03
-                        const w4 = await getWriter();
-                        await w4.write(Uint8Array.of(0x03));
-                        console.log("发送字节: 0x03");
-
-                        // 等待接收以0x06开头的19字节数据
-                        const expectedLength = 19;
-                        let receivedBytes = [];
-                        while (receivedBytes.length < expectedLength) {
-                          const { value, done } = await reader.read();
-                          if (done) {
-                            throw new Error("读取结束");
-                          }
-                          if (value && value.length > 0) {
-                            console.log("串口收到数据:", value);
-                            for (let i = 0; i < value.length; i++) {
-                              receivedBytes.push(value[i]);
-                              if (
-                                receivedBytes.length === 1 &&
-                                receivedBytes[0] !== 0x06
-                              ) {
-                                throw new Error("数据开头不是0x06");
-                              }
-                              if (receivedBytes.length === expectedLength) {
-                                break;
-                              }
-                            }
-                          }
-                        }
-                        if (
-                          receivedBytes.length === expectedLength &&
-                          receivedBytes[0] === 0x06
-                        ) {
-                          const parsed = parseInspectionData(receivedBytes);
-                          if (phase === "highIdle") {
-                            setHighIdleData(parsed);
-                          } else if (phase === "lowIdle") {
-                            setLowIdleData(parsed);
-                          }
-                          console.log("已保存检测数据：", parsed);
-                        }
-                        setCountdown(0);
-                        setModalStatus("confirmNextStep");
-                      } catch (error) {
-                        console.error("串口通信异常:", error);
-                        setCountdown(0);
-                      }
+                      setTimeout(() => {
+                        setModalStatus("pumpOpening");
+                      }, 10000);
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
@@ -2190,10 +1955,10 @@ const InspectionList = () => {
                   ) {
                     if (energy === "汽油车") {
                       // 汽油车发送数据 02 到串口
-                      const writer = port.writable.getWriter();
-                      const data = new Uint8Array([0x02]);
-                      await writer.write(data);
-                      writer.releaseLock();
+                      //     const writer = port.writable.getWriter();
+                      //     const data = new Uint8Array([0x02]);
+                      //     await writer.write(data);
+                      //     writer.releaseLock();
 
                       setShowModal(true);
                       setModalStatus("prepSafety");
