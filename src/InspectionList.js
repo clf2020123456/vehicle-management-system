@@ -643,8 +643,8 @@ const InspectionList = () => {
         setDeviceSelfCheckCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
-            // 倒计时结束后自动关闭modal或切换状态
-            setModalStatus("normal");
+            // 倒计时结束后切换modalStatus为SelfInspectionCompleted
+            setModalStatus("SelfInspectionCompleted");
             return 0;
           }
           return prev - 1;
@@ -1616,8 +1616,8 @@ const InspectionList = () => {
                   <div className="flex justify-center">
                     <button
                       onClick={() => {
-                        // 这里可以添加下一步按钮的逻辑处理
-                        setModalStatus("normal");
+                        // 点击下一步后进入insertSamplingGunConfirm状态
+                        setModalStatus("insertSamplingGunConfirm");
                       }}
                       className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
