@@ -32,7 +32,14 @@ const InspectionList = () => {
   const [afterDetectionCountdown, setAfterDetectionCountdown] = useState(60);
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-
+  const [selfInspectData, setSelfInspectData] = useState({
+    CO: "--",
+    HC: "--",
+    NO: "--",
+    CO2: "--",
+    O2: "--",
+    λ: "--",
+  });
   // 新增：下拉提示显示控制
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -695,6 +702,51 @@ const InspectionList = () => {
     }
     // eslint-disable-next-line
   }, [modalStatus]);
+  // 单独处理 SelfInspection 模式下每秒发 0x03 并读一次包
+  useEffect(() => {
+    if (modalStatus !== "SelfInspection" || !serialPort) return;
+
+    const id = setInterval(async () => {
+      let reader;
+      try {
+        // 发包
+        const writer = await getWriter();
+        await writer.write(new Uint8Array([0x03]));
+        releaseWriter();
+
+        // 用统一的 getReader/releaseReader
+        reader = getReader();
+        const { value, done } = await reader.read();
+        if (!done && value && value.length >= 19) {
+          const start = value.indexOf(0x06);
+          if (start >= 0 && value.length - start >= 19) {
+            const packet = value.slice(start, start + 19);
+            const parsed = parseInspectionData(packet);
+            console.log("SelfInspection parsed =", parsed);
+            setSelfInspectData({
+              CO: parsed.CO.toFixed(2),
+              HC: parsed.HC.toFixed(2),
+              NO: parsed.NO.toFixed(2),
+              CO2: parsed.CO2.toFixed(2),
+              O2: parsed.O2.toFixed(2),
+              λ: parsed.lambda.toFixed(2),
+            });
+          }
+        }
+      } catch (err) {
+        console.error("SelfInspection 读取或解析数据失败", err);
+      } finally {
+        // 一定释放
+        await releaseReader();
+      }
+    }, 1000);
+
+    return () => {
+      clearInterval(id);
+      // 离开自检要再释放一次
+      releaseReader();
+    };
+  }, [modalStatus, serialPort]);
 
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
@@ -718,24 +770,6 @@ const InspectionList = () => {
           console.error("发送 0x03 失败：", e);
         }
       }, 1000);
-    }
-
-    // 新增：modalStatus === "SelfInspection" 时每秒发送0x03命令
-    if (serialPort && modalStatus === "SelfInspection") {
-      const selfInspectionInterval = setInterval(async () => {
-        try {
-          const writer = await serialPort.writable.getWriter();
-          await writer.write(new Uint8Array([0x03]));
-          writer.releaseLock();
-        } catch (e) {
-          console.error("SelfInspection状态发送0x03失败：", e);
-        }
-      }, 1000);
-
-      // 清理函数，防止内存泄漏
-      return () => {
-        clearInterval(selfInspectionInterval);
-      };
     }
 
     // 原来的倒计时触发采集逻辑保持不变
@@ -1176,12 +1210,12 @@ const InspectionList = () => {
         setHighIdleData(averageData);
         setHighIdleAllData(allParsedData);
         setHighInputs({
-          CO: averageData.CO.toFixed(4),
-          HC: averageData.HC.toFixed(4),
-          NO: averageData.NO.toFixed(4),
-          CO2: averageData.CO2.toFixed(4),
-          O2: averageData.O2.toFixed(4),
-          λ: averageData.lambda.toFixed(4),
+          CO: averageData.CO.toFixed(2),
+          HC: averageData.HC.toFixed(2),
+          NO: averageData.NO.toFixed(2),
+          CO2: averageData.CO2.toFixed(2),
+          O2: averageData.O2.toFixed(2),
+          λ: averageData.lambda.toFixed(2),
         });
         setHighIdleDataReady(true); // 设置高怠速数据采集完成标志
         console.log("保存高怠速所有组数据:", allParsedData);
@@ -1189,12 +1223,12 @@ const InspectionList = () => {
         setLowIdleData(averageData);
         setLowIdleAllData(allParsedData);
         setLowInputs({
-          CO: averageData.CO.toFixed(4),
-          HC: averageData.HC.toFixed(4),
-          NO: averageData.NO.toFixed(4),
-          CO2: averageData.CO2.toFixed(4),
-          O2: averageData.O2.toFixed(4),
-          λ: averageData.lambda.toFixed(4),
+          CO: averageData.CO.toFixed(2),
+          HC: averageData.HC.toFixed(2),
+          NO: averageData.NO.toFixed(2),
+          CO2: averageData.CO2.toFixed(2),
+          O2: averageData.O2.toFixed(2),
+          λ: averageData.lambda.toFixed(2),
         });
         setLowIdleDataReady(true); // 设置低怠速数据采集完成标志
         console.log("保存低怠速所有组数据:", allParsedData);
@@ -1644,8 +1678,17 @@ const InspectionList = () => {
                     {deviceSelfCheckCountdown}
                   </div>
                   <div className="text-center">请等待自检完成...</div>
+                  <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
+                    <div>CO：{selfInspectData.CO}</div>
+                    <div>HC：{selfInspectData.HC}</div>
+                    <div>NO：{selfInspectData.NO}</div>
+                    <div>CO₂：{selfInspectData.CO2}</div>
+                    <div>O₂：{selfInspectData.O2}</div>
+                    <div>λ：{selfInspectData.λ}</div>
+                  </div>
                 </>
               )}
+
               {modalStatus === "SelfInspectionCompleted" && (
                 <>
                   <h3 className="text-xl font-bold mb-4 text-center">
@@ -1821,12 +1864,25 @@ const InspectionList = () => {
                           } else {
                             console.warn("串口未打开，无法发送开泵命令");
                           }
+
+                          // 先重置自检倒计时和数据
+                          setDeviceSelfCheckCountdown(15);
+                          setSelfInspectData({
+                            CO: "--",
+                            HC: "--",
+                            NO: "--",
+                            CO2: "--",
+                            O2: "--",
+                            λ: "--",
+                          });
+                          // 再进入自检
                           setModalStatus("SelfInspection");
                         }}
                         className="px-6 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded hover:brightness-110 transition duration-300"
                       >
                         确认
                       </button>
+
                       <button
                         onClick={() => {
                           setModalStatus("normal");
@@ -2224,6 +2280,17 @@ const InspectionList = () => {
                         : ""}
                     </span>
                   </h3>
+                  {/* 如果是高怠速阶段，显示高怠速的排放数据 */}
+                  {modalStatus === "highIdleThrottle" && (
+                    <div className="grid grid-cols-2 gap-4 text-left text-sm">
+                      <div>CO：{highInputs.CO}</div>
+                      <div>HC：{highInputs.HC}</div>
+                      <div>NO：{highInputs.NO}</div>
+                      <div>CO₂：{highInputs.CO2}</div>
+                      <div>O₂：{highInputs.O2}</div>
+                      <div>λ：{highInputs.λ}</div>
+                    </div>
+                  )}
                   {/* 如果是低怠速阶段，额外显示排放数据 */}
                   {modalStatus === "releaseThrottleIdle" && (
                     <div className="grid grid-cols-2 gap-4 text-left text-sm">
