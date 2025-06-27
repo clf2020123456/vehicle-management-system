@@ -795,6 +795,7 @@ const InspectionList = () => {
       } else if (modalStatus === "prepareHighIdle") {
         setModalStatus("highIdleThrottle");
         setCountdown(30);
+        fetchInspectionDataAndSave("highIdle");
       }
     }
 
