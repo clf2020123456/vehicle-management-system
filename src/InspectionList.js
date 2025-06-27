@@ -1608,6 +1608,24 @@ const InspectionList = () => {
                   <div className="text-center">请等待自检完成...</div>
                 </>
               )}
+              {modalStatus === "SelfInspectionCompleted" && (
+                <>
+                  <h3 className="text-xl font-bold mb-4 text-center">
+                    Self-Inspection Completed
+                  </h3>
+                  <div className="flex justify-center">
+                    <button
+                      onClick={() => {
+                        // 这里可以添加下一步按钮的逻辑处理
+                        setModalStatus("normal");
+                      }}
+                      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      Next Step
+                    </button>
+                  </div>
+                </>
+              )}
               {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
               {deviceValueStep === "viewing" && (
                 <div className="flex flex-col items-center">
