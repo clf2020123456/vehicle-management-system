@@ -1274,50 +1274,50 @@ const InspectionList = () => {
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">车牌号：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">车牌号：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.plate}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">VIN：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">VIN：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.vin}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">发动机号：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">发动机号：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.engine}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">车型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">车型：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.model}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">年份：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">年份：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.year}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">行驶里程：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">行驶里程：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.mileage}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">能源类型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">能源类型：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.energy}
         </div>
       </div>
       <div className="flex items-center">
-        <label className="w-24 text-gray-700 font-medium">驱动类型：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-gray-700 select-none">
+        <label className="w-24 text-white font-medium">驱动类型：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
           {fields.drive}
         </div>
       </div>
@@ -1505,7 +1505,7 @@ const InspectionList = () => {
                   alert(userMessage);
                 }
               }}
-              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-200 flex-shrink-0"
+              className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300 flex-shrink-0"
             >
               开始检测
             </button>
@@ -1619,7 +1619,7 @@ const InspectionList = () => {
                   setDownloading(false);
                 }
               }}
-              className={`px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-all duration-200 ${
+              className={`px-4 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300 ${
                 result === "" || result === "--" || downloading
                   ? "opacity-50 cursor-not-allowed"
                   : ""
@@ -1661,16 +1661,16 @@ const InspectionList = () => {
                   ? window.history.back()
                   : (window.location.href = "/")
               }
-              className="px-8 py-3 bg-white border border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 flex-shrink-0"
+              className="px-8 py-3 bg-white border border-[#4c4cff] text-[#4c4cff] rounded-xl font-semibold hover:bg-[#4c4cff] hover:text-white transition duration-300 flex-shrink-0"
             >
               返回
             </button>
             <div className="flex items-center space-x-4 flex-grow">
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-700 w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
+              <div className="bg-[#101040] border border-[#4c4cff] rounded-xl p-4 text-white w-64 min-h-[160px] max-h-[800px] overflow-y-auto flex-grow">
                 <pre className="whitespace-pre-wrap text-base font-medium m-0">
                   AI 诊断结果：
                   {loading ? (
-                    <span className="text-blue-600 animate-pulse">
+                    <span className="text-[#00C6FF] animate-pulse">
                       加载中，预计需要 25-50 秒，请耐心等待...
                     </span>
                   ) : (
@@ -1694,7 +1694,7 @@ const InspectionList = () => {
                 : "倒计时"}
             </h3>
             <div className="text-6xl font-bold text-blue-600">{countdown}</div>
-            <div className="mt-4 text-gray-700">检测即将开始，请稍候...</div>
+            <div className="mt-4 text-white">检测即将开始，请稍候...</div>
           </div>
         </div>
       )}
@@ -1735,7 +1735,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     关闭
                   </button>
@@ -1777,7 +1777,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     关闭
                   </button>
@@ -1867,7 +1867,7 @@ const InspectionList = () => {
                   <div className="text-6xl font-bold text-blue-600">
                     {deviceValueCountdown > 0 ? deviceValueCountdown : null}
                   </div>
-                  <div className="mt-4 text-gray-700">正在读取设备数值...</div>
+                  <div className="mt-4 text-white">正在读取设备数值...</div>
                 </div>
               </div>
             )}
@@ -1878,7 +1878,7 @@ const InspectionList = () => {
                   <div className="text-6xl font-bold text-blue-600 mb-2">
                     {blowCountdown}
                   </div>
-                  <div className="mt-4 text-gray-700">请准备好进行吹拂...</div>
+                  <div className="mt-4 text-white">请准备好进行吹拂...</div>
                 </div>
               </div>
             )}
@@ -1949,7 +1949,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     确认
                   </button>
@@ -1977,7 +1977,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     确认
                   </button>
@@ -2001,7 +2001,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     关闭
                   </button>
@@ -2053,7 +2053,7 @@ const InspectionList = () => {
                 <h3 className="text-xl font-bold mb-4 text-center">
                   检测准备与安全事项
                 </h3>
-                <div className="mb-4 text-gray-700 whitespace-pre-line text-sm leading-relaxed">
+                <div className="mb-4 text-white whitespace-pre-line text-sm leading-relaxed">
                   1、发动机预热 (冷却液温度80°以上)
                   {"\n"}2、三元催化预热到工作温度
                   {"\n"}3、关闭空调，灯光等负载设备
@@ -2336,7 +2336,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     取消
                   </button>
@@ -2444,7 +2444,7 @@ const InspectionList = () => {
                       setShowModal(false);
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                   >
                     确认
                   </button>
@@ -2479,7 +2479,7 @@ const InspectionList = () => {
                   </div>
                 )}
                 {highIdleData && (
-                  <div className="mt-2 text-gray-700 text-sm text-left w-full px-4">
+                  <div className="mt-2 text-white text-sm text-left w-full px-4">
                     {/* 标题 */}
                     <div className="mb-1 font-medium">高怠速检测数据：</div>
 
@@ -2507,7 +2507,7 @@ const InspectionList = () => {
                   </div>
                 )}
                 {lowIdleData && (
-                  <div className="mt-2 text-gray-700 text-sm text-left w-full px-4">
+                  <div className="mt-2 text-white text-sm text-left w-full px-4">
                     {/* 标题 */}
                     <div className="mb-1 font-medium">低怠速检测数据：</div>
 
