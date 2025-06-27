@@ -1728,7 +1728,7 @@ const InspectionList = () => {
             )}
             {modalStatus === "preheat" && (
               <>
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600 h-[100px]">
+                <h3 className="text-xl font-bold mb-4 text-center text-green-600 ">
                   预热成功,准备调零中...
                 </h3>
               </>
@@ -2104,18 +2104,20 @@ const InspectionList = () => {
               </>
             )}
             {countdown > 0 && (
-              <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                <h3 className="text-2xl font-bold">
-                  {modalStatus === "highIdleThrottle"
-                    ? "高怠速倒计时"
-                    : modalStatus === "releaseThrottleIdle"
-                    ? "低怠速倒计时"
-                    : "倒计时"}
-                </h3>
-                <div className="text-6xl font-bold text-blue-600">
-                  {countdown}
+              <div className="flex items-center justify-center  ">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  <h3 className="text-2xl font-bold">
+                    {modalStatus === "highIdleThrottle"
+                      ? "高怠速倒计时"
+                      : modalStatus === "releaseThrottleIdle"
+                      ? "低怠速倒计时"
+                      : "倒计时"}
+                  </h3>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                  <div className="text-base">检测即将开始，请稍候...</div>
                 </div>
-                <div className="text-base">检测即将开始，请稍候...</div>
               </div>
             )}
           </div>
