@@ -1330,7 +1330,7 @@ const InspectionList = () => {
       <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="bg-[#101040] shadow-lg rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
+        <div className="  shadow-lg rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
           <h2 className="text-center text-2xl font-bold mb-8">检测信息</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
@@ -1509,151 +1509,147 @@ const InspectionList = () => {
             >
               开始检测
             </button>
-            <button
-              type="button"
-              onClick={async () => {
-                if (result === "" || result === "--" || downloading) return;
-                setDownloading(true);
-                try {
-                  let jsPDF;
+            {result !== "" && result !== "--" && !downloading && (
+              <button
+                type="button"
+                onClick={async () => {
+                  setDownloading(true);
                   try {
-                    jsPDF = (await import("jspdf")).jsPDF;
-                  } catch (e) {
-                    alert("未检测到 jsPDF 依赖，请先安装：npm install jspdf");
-                    setDownloading(false);
-                    return;
-                  }
+                    let jsPDF;
+                    try {
+                      jsPDF = (await import("jspdf")).jsPDF;
+                    } catch (e) {
+                      alert("未检测到 jsPDF 依赖，请先安装：npm install jspdf");
+                      setDownloading(false);
+                      return;
+                    }
 
-                  const doc = new jsPDF();
+                    const doc = new jsPDF();
 
-                  // 添加中文字体支持
-                  const fontUrl =
-                    "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
-                  const fontName = "NotoSansSC";
+                    // 添加中文字体支持
+                    const fontUrl =
+                      "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+                    const fontName = "NotoSansSC";
 
-                  // 读取字体文件为base64，缓存结果避免重复请求
-                  let cachedFontBase64 = null;
-                  const fetchFont = async () => {
-                    if (cachedFontBase64) return cachedFontBase64;
-                    const response = await fetch(fontUrl);
-                    const buffer = await response.arrayBuffer();
-                    const base64String = btoa(
-                      new Uint8Array(buffer).reduce(
-                        (data, byte) => data + String.fromCharCode(byte),
-                        ""
-                      )
+                    // 读取字体文件为base64，缓存结果避免重复请求
+                    let cachedFontBase64 = null;
+                    const fetchFont = async () => {
+                      if (cachedFontBase64) return cachedFontBase64;
+                      const response = await fetch(fontUrl);
+                      const buffer = await response.arrayBuffer();
+                      const base64String = btoa(
+                        new Uint8Array(buffer).reduce(
+                          (data, byte) => data + String.fromCharCode(byte),
+                          ""
+                        )
+                      );
+                      cachedFontBase64 = base64String;
+                      return base64String;
+                    };
+
+                    const fontBase64 = await fetchFont();
+
+                    doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+                    doc.addFont("NotoSansSC.ttf", fontName, "normal");
+                    doc.setFont(fontName);
+
+                    let y = 10;
+                    const pageHeight = doc.internal.pageSize.height || 297;
+                    const marginBottom = 20;
+
+                    doc.setFontSize(18);
+                    doc.text("AI 车辆诊断报告", 10, y);
+                    y += 12;
+
+                    doc.setFontSize(12);
+                    doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
+                    y += 8;
+
+                    // 生成高怠速雷达图
+                    const highRadarImg = await createRadarChart(
+                      highInputs,
+                      "高怠速输入"
                     );
-                    cachedFontBase64 = base64String;
-                    return base64String;
-                  };
+                    if (y + 90 > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+                    y += 95;
 
-                  const fontBase64 = await fetchFont();
+                    // 生成低怠速雷达图
+                    const lowRadarImg = await createRadarChart(
+                      lowInputs,
+                      "低怠速输入"
+                    );
+                    if (y + 90 > pageHeight - marginBottom) {
+                      doc.addPage();
+                      y = 10;
+                    }
+                    doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+                    y += 95;
 
-                  doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
-                  doc.addFont("NotoSansSC.ttf", fontName, "normal");
-                  doc.setFont(fontName);
-
-                  let y = 10;
-                  const pageHeight = doc.internal.pageSize.height || 297;
-                  const marginBottom = 20;
-
-                  doc.setFontSize(18);
-                  doc.text("AI 车辆诊断报告", 10, y);
-                  y += 12;
-
-                  doc.setFontSize(12);
-                  doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
-                  y += 8;
-
-                  // 生成高怠速雷达图
-                  const highRadarImg = await createRadarChart(
-                    highInputs,
-                    "高怠速输入"
-                  );
-                  if (y + 90 > pageHeight - marginBottom) {
-                    doc.addPage();
-                    y = 10;
-                  }
-                  doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
-                  y += 95;
-
-                  // 生成低怠速雷达图
-                  const lowRadarImg = await createRadarChart(
-                    lowInputs,
-                    "低怠速输入"
-                  );
-                  if (y + 90 > pageHeight - marginBottom) {
-                    doc.addPage();
-                    y = 10;
-                  }
-                  doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
-                  y += 95;
-
-                  if (y > pageHeight - marginBottom) {
-                    doc.addPage();
-                    y = 10;
-                  }
-                  doc.setFontSize(14);
-                  doc.text("AI 诊断结果：", 10, y);
-                  y += 8;
-                  doc.setFontSize(12);
-                  const lines = doc.splitTextToSize(result || "——", 180);
-                  lines.forEach((line) => {
                     if (y > pageHeight - marginBottom) {
                       doc.addPage();
                       y = 10;
                     }
-                    doc.text(line, 14, y);
-                    y += 7;
-                  });
+                    doc.setFontSize(14);
+                    doc.text("AI 诊断结果：", 10, y);
+                    y += 8;
+                    doc.setFontSize(12);
+                    const lines = doc.splitTextToSize(result || "——", 180);
+                    lines.forEach((line) => {
+                      if (y > pageHeight - marginBottom) {
+                        doc.addPage();
+                        y = 10;
+                      }
+                      doc.text(line, 14, y);
+                      y += 7;
+                    });
 
-                  doc.save(
-                    `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
-                      .toLocaleDateString()
-                      .replace(/\//g, "-")}.pdf`
-                  );
-                } catch (err) {
-                  alert("PDF 生成失败，请重试");
-                  console.error("PDF生成错误:", err);
-                } finally {
-                  setDownloading(false);
-                }
-              }}
-              className={`px-4 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300 ${
-                result === "" || result === "--" || downloading
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-              }`}
-              disabled={result === "" || result === "--" || downloading}
-            >
-              {loading || downloading ? (
-                <span className="inline-flex items-center space-x-2">
-                  <svg
-                    className="animate-spin h-5 w-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path>
-                  </svg>
-                  <span>生成中...</span>
-                </span>
-              ) : (
-                "下载PDF诊断结果"
-              )}
-            </button>
+                    doc.save(
+                      `AI诊断报告_${selectedPlate || "未选择"}_${new Date()
+                        .toLocaleDateString()
+                        .replace(/\//g, "-")}.pdf`
+                    );
+                  } catch (err) {
+                    alert("PDF 生成失败，请重试");
+                    console.error("PDF生成错误:", err);
+                  } finally {
+                    setDownloading(false);
+                  }
+                }}
+                className="px-4 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold shadow-lg hover:brightness-110 transition duration-300"
+              >
+                {loading || downloading ? (
+                  <span className="inline-flex items-center space-x-2">
+                    <svg
+                      className="animate-spin h-5 w-5 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                      ></path>
+                    </svg>
+                    <span>生成中...</span>
+                  </span>
+                ) : (
+                  "下载PDF诊断结果"
+                )}
+              </button>
+            )}
 
             <button
               onClick={() =>
