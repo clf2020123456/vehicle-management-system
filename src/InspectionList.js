@@ -1733,8 +1733,8 @@ const InspectionList = () => {
             )}
             {modalStatus === "preheat" && (
               <>
-                <h3 className="text-xl font-bold mb-4 text-center text-green-600 ">
-                  预热成功,准备调零中...
+                <h3 className="text-xl font-bold mb-4 text-center text-white ">
+                  将三元催化加热到正常工作温度（300度以上）
                 </h3>
               </>
             )}
@@ -1772,7 +1772,7 @@ const InspectionList = () => {
 
                       // 新增：显示设备进入自检模式的提示
                       setModalStatus("selfCheckMode");
-                      setCountdown(5);
+                      setCountdown(10);
 
                       // 先释放已有的 reader 和 writer，避免重复锁定
                       await releaseReader();
