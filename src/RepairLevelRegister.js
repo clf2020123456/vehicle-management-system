@@ -307,15 +307,20 @@ function RepairLevelRegister(props) {
           },
           "车辆所在地"
         ),
-        React.createElement(Cascader, {
-          key: "cascader",
-          options: transformedOptions,
-          onChange: onChange,
-          value: form.location,
-          changeOnSelect: false,
-          placeholder: "请选择省/市/区",
-          style: { width: "100%" },
-        }),
+        React.createElement("div", { style: { width: "100%" } }, [
+          // ✅ 控制宽度
+          React.createElement(Cascader, {
+            key: "cascader",
+            options: transformedOptions,
+            onChange: onChange,
+            value: form.location,
+            changeOnSelect: false,
+            placeholder: "请选择省/市/区",
+            className: "custom-cascader",
+            popupClassName: "dark-cascader-popup",
+            style: { width: "100%" }, // 保持和 div 一致
+          }),
+        ]),
       ]
     );
   }

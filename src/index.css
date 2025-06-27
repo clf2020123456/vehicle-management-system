@@ -15,3 +15,38 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+/* 修改 Cascader 下拉选项样式 */
+.dark-cascader-popup .ant-cascader-menu {
+  background-color: #080532 !important;
+  color: white;
+}
+
+.dark-cascader-popup .ant-cascader-menu-item {
+  color: white !important;
+}
+
+.dark-cascader-popup .ant-cascader-menu-item-active {
+  background-color: #4c4cff !important;
+  color: white !important;
+}
+/* 控制 Cascader 输入框背景、边框、文字颜色 */
+.custom-cascader .ant-select-selector {
+  background-color: transparent !important;
+  color: white !important;
+  border: 1px solid #4c4cff !important;
+  height: 42px !important;
+  padding-left: 12px !important;
+  display: flex;
+  align-items: center;
+}
+
+/* 控制 placeholder 的颜色 */
+.custom-cascader .ant-select-selection-placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 控制下拉箭头颜色 */
+.custom-cascader .ant-select-arrow {
+  color: white !important;
+}
