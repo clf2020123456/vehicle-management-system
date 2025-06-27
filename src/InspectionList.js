@@ -1466,9 +1466,9 @@ const InspectionList = () => {
                     onClick={() => {
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                    className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                   >
-                    关闭
+                    取消
                   </button>
                 </div>
               </>
@@ -1850,7 +1850,7 @@ const InspectionList = () => {
                     onClick={() => {
                       setModalStatus("normal");
                     }}
-                    className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                    className="px-4 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                   >
                     取消
                   </button>
