@@ -1944,13 +1944,19 @@ const InspectionList = () => {
                   </h3>
                 </div>
               )}
+              {/* 将三元催化加热到正常工作温度（300度以上） */}
               {modalStatus === "preheat" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-white ">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  <h3 className="text-xl font-bold text-white">
                     将三元催化加热到正常工作温度（300度以上）
                   </h3>
-                </>
+                  {/* 倒计时数字 */}
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown > 0 ? countdown : null}
+                  </div>
+                </div>
               )}
+
               {modalStatus === "prepSafety" && (
                 <>
                   <h3 className="text-xl font-bold mb-4 text-center">
@@ -1968,7 +1974,6 @@ const InspectionList = () => {
                       onClick={() => {
                         setModalStatus("preheat");
                         setCountdown(10);
-
                         setTimeout(() => {
                           setModalStatus("pumpOpening");
                         }, 10000);
@@ -2265,45 +2270,72 @@ const InspectionList = () => {
                     </button>
                   </div>
                 ))}
-              {countdown > 0 && (
+              {/* 高怠速检测面板 */}
+              {modalStatus === "highIdleThrottle" && (
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  {/* 标题 */}
                   <h3 className="text-2xl font-bold">
                     <span className="text-base text-white mt-2 text-center">
-                      {modalStatus === "highIdleThrottle"
-                        ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
-                        : modalStatus === "prepareLowIdle"
-                        ? "准备低怠速检测，倒计时15秒"
-                        : modalStatus === "releaseThrottleIdle"
-                        ? "低怠速检测中"
-                        : modalStatus === "prepareHighIdle"
-                        ? "请准备高怠速检测，根据不同车型将转速保持在2000~3500之间"
-                        : ""}
+                      高怠速检测中，根据不同车型将转速保持在2000~3500之间
                     </span>
                   </h3>
-                  {/* 如果是高怠速阶段，显示高怠速的排放数据 */}
-                  {modalStatus === "highIdleThrottle" && (
-                    <div className="grid grid-cols-2 gap-4 text-left text-sm">
-                      <div>CO：{highInputs.CO}</div>
-                      <div>HC：{highInputs.HC}</div>
-                      <div>NO：{highInputs.NO}</div>
-                      <div>CO₂：{highInputs.CO2}</div>
-                      <div>O₂：{highInputs.O2}</div>
-                      <div>λ：{highInputs.λ}</div>
-                    </div>
-                  )}
-                  {/* 如果是低怠速阶段，额外显示排放数据 */}
-                  {modalStatus === "releaseThrottleIdle" && (
-                    <div className="grid grid-cols-2 gap-4 text-left text-sm">
-                      <div>CO：{lowInputs.CO}</div>
-                      <div>HC：{lowInputs.HC}</div>
-                      <div>NO：{lowInputs.NO}</div>
-                      <div>CO₂：{lowInputs.CO2}</div>
-                      <div>O₂：{lowInputs.O2}</div>
-                      <div>λ：{lowInputs.λ}</div>
-                    </div>
-                  )}
-                  {/* 倒计时 */}
+                  <div className="grid grid-cols-2 gap-4 text-left text-sm">
+                    <div>CO：{highInputs.CO || "--"}</div>
+                    <div>HC：{highInputs.HC || "--"}</div>
+                    <div>NO：{highInputs.NO || "--"}</div>
+                    <div>CO₂：{highInputs.CO2 || "--"}</div>
+                    <div>O₂：{highInputs.O2 || "--"}</div>
+                    <div>λ：{highInputs.λ || "--"}</div>
+                  </div>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                </div>
+              )}
+
+              {/* 准备低怠速倒计时 */}
+              {modalStatus === "prepareLowIdle" && (
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  <h3 className="text-2xl font-bold">
+                    <span className="text-base text-white mt-2 text-center">
+                      准备低怠速检测，倒计时15秒
+                    </span>
+                  </h3>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                </div>
+              )}
+
+              {/* 低怠速检测面板 */}
+              {modalStatus === "releaseThrottleIdle" && (
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  <h3 className="text-2xl font-bold">
+                    <span className="text-base text-white mt-2 text-center">
+                      低怠速检测中
+                    </span>
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4 text-left text-sm">
+                    <div>CO：{lowInputs.CO || "--"}</div>
+                    <div>HC：{lowInputs.HC || "--"}</div>
+                    <div>NO：{lowInputs.NO || "--"}</div>
+                    <div>CO₂：{lowInputs.CO2 || "--"}</div>
+                    <div>O₂：{lowInputs.O2 || "--"}</div>
+                    <div>λ：{lowInputs.λ || "--"}</div>
+                  </div>
+                  <div className="text-6xl font-bold text-blue-600">
+                    {countdown}
+                  </div>
+                </div>
+              )}
+
+              {/* 准备高怠速倒计时 */}
+              {modalStatus === "prepareHighIdle" && (
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                  <h3 className="text-2xl font-bold">
+                    <span className="text-base text-white mt-2 text-center">
+                      请准备高怠速检测，根据不同车型将转速保持在2000~3500之间
+                    </span>
+                  </h3>
                   <div className="text-6xl font-bold text-blue-600">
                     {countdown}
                   </div>
