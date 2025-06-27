@@ -423,7 +423,6 @@ function RepairLevelRegister(props) {
                 ),
                 renderInput("年份", "year", "text", "请输入年份"),
                 renderInput("里程", "mileage", "text", "请输入里程"),
-                renderInput("驱动类型", "driveType", "text", "请输入驱动类型"),
                 renderInput(
                   "最大总质量",
                   "maxWeight",
@@ -454,6 +453,58 @@ function RepairLevelRegister(props) {
               ]
             ),
             renderEnergyType(),
+            form.energyType === "汽油车" || form.energyType === "天然气车"
+              ? React.createElement(
+                  "div",
+                  {
+                    className:
+                      "flex items-center border-b-2 border-gray-200 py-2 mb-2",
+                  },
+                  [
+                    React.createElement(
+                      "label",
+                      {
+                        key: "label",
+                        className:
+                          "w-28 text-gray-600 text-base flex items-center",
+                      },
+                      [
+                        "驱动类型",
+                        React.createElement(
+                          "span",
+                          { key: "required", className: "text-red-600 ml-1" },
+                          "*"
+                        ),
+                      ]
+                    ),
+                    React.createElement(
+                      "div",
+                      { key: "radios", className: "flex gap-4" },
+                      ["两驱", "四驱"].map((type) =>
+                        React.createElement(
+                          "label",
+                          {
+                            key: type,
+                            className: "flex items-center text-gray-700",
+                          },
+                          [
+                            React.createElement("input", {
+                              key: "radio",
+                              type: "radio",
+                              name: "driveType",
+                              value: type,
+                              checked: form.driveType === type,
+                              onChange: handleChange,
+                              className: "mr-1",
+                            }),
+                            type,
+                          ]
+                        )
+                      )
+                    ),
+                  ]
+                )
+              : null,
             form.plateFirstChar === "" ||
             form.plateRest.trim() === "" ||
             form.energyType.trim() === "" ||
