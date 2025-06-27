@@ -644,8 +644,7 @@ const InspectionList = () => {
         setAfterDetectionCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
-            // 倒计时结束后执行关泵命令或切回主界面
-            setModalStatus("normal");
+            // ← 这里去掉 setModalStatus("normal")
             return 0;
           }
           return prev - 1;
@@ -2020,17 +2019,182 @@ const InspectionList = () => {
                   </div>
                 </>
               )}
-              {modalStatus === "afterLowIdleWaitClosePump" && (
-                <div className="flex flex-col items-center justify-center space-y-6 text-center">
-                  <h3 className="text-xl font-bold">请保持页面处于打开状态</h3>
-                  <div className="text-white text-lg">
-                    等待 60 秒自动关泵...
+              {modalStatus === "afterLowIdleWaitClosePump" &&
+                (afterDetectionCountdown > 0 ? (
+                  <div className="flex flex-col items-center justify-center space-y-6 text-center">
+                    <h3 className="text-xl font-bold">
+                      请保持页面处于打开状态
+                    </h3>
+                    <div className="text-white text-lg">
+                      等待 60 秒自动关泵...
+                    </div>
+                    <div className="text-6xl font-bold text-blue-600">
+                      {afterDetectionCountdown}
+                    </div>
                   </div>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {afterDetectionCountdown}
+                ) : (
+                  <div className="flex flex-col items-center justify-center space-y-4 w-full">
+                    <button
+                      onClick={() => window.location.reload()}
+                      className="w-full px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white rounded-xl font-semibold hover:bg-white  transition duration-300 flex-shrink-0"
+                    >
+                      重新测试
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setDownloading(true);
+                        try {
+                          let jsPDF;
+                          try {
+                            jsPDF = (await import("jspdf")).jsPDF;
+                          } catch (e) {
+                            alert(
+                              "未检测到 jsPDF 依赖，请先安装：npm install jspdf"
+                            );
+                            setDownloading(false);
+                            return;
+                          }
+
+                          const doc = new jsPDF();
+
+                          // 添加中文字体支持
+                          const fontUrl =
+                            "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+                          const fontName = "NotoSansSC";
+
+                          // 读取字体文件为base64，缓存结果避免重复请求
+                          let cachedFontBase64 = null;
+                          const fetchFont = async () => {
+                            if (cachedFontBase64) return cachedFontBase64;
+                            const response = await fetch(fontUrl);
+                            const buffer = await response.arrayBuffer();
+                            const base64String = btoa(
+                              new Uint8Array(buffer).reduce(
+                                (data, byte) =>
+                                  data + String.fromCharCode(byte),
+                                ""
+                              )
+                            );
+                            cachedFontBase64 = base64String;
+                            return base64String;
+                          };
+
+                          const fontBase64 = await fetchFont();
+
+                          doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+                          doc.addFont("NotoSansSC.ttf", fontName, "normal");
+                          doc.setFont(fontName);
+
+                          let y = 10;
+                          const pageHeight =
+                            doc.internal.pageSize.height || 297;
+                          const marginBottom = 20;
+
+                          doc.setFontSize(18);
+                          doc.text("AI 车辆诊断报告", 10, y);
+                          y += 12;
+
+                          doc.setFontSize(12);
+                          doc.text(
+                            `车牌号: ${selectedPlate || "未选择"}`,
+                            10,
+                            y
+                          );
+                          y += 8;
+
+                          // 生成高怠速雷达图
+                          const highRadarImg = await createRadarChart(
+                            highInputs,
+                            "高怠速输入"
+                          );
+                          if (y + 90 > pageHeight - marginBottom) {
+                            doc.addPage();
+                            y = 10;
+                          }
+                          doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
+                          y += 95;
+
+                          // 生成低怠速雷达图
+                          const lowRadarImg = await createRadarChart(
+                            lowInputs,
+                            "低怠速输入"
+                          );
+                          if (y + 90 > pageHeight - marginBottom) {
+                            doc.addPage();
+                            y = 10;
+                          }
+                          doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
+                          y += 95;
+
+                          if (y > pageHeight - marginBottom) {
+                            doc.addPage();
+                            y = 10;
+                          }
+                          doc.setFontSize(14);
+                          doc.text("AI 诊断结果：", 10, y);
+                          y += 8;
+                          doc.setFontSize(12);
+                          const lines = doc.splitTextToSize(
+                            result || "——",
+                            180
+                          );
+                          lines.forEach((line) => {
+                            if (y > pageHeight - marginBottom) {
+                              doc.addPage();
+                              y = 10;
+                            }
+                            doc.text(line, 14, y);
+                            y += 7;
+                          });
+
+                          doc.save(
+                            `AI诊断报告_${
+                              selectedPlate || "未选择"
+                            }_${new Date()
+                              .toLocaleDateString()
+                              .replace(/\//g, "-")}.pdf`
+                          );
+                        } catch (err) {
+                          alert("PDF 生成失败，请重试");
+                          console.error("PDF生成错误:", err);
+                        } finally {
+                          setDownloading(false);
+                        }
+                      }}
+                      className=" w-full px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF]  text-white rounded-xl font-semibold hover:bg-white  transition duration-300 flex-shrink-0"
+                    >
+                      {loading || downloading ? (
+                        <span className="inline-flex items-center space-x-2">
+                          <svg
+                            className="animate-spin h-5 w-5 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            ></circle>
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                            ></path>
+                          </svg>
+                          <span>生成中...</span>
+                        </span>
+                      ) : (
+                        "生产诊断报告"
+                      )}
+                    </button>
                   </div>
-                </div>
-              )}
+                ))}
+
               {countdown > 0 && (
                 <div className="flex items-center justify-center">
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2161,7 +2325,7 @@ const InspectionList = () => {
                 开始检测
               </button>
             )}
-            {result !== "" && result !== "--" && !downloading && (
+            {/*             {result !== "" && result !== "--" && !downloading && (
               <button
                 type="button"
                 onClick={async () => {
@@ -2301,7 +2465,7 @@ const InspectionList = () => {
                   "下载PDF诊断结果"
                 )}
               </button>
-            )}
+            )} */}
             {!startedDetection && (
               <button
                 onClick={() =>
