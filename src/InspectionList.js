@@ -677,6 +677,7 @@ const InspectionList = () => {
     }
     // eslint-disable-next-line
   }, [modalStatus]);
+
   // 监听倒计时变化，自动切换状态和发送串口数据
   useEffect(() => {
     let intervalId;
@@ -699,6 +700,24 @@ const InspectionList = () => {
           console.error("发送 0x03 失败：", e);
         }
       }, 1000);
+    }
+
+    // 新增：modalStatus === "SelfInspection" 时每秒发送0x03命令
+    if (serialPort && modalStatus === "SelfInspection") {
+      const selfInspectionInterval = setInterval(async () => {
+        try {
+          const writer = await serialPort.writable.getWriter();
+          await writer.write(new Uint8Array([0x03]));
+          writer.releaseLock();
+        } catch (e) {
+          console.error("SelfInspection状态发送0x03失败：", e);
+        }
+      }, 1000);
+
+      // 清理函数，防止内存泄漏
+      return () => {
+        clearInterval(selfInspectionInterval);
+      };
     }
 
     // 原来的倒计时触发采集逻辑保持不变
