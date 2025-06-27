@@ -1611,7 +1611,7 @@ const InspectionList = () => {
               {modalStatus === "SelfInspectionCompleted" && (
                 <>
                   <h3 className="text-xl font-bold mb-4 text-center">
-                    Self-Inspection Completed
+                    自检完成
                   </h3>
                   <div className="flex justify-center">
                     <button
@@ -1621,7 +1621,7 @@ const InspectionList = () => {
                       }}
                       className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      Next Step
+                      下一步
                     </button>
                   </div>
                 </>
@@ -1999,16 +1999,17 @@ const InspectionList = () => {
                 <div className="flex items-center justify-center  ">
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <h3 className="text-2xl font-bold">
-                      {modalStatus === "highIdleThrottle"
-                        ? "高怠速倒计时"
-                        : modalStatus === "releaseThrottleIdle"
-                        ? "低怠速倒计时"
-                        : "倒计时"}
+                      <div className="text-base text-white mt-2 text-center">
+                        {modalStatus === "highIdleThrottle"
+                          ? "高怠速检测中，根据不同车型将转速保持在2000~3500之间"
+                          : modalStatus === "releaseThrottleIdle"
+                          ? "低怠速检测中"
+                          : ""}
+                      </div>
                     </h3>
                     <div className="text-6xl font-bold text-blue-600">
                       {countdown}
                     </div>
-                    <div className="text-base">检测即将开始，请稍候...</div>
                   </div>
                 </div>
               )}
