@@ -87,18 +87,31 @@ function RepairLevelRegister(props) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!form.ownerName || form.ownerName.trim() === "") {
-      alert("车主姓名为必填项");
-      return;
-    }
+    let hasError = false;
+    let errorMessages = [];
+
     if (!form.plateFirstChar) {
-      alert("请选择车牌第一个汉字");
-      return;
+      hasError = true;
+      errorMessages.push("车牌号（第一个汉字）为必填项");
     }
     if (!form.plateRest || form.plateRest.trim() === "") {
-      alert("请输入车牌号剩余部分");
+      hasError = true;
+      errorMessages.push("车牌号剩余部分为必填项");
+    }
+    if (!form.energyType || form.energyType.trim() === "") {
+      hasError = true;
+      errorMessages.push("能源类型为必填项");
+    }
+    if (!form.plateColor || form.plateColor.trim() === "") {
+      hasError = true;
+      errorMessages.push("车牌颜色为必填项");
+    }
+
+    if (hasError) {
+      alert(errorMessages.join("\n"));
       return;
     }
+
     if (!form.location || form.location.length !== 3) {
       alert("请选择车辆所在地的省、市、区");
       return;
@@ -185,10 +198,17 @@ function RepairLevelRegister(props) {
           "label",
           {
             key: "label",
-            className: "w-28 text-gray-600 text-base",
+            className: "w-28 text-gray-600 text-base flex items-center",
             htmlFor: "plateFirstChar",
           },
-          "车牌号"
+          [
+            "车牌号",
+            React.createElement(
+              "span",
+              { key: "required", className: "text-red-600 ml-1" },
+              "*"
+            ),
+          ]
         ),
         React.createElement(
           "select",
@@ -233,8 +253,18 @@ function RepairLevelRegister(props) {
       [
         React.createElement(
           "label",
-          { key: "label", className: "w-28 text-gray-600 text-base" },
-          "能源类型"
+          {
+            key: "label",
+            className: "w-28 text-gray-600 text-base flex items-center",
+          },
+          [
+            "能源类型",
+            React.createElement(
+              "span",
+              { key: "required", className: "text-red-600 ml-1" },
+              "*"
+            ),
+          ]
         ),
         React.createElement(
           "div",
@@ -451,6 +481,16 @@ function RepairLevelRegister(props) {
                 ),
               ]
             ),
+            form.plateFirstChar === "" ||
+            form.plateRest.trim() === "" ||
+            form.energyType.trim() === "" ||
+            form.plateColor.trim() === ""
+              ? React.createElement(
+                  "div",
+                  { key: "errorMsg", className: "text-red-600 mt-2" },
+                  "请填写所有必填项"
+                )
+              : null,
           ]
         )
       ),
