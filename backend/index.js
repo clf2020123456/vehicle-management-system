@@ -596,6 +596,7 @@ const repairLevelSchema = new mongoose.Schema({
   province: String, // 新增车辆所在地省
   city: String, // 新增车辆所在地市
   district: String, // 新增车辆所在地区
+  emissionStandard: String, // 新增排放标准字段
   detectionData: [
     {
       highCO: Number,
@@ -658,6 +659,10 @@ app.post("/api/repair-level-register", async (req, res) => {
     }
     if (repairData.district) {
       repairData.district = repairData.district;
+    }
+    // 新增排放标准字段
+    if (repairData.emissionStandard) {
+      repairData.emissionStandard = repairData.emissionStandard;
     }
 
     const newRepair = new RepairLevel(repairData);
