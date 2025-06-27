@@ -43,6 +43,51 @@ const InspectionList = () => {
   // 新增：WebSocket实例引用
   const wsRef = React.useRef(null);
 
+  // 新增：独立函数，监听并处理06开头的串口返回数据
+  const listenFor06Data = async () => {
+    if (!serialPort) {
+      console.warn("串口未打开，无法监听06开头数据");
+      return;
+    }
+    const reader = serialPort.readable.getReader();
+    let buffer = [];
+    const expectedLength = 19;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value && value.length > 0) {
+          buffer.push(...value);
+          while (buffer.length >= expectedLength) {
+            const startIndex = buffer.indexOf(0x06);
+            if (startIndex === -1) {
+              buffer = [];
+              break;
+            }
+            if (buffer.length - startIndex < expectedLength) {
+              break;
+            }
+            const packet = buffer.slice(
+              startIndex,
+              startIndex + expectedLength
+            );
+            buffer = buffer.slice(startIndex + expectedLength);
+            console.log("监听到06开头数据包:", new Uint8Array(packet));
+            const parsed = parseInspectionData(packet);
+            // 这里可以根据需要更新状态或调用回调
+            setHighIdleAllData((prev) => [...prev, parsed]);
+            // 不计算平均值，直接更新高怠速数据为最新解析数据
+            setHighIdleData(parsed);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("监听06开头数据异常:", error);
+    } finally {
+      reader.releaseLock();
+    }
+  };
+
   // 新增：建立WebSocket连接，监听aiDiagnosis消息
   React.useEffect(() => {
     const wsUrl = WS_BASE_URL;
