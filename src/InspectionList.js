@@ -535,39 +535,52 @@ const InspectionList = () => {
         doc.text("AI 车辆诊断报告", 10, y);
         y += 12;
 
-        doc.setFontSize(12);
-        doc.text(`车牌号: ${selectedPlate || "未选择"}`, 10, y);
-        y += 8;
-
-        // 生成高怠速雷达图
-        const highRadarImg = await createRadarChart(highInputs, "高怠速输入");
-        if (y + 90 > pageHeight - marginBottom) {
-          doc.addPage();
-          y = 10;
-        }
-        doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
-        y += 95;
-
-        // 生成低怠速雷达图
-        const lowRadarImg = await createRadarChart(lowInputs, "低怠速输入");
-        if (y + 90 > pageHeight - marginBottom) {
-          doc.addPage();
-          y = 10;
-        }
-        doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
-        y += 95;
-
-        if (y > pageHeight - marginBottom) {
-          doc.addPage();
-          y = 10;
-        }
         doc.setFontSize(14);
-        doc.text("AI 诊断结果：", 10, y);
-        y += 8;
+        doc.text("检测结果：", 10, y);
+        y += 10;
         doc.setFontSize(12);
 
-        const explanation = data.aiExplanation?.replace(/\*/g, "") || "——";
-        const lines = doc.splitTextToSize(explanation, 180);
+        // 只显示高怠速和低怠速的平均数值
+        const formatValue = (val) =>
+          val !== null && val !== undefined ? val.toFixed(2) : "--";
+
+        doc.text("高怠速平均数值：", 10, y);
+        y += 7;
+        doc.text(`CO: ${formatValue(highIdleData?.CO)}`, 14, y);
+        y += 7;
+        doc.text(`HC: ${formatValue(highIdleData?.HC)}`, 14, y);
+        y += 7;
+        doc.text(`NO: ${formatValue(highIdleData?.NO)}`, 14, y);
+        y += 7;
+        doc.text(`CO2: ${formatValue(highIdleData?.CO2)}`, 14, y);
+        y += 7;
+        doc.text(`O2: ${formatValue(highIdleData?.O2)}`, 14, y);
+        y += 7;
+        doc.text(`λ: ${formatValue(highIdleData?.lambda)}`, 14, y);
+        y += 10;
+
+        doc.text("低怠速平均数值：", 10, y);
+        y += 7;
+        doc.text(`CO: ${formatValue(lowIdleData?.CO)}`, 14, y);
+        y += 7;
+        doc.text(`HC: ${formatValue(lowIdleData?.HC)}`, 14, y);
+        y += 7;
+        doc.text(`NO: ${formatValue(lowIdleData?.NO)}`, 14, y);
+        y += 7;
+        doc.text(`CO2: ${formatValue(lowIdleData?.CO2)}`, 14, y);
+        y += 7;
+        doc.text(`O2: ${formatValue(lowIdleData?.O2)}`, 14, y);
+        y += 7;
+        doc.text(`λ: ${formatValue(lowIdleData?.lambda)}`, 14, y);
+        y += 10;
+
+        // deepseek返回的回答
+        const deepseekResult =
+          data.results?.[0]?.fault?.replace(/^\d+\./, "") || "无诊断结果";
+        const lines = doc.splitTextToSize(deepseekResult, 180);
+
+        doc.text("DeepSeek 诊断结果：", 10, y);
+        y += 8;
 
         lines.forEach((line) => {
           if (y > pageHeight - marginBottom) {
