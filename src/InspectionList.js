@@ -65,69 +65,50 @@ const InspectionList = () => {
   // 新增：WebSocket实例引用
   const wsRef = React.useRef(null);
 
-  // 新增：建立WebSocket连接，监听aiDiagnosis消息
+  // 新增：使用轮询方式替代WebSocket，定时fetch后端AI诊断结果
   React.useEffect(() => {
-    const wsUrl = WS_BASE_URL;
-
-    let ws;
-    let retryCount = 0;
-    const maxRetries = 5;
-    let retryTimeoutId = null;
-
-    const connectWebSocket = () => {
-      ws = new WebSocket(wsUrl);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        setWsConnected(true);
-        console.log("WebSocket连接已建立");
-        retryCount = 0;
-        if (retryTimeoutId) {
-          clearTimeout(retryTimeoutId);
-          retryTimeoutId = null;
-        }
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data);
-          if (message.type === "aiDiagnosis" && message.data) {
-            setAiDiagnosisWsResult(message.data);
-            console.log("收到WebSocket aiDiagnosis消息:", message.data);
+    let intervalId = null;
+    const fetchAiDiagnosis = async () => {
+      try {
+        // 由于API_BASE是axios实例，不能直接用作字符串，改用环境变量或硬编码后端地址
+        const baseUrl =
+          process.env.REACT_APP_API_BASE_URL || "http://localhost:4000";
+        const url = baseUrl.endsWith("/")
+          ? `${baseUrl}api/latest-ai-diagnosis`
+          : `${baseUrl}/api/latest-ai-diagnosis`;
+        const response = await fetch(url, {
+          headers: {
+            Accept: "application/json",
+          },
+        });
+        if (response.ok) {
+          const contentType = response.headers.get("content-type");
+          if (contentType && contentType.includes("application/json")) {
+            const data = await response.json();
+            if (data && data.aiDiagnosis) {
+              setAiDiagnosisWsResult(data.aiDiagnosis);
+              setWsConnected(true);
+            } else {
+              setWsConnected(false);
+            }
+          } else {
+            console.error("响应不是JSON，content-type:", contentType);
+            setWsConnected(false);
           }
-        } catch (err) {
-          console.error("解析WebSocket消息失败:", err);
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error("WebSocket错误:", error);
-      };
-
-      ws.onclose = () => {
-        setWsConnected(false);
-        console.log("WebSocket连接已关闭");
-        if (retryCount < maxRetries) {
-          retryCount++;
-          const delay = retryCount * 2000;
-          console.log(`尝试第 ${retryCount} 次重连，延迟 ${delay}ms`);
-          retryTimeoutId = setTimeout(connectWebSocket, delay);
         } else {
-          console.error("WebSocket重连次数达到上限");
+          setWsConnected(false);
         }
-      };
+      } catch (error) {
+        console.error("fetch AI诊断结果失败:", error);
+        setWsConnected(false);
+      }
     };
 
-    connectWebSocket();
+    fetchAiDiagnosis();
+    intervalId = setInterval(fetchAiDiagnosis, 5000); // 每5秒轮询一次
 
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-        wsRef.current = null;
-      }
-      if (retryTimeoutId) {
-        clearTimeout(retryTimeoutId);
-      }
+      if (intervalId) clearInterval(intervalId);
     };
   }, []);
 

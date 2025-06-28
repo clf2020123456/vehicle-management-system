@@ -1523,6 +1523,43 @@ app.delete("/api/repair-levels/:id", async (req, res) => {
   }
 });
 
+let latestAiDiagnosisResultCache = ""; // 缓存最新AI诊断结果
+
+// 提供最新AI诊断结果的HTTP接口，供前端轮询
+app.get("/api/latest-ai-diagnosis", (req, res) => {
+  if (latestAiDiagnosisResultCache) {
+    res.json({ aiDiagnosis: latestAiDiagnosisResultCache });
+  } else {
+    res.json({ aiDiagnosis: null });
+  }
+});
+
+// 监听WebSocket消息，更新最新AI诊断结果缓存
+wss.on("connection", (ws, request) => {
+  clients.add(ws);
+  console.log("WebSocket客户端已连接，当前连接数:", clients.size);
+
+  ws.on("message", (message) => {
+    try {
+      const msgObj = JSON.parse(message);
+      if (msgObj.type === "aiDiagnosis" && msgObj.data) {
+        latestAiDiagnosisResultCache = msgObj.data;
+      }
+    } catch (err) {
+      console.error("解析WebSocket消息失败:", err);
+    }
+  });
+
+  ws.on("close", () => {
+    clients.delete(ws);
+    console.log("WebSocket客户端已断开，当前连接数:", clients.size);
+  });
+
+  ws.on("error", (error) => {
+    console.error("WebSocket错误:", error);
+  });
+});
+
 server.listen(PORT, () => {
   console.log(`Backend server started on port ${PORT}`);
 });
