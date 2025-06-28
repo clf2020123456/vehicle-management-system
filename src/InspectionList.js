@@ -83,11 +83,12 @@ const InspectionList = () => {
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.includes("application/json")) {
             const data = await response.json();
-            if (data && data.aiDiagnosis) {
+            if (data && data.aiDiagnosis && data.aiDiagnosis.trim() !== "") {
               setAiDiagnosisWsResult(data.aiDiagnosis);
               setWsConnected(true);
             } else {
-              setWsConnected(false);
+              // 结果为空时不更新状态，保持原状态
+              console.log("AI诊断结果为空，跳过更新");
             }
           } else {
             console.error("响应不是JSON，content-type:", contentType);
