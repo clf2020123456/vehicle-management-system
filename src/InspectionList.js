@@ -1107,10 +1107,10 @@ const InspectionList = () => {
       tableWidth: leftW,
       head: [["尾气健康状况", ""]],
       body: [
-        //  ["总体评分", data.health.overallScore],
-        //  ["档级", data.health.grade],
-        //  ["高怠速", data.health.highIdleStatus],
-        //  ["低怠速", data.health.lowIdleStatus],
+        ["总体评分", data.health.overallScore],
+        ["档级", data.health.grade],
+        ["高怠速", data.health.highIdleStatus],
+        ["低怠速", data.health.lowIdleStatus],
       ],
       styles: {
         font: "NotoSansSC",
