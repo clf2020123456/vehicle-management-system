@@ -1076,12 +1076,14 @@ const InspectionList = () => {
         ],
       ],
       styles: {
-        font: "NotoSansSC",
+        font: "NotoSansSC", // 全局字体
         fontSize: 9,
         cellPadding: 4,
         overflow: "linebreak",
       },
       headStyles: {
+        font: "NotoSansSC", // 头部也用中文字体
+        fontStyle: "normal",
         fillColor: [245, 245, 245],
         textColor: [0, 0, 0],
         halign: "center",
@@ -1089,6 +1091,7 @@ const InspectionList = () => {
         lineWidth: 0.5,
       },
       bodyStyles: {
+        font: "NotoSansSC", // 正文也用中文字体
         lineWidth: 0.5,
       },
     });
@@ -1138,11 +1141,14 @@ const InspectionList = () => {
         ["标准限值", "≤0.2", "≤50", "≤65", "≤9", "≤1.0", "0.95~1.05"],
       ],
       styles: {
-        font: "NotoSansSC",
+        font: "NotoSansSC", // 全局字体
         fontSize: 9,
         cellPadding: 4,
+        overflow: "linebreak",
       },
       headStyles: {
+        font: "NotoSansSC", // 头部也用中文字体
+        fontStyle: "normal",
         fillColor: [245, 245, 245],
         textColor: [0, 0, 0],
         halign: "center",
@@ -1150,6 +1156,7 @@ const InspectionList = () => {
         lineWidth: 0.5,
       },
       bodyStyles: {
+        font: "NotoSansSC", // 正文也用中文字体
         lineWidth: 0.5,
       },
     });
