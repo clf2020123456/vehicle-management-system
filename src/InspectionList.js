@@ -596,6 +596,8 @@ const InspectionList = () => {
           plate,
           filename,
           createdAt,
+          aiExplanation: data.aiExplanation || "", // 传递AI诊断解释给后端
+          deepseekResult: data.results?.[0]?.fault || "", // 传递DeepSeek结果给后端
         });
       } catch (err) {
         console.error("❌ PDF 生成或保存失败，请重试");
