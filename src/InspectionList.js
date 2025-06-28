@@ -42,18 +42,16 @@ const InspectionList = () => {
   });
   const resetAll = () => {
     setStartedDetection(false);
-    setModalStatus("normal");
     setCountdown(0);
     setAfterDetectionCountdown(60);
     setSelfCheckCountdown(0);
     setDeviceSelfCheckCountdown(15);
     setHighIdleDataReady(false);
-    setLowIdleDataReady(false);
+    setLowIdleDataReady(false); //
     setHighIdleAllData([]);
     setLowIdleAllData([]);
     setHighInputs({ CO: "", HC: "", NO: "", CO2: "", O2: "", λ: "" });
     setLowInputs({ CO: "", HC: "", NO: "", CO2: "", O2: "", λ: "" });
-    setResult("--");
   };
 
   const [showDropdown, setShowDropdown] = useState(false);
@@ -1966,7 +1964,7 @@ const InspectionList = () => {
                   </button>
                   <button
                     onClick={handleSubmitDiagnosis}
-                    className="w-full bg-gradient-to-br from-green-400 to-green-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     生成诊断报告
                   </button>
