@@ -1035,34 +1035,35 @@ const InspectionList = () => {
 
   const handleTabChange = (tab) => setSelectedTab(tab);
   async function generateExhaustReportPdf(data) {
+    // A4 尺寸
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
 
-    // —— 1、标题 & 报告号 & 日期（和你原来一模一样）…
+    // —— 嵌入中文字体（从 public/assets/fonts 读取） ——
+    const fontUrl = "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
+    const fontBuf = await fetch(fontUrl).then((r) => r.arrayBuffer());
+    const fontBase64 = btoa(
+      new Uint8Array(fontBuf).reduce((s, b) => s + String.fromCharCode(b), "")
+    );
+    doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
+    doc.addFont("NotoSansSC.ttf", "NotoSansSC", "normal");
+    doc.setFont("NotoSansSC", "normal");
+
+    // —— 1. 标题 ——
     doc.setFontSize(18);
     doc.text("汽车尾气检测诊断报告单", W / 2, 40, { align: "center" });
+
+    // —— 2. 报告号 & 日期 ——
     doc.setFontSize(10);
     doc.text(`报告编号：${data.reportNumber}`, 40, 60);
     doc.text(`检测日期：${data.reportDate}`, W - 40, 60, { align: "right" });
 
-    // —— **字体加载** ——
-    // 通过 webpack 引入的 notoFont URL 拿到 ArrayBuffer
-    const arrayBuf = await fetch(notoFont).then((res) => res.arrayBuffer());
-    // 转成 Base64
-    const base64String = btoa(
-      new Uint8Array(arrayBuf).reduce(
-        (data, byte) => data + String.fromCharCode(byte),
-        ""
-      )
-    );
-    // 注册给 jsPDF
-    doc.addFileToVFS("NotoSansSC.ttf", base64String);
-    doc.addFont("NotoSansSC.ttf", "NotoSansSC", "normal");
-    doc.setFont("NotoSansSC");
-
-    // —— 2、车辆基本信息表格 ——
+    // —— 3. 车辆基本信息表格 ——
     autoTable(doc, {
       startY: 80,
+      margin: { left: 40, right: 40 },
+      theme: "grid",
       head: [["车牌", "车 VIN", "车型", "上牌日期", "行驶里程", "燃料类型"]],
       body: [
         [
@@ -1074,12 +1075,29 @@ const InspectionList = () => {
           data.vehicle.fuelType,
         ],
       ],
-      styles: { font: "NotoSansSC", fontSize: 9, cellPadding: 4 },
-      headStyles: { fillColor: [230, 230, 230] },
+      styles: {
+        font: "NotoSansSC",
+        fontSize: 9,
+        cellPadding: 4,
+        overflow: "linebreak",
+      },
+      headStyles: {
+        fillColor: [245, 245, 245],
+        textColor: [0, 0, 0],
+        halign: "center",
+        valign: "middle",
+        lineWidth: 0.5,
+      },
+      bodyStyles: {
+        lineWidth: 0.5,
+      },
     });
 
-    // —— 3、雷达图 ——
-    const img = await createRadarChart(
+    // 记录表格结束的 y
+    let cursorY = doc.lastAutoTable.finalY + 20;
+
+    // —— 4. 雷达图 ——
+    const radarImg = await createRadarChart(
       {
         CO: data.highSpeed.CO,
         HC: data.highSpeed.HC,
@@ -1090,13 +1108,13 @@ const InspectionList = () => {
       },
       "高怠速"
     );
-    const radarY = doc.lastAutoTable.finalY + 20;
-    doc.addImage(img, "PNG", 40, radarY, 200, 200);
+    doc.addImage(radarImg, "PNG", 40, cursorY, 200, 200);
 
-    // —— 4、排放检测信息表格 ——
+    // —— 5. 排放检测信息表格 ——
     autoTable(doc, {
-      startY: radarY,
+      startY: cursorY,
       margin: { left: 260 },
+      theme: "grid",
       head: [["检测项目", "CO", "HC", "NO", "CO₂", "O₂", "λ"]],
       body: [
         [
@@ -1119,24 +1137,39 @@ const InspectionList = () => {
         ],
         ["标准限值", "≤0.2", "≤50", "≤65", "≤9", "≤1.0", "0.95~1.05"],
       ],
-      styles: { font: "NotoSansSC", fontSize: 9, cellPadding: 4 },
-      headStyles: { fillColor: [230, 230, 230] },
+      styles: {
+        font: "NotoSansSC",
+        fontSize: 9,
+        cellPadding: 4,
+      },
+      headStyles: {
+        fillColor: [245, 245, 245],
+        textColor: [0, 0, 0],
+        halign: "center",
+        valign: "middle",
+        lineWidth: 0.5,
+      },
+      bodyStyles: {
+        lineWidth: 0.5,
+      },
     });
 
-    // —— 5、诊断结论 & 页脚 ——
-    let y = doc.lastAutoTable.finalY + 30;
-    doc.setFontSize(12);
-    doc.text("检测判定及建议：", 40, y);
-    doc.setFontSize(10);
-    const lines = doc.splitTextToSize(data.resultText, W - 80);
-    doc.text(lines, 40, y + 15);
+    // 更新 cursorY 到最后一个表格下面
+    cursorY = doc.lastAutoTable.finalY + 30;
 
-    const H = doc.internal.pageSize.getHeight();
+    // —— 6. 诊断结论 ——
+    doc.setFontSize(12);
+    doc.text("检测判定及建议：", 40, cursorY);
+    doc.setFontSize(10);
+    const adviceLines = doc.splitTextToSize(data.resultText, W - 80);
+    doc.text(adviceLines, 40, cursorY + 15);
+
+    // —— 7. 页脚 ——
     doc.setFontSize(9);
     doc.text(`检测单位：${data.vehicle.inspectionCompany}`, 40, H - 40);
     doc.text("客户（签字确认）：", W - 200, H - 40);
 
-    // —— 保存 PDF ——
+    // 保存
     doc.save(`尾气检测报告_${data.vehicle.plate}.pdf`);
   }
 
