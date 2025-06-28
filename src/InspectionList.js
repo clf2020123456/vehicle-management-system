@@ -1461,7 +1461,7 @@ const InspectionList = () => {
                         alert("串口未连接，无法发送关泵命令");
                       }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     关泵
                   </button>
@@ -2083,7 +2083,7 @@ const InspectionList = () => {
                         alert("串口未连接，无法发送关泵命令");
                       }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     关泵
                   </button>
@@ -2117,7 +2117,7 @@ const InspectionList = () => {
                         alert("串口未连接，无法发送关泵命令");
                       }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     关泵
                   </button>
@@ -2159,7 +2159,7 @@ const InspectionList = () => {
                         alert("串口未连接，无法发送关泵命令");
                       }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     关泵
                   </button>
@@ -2193,7 +2193,7 @@ const InspectionList = () => {
                         alert("串口未连接，无法发送关泵命令");
                       }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     关泵
                   </button>
