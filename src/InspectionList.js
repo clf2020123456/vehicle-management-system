@@ -1,8 +1,10 @@
 // InspectionList.js
 import React, { useState, useEffect, useRef } from "react";
-
 import API_BASE, { WS_BASE_URL } from "./env/apiBase";
+
 import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+
 import { createRadarChart } from "./utils/chartUtils";
 import Chart from "chart.js/auto";
 
@@ -1031,6 +1033,99 @@ const InspectionList = () => {
   }, [countdown]);
 
   const handleTabChange = (tab) => setSelectedTab(tab);
+  async function generateExhaustReportPdf(data) {
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const W = doc.internal.pageSize.getWidth();
+
+    // 1. 标题
+    doc.setFontSize(18);
+    doc.text("汽车尾气检测诊断报告单", W / 2, 40, { align: "center" });
+
+    // 2. 报告号 & 日期
+    doc.setFontSize(10);
+    doc.text(`报告编号：${data.reportNumber}`, 40, 60);
+    doc.text(`检测日期：${data.reportDate}`, W - 40, 60, { align: "right" });
+
+    // 3. 车辆基本信息表格
+    autoTable(doc, {
+      startY: 80,
+      head: [["车牌", "车 VIN", "车型", "上牌日期", "行驶里程", "燃料类型"]],
+      body: [
+        [
+          data.vehicle.plate,
+          data.vehicle.vin,
+          data.vehicle.model,
+          data.vehicle.registerDate,
+          data.vehicle.mileage,
+          data.vehicle.fuelType,
+        ],
+      ],
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [230, 230, 230] },
+    });
+
+    // 4. 雷达图
+    const img = await createRadarChart(
+      {
+        CO: data.highSpeed.CO,
+        HC: data.highSpeed.HC,
+        NO: data.highSpeed.NO,
+        CO2: data.highSpeed.CO2,
+        O2: data.highSpeed.O2,
+        lambda: data.highSpeed.lambda,
+      },
+      "高怠速"
+    );
+    const radarY = doc.lastAutoTable.finalY + 20;
+    doc.addImage(img, "PNG", 40, radarY, 200, 200);
+
+    // 5. 排放检测信息表格
+    autoTable(doc, {
+      startY: radarY,
+      margin: { left: 260 },
+      head: [["检测项目", "CO", "HC", "NO", "CO₂", "O₂", "λ"]],
+      body: [
+        [
+          "高怠速检测值",
+          data.highSpeed.CO,
+          data.highSpeed.HC,
+          data.highSpeed.NO,
+          data.highSpeed.CO2,
+          data.highSpeed.O2,
+          data.highSpeed.lambda,
+        ],
+        [
+          "低怠速检测值",
+          data.lowSpeed.CO,
+          data.lowSpeed.HC,
+          data.lowSpeed.NO,
+          data.lowSpeed.CO2,
+          data.lowSpeed.O2,
+          data.lowSpeed.lambda,
+        ],
+        ["标准限值", "≤0.2", "≤50", "≤65", "≤9", "≤1.0", "0.95~1.05"],
+      ],
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [230, 230, 230] },
+    });
+
+    // 6. 诊断结论
+    let y = doc.lastAutoTable.finalY + 30;
+    doc.setFontSize(12);
+    doc.text("检测判定及建议：", 40, y);
+    doc.setFontSize(10);
+    const lines = doc.splitTextToSize(data.resultText, W - 80);
+    doc.text(lines, 40, y + 15);
+
+    // 7. 页脚
+    const H = doc.internal.pageSize.getHeight();
+    doc.setFontSize(9);
+    doc.text(`检测单位：${data.vehicle.inspectionCompany}`, 40, H - 40);
+    doc.text("客户（签字确认）：", W - 200, H - 40);
+
+    // 下载
+    doc.save(`尾气检测报告_${data.vehicle.plate}.pdf`);
+  }
 
   const handlePlateChange = (e) => {
     const plate = e.target.value.trim();
@@ -1898,156 +1993,46 @@ const InspectionList = () => {
                       生成诊断报告
                     </button>
                     <button
-                      type="button"
-                      onClick={async () => {
-                        setDownloading(true);
-                        try {
-                          let jsPDF;
-                          try {
-                            jsPDF = (await import("jspdf")).jsPDF;
-                          } catch (e) {
-                            alert(
-                              "未检测到 jsPDF 依赖，请先安装：npm install jspdf"
-                            );
-                            setDownloading(false);
-                            return;
-                          }
-
-                          const doc = new jsPDF();
-
-                          // 添加中文字体支持
-                          const fontUrl =
-                            "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
-                          const fontName = "NotoSansSC";
-
-                          // 读取字体文件为base64，缓存结果避免重复请求
-                          let cachedFontBase64 = null;
-                          const fetchFont = async () => {
-                            if (cachedFontBase64) return cachedFontBase64;
-                            const response = await fetch(fontUrl);
-                            const buffer = await response.arrayBuffer();
-                            const base64String = btoa(
-                              new Uint8Array(buffer).reduce(
-                                (data, byte) =>
-                                  data + String.fromCharCode(byte),
-                                ""
-                              )
-                            );
-                            cachedFontBase64 = base64String;
-                            return base64String;
-                          };
-
-                          const fontBase64 = await fetchFont();
-
-                          doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
-                          doc.addFont("NotoSansSC.ttf", fontName, "normal");
-                          doc.setFont(fontName);
-
-                          let y = 10;
-                          const pageHeight =
-                            doc.internal.pageSize.height || 297;
-                          const marginBottom = 20;
-
-                          doc.setFontSize(18);
-                          doc.text("AI 车辆诊断报告", 10, y);
-                          y += 12;
-
-                          doc.setFontSize(12);
-                          doc.text(
-                            `车牌号: ${selectedPlate || "未选择"}`,
-                            10,
-                            y
-                          );
-                          y += 8;
-
-                          // 生成高怠速雷达图
-                          const highRadarImg = await createRadarChart(
-                            highInputs,
-                            "高怠速输入"
-                          );
-                          if (y + 90 > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
-                          y += 95;
-
-                          // 生成低怠速雷达图
-                          const lowRadarImg = await createRadarChart(
-                            lowInputs,
-                            "低怠速输入"
-                          );
-                          if (y + 90 > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
-                          y += 95;
-
-                          if (y > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.setFontSize(14);
-                          doc.text("AI 诊断结果：", 10, y);
-                          y += 8;
-                          doc.setFontSize(12);
-                          const lines = doc.splitTextToSize(
-                            result || "——",
-                            180
-                          );
-                          lines.forEach((line) => {
-                            if (y > pageHeight - marginBottom) {
-                              doc.addPage();
-                              y = 10;
-                            }
-                            doc.text(line, 14, y);
-                            y += 7;
-                          });
-
-                          doc.save(
-                            `AI诊断报告_${
-                              selectedPlate || "未选择"
-                            }_${new Date()
-                              .toLocaleDateString()
-                              .replace(/\//g, "-")}.pdf`
-                          );
-                        } catch (err) {
-                          alert("PDF 生成失败，请重试");
-                          console.error("PDF生成错误:", err);
-                        } finally {
-                          setDownloading(false);
-                        }
-                      }}
                       className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      onClick={() => {
+                        const reportData = {
+                          reportNumber: "1013907", // 或者从后端获取
+                          reportDate: new Date()
+                            .toISOString()
+                            .slice(0, 19)
+                            .replace("T", " "),
+                          vehicle: {
+                            plate: selectedPlate,
+                            vin: fieldsBefore.vin,
+                            model: fieldsBefore.model,
+                            registerDate: fieldsBefore.year,
+                            mileage: fieldsBefore.mileage,
+                            fuelType: fieldsBefore.energy,
+                            inspectionCompany:
+                              repairLevelDetails?.enterpriseName || "",
+                          },
+                          highSpeed: {
+                            CO: Number(highInputs.CO),
+                            HC: Number(highInputs.HC),
+                            NO: Number(highInputs.NO),
+                            CO2: Number(highInputs.CO2),
+                            O2: Number(highInputs.O2),
+                            lambda: Number(highInputs.λ),
+                          },
+                          lowSpeed: {
+                            CO: Number(lowInputs.CO),
+                            HC: Number(lowInputs.HC),
+                            NO: Number(lowInputs.NO),
+                            CO2: Number(lowInputs.CO2),
+                            O2: Number(lowInputs.O2),
+                            lambda: Number(lowInputs.λ),
+                          },
+                          resultText: result,
+                        };
+                        generateExhaustReportPdf(reportData);
+                      }}
                     >
-                      {loading || downloading ? (
-                        <span className="inline-flex items-center space-x-2">
-                          <svg
-                            className="animate-spin h-5 w-5 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                            ></path>
-                          </svg>
-                          <span>生成中...</span>
-                        </span>
-                      ) : (
-                        "下载PDF诊断结果"
-                      )}
+                      下载 PDF 诊断结果
                     </button>
                     <div className="w-full mt-6 text-sm text-gray-400 text-center">
                       AI 诊断结果：{result}
@@ -2068,156 +2053,46 @@ const InspectionList = () => {
                       生成诊断报告
                     </button>
                     <button
-                      type="button"
-                      onClick={async () => {
-                        setDownloading(true);
-                        try {
-                          let jsPDF;
-                          try {
-                            jsPDF = (await import("jspdf")).jsPDF;
-                          } catch (e) {
-                            alert(
-                              "未检测到 jsPDF 依赖，请先安装：npm install jspdf"
-                            );
-                            setDownloading(false);
-                            return;
-                          }
-
-                          const doc = new jsPDF();
-
-                          // 添加中文字体支持
-                          const fontUrl =
-                            "/assets/fonts/NotoSansSC-VariableFont_wght.ttf";
-                          const fontName = "NotoSansSC";
-
-                          // 读取字体文件为base64，缓存结果避免重复请求
-                          let cachedFontBase64 = null;
-                          const fetchFont = async () => {
-                            if (cachedFontBase64) return cachedFontBase64;
-                            const response = await fetch(fontUrl);
-                            const buffer = await response.arrayBuffer();
-                            const base64String = btoa(
-                              new Uint8Array(buffer).reduce(
-                                (data, byte) =>
-                                  data + String.fromCharCode(byte),
-                                ""
-                              )
-                            );
-                            cachedFontBase64 = base64String;
-                            return base64String;
-                          };
-
-                          const fontBase64 = await fetchFont();
-
-                          doc.addFileToVFS("NotoSansSC.ttf", fontBase64);
-                          doc.addFont("NotoSansSC.ttf", fontName, "normal");
-                          doc.setFont(fontName);
-
-                          let y = 10;
-                          const pageHeight =
-                            doc.internal.pageSize.height || 297;
-                          const marginBottom = 20;
-
-                          doc.setFontSize(18);
-                          doc.text("AI 车辆诊断报告", 10, y);
-                          y += 12;
-
-                          doc.setFontSize(12);
-                          doc.text(
-                            `车牌号: ${selectedPlate || "未选择"}`,
-                            10,
-                            y
-                          );
-                          y += 8;
-
-                          // 生成高怠速雷达图
-                          const highRadarImg = await createRadarChart(
-                            highInputs,
-                            "高怠速输入"
-                          );
-                          if (y + 90 > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.addImage(highRadarImg, "PNG", 10, y, 90, 90);
-                          y += 95;
-
-                          // 生成低怠速雷达图
-                          const lowRadarImg = await createRadarChart(
-                            lowInputs,
-                            "低怠速输入"
-                          );
-                          if (y + 90 > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.addImage(lowRadarImg, "PNG", 10, y, 90, 90);
-                          y += 95;
-
-                          if (y > pageHeight - marginBottom) {
-                            doc.addPage();
-                            y = 10;
-                          }
-                          doc.setFontSize(14);
-                          doc.text("AI 诊断结果：", 10, y);
-                          y += 8;
-                          doc.setFontSize(12);
-                          const lines = doc.splitTextToSize(
-                            result || "——",
-                            180
-                          );
-                          lines.forEach((line) => {
-                            if (y > pageHeight - marginBottom) {
-                              doc.addPage();
-                              y = 10;
-                            }
-                            doc.text(line, 14, y);
-                            y += 7;
-                          });
-
-                          doc.save(
-                            `AI诊断报告_${
-                              selectedPlate || "未选择"
-                            }_${new Date()
-                              .toLocaleDateString()
-                              .replace(/\//g, "-")}.pdf`
-                          );
-                        } catch (err) {
-                          alert("PDF 生成失败，请重试");
-                          console.error("PDF生成错误:", err);
-                        } finally {
-                          setDownloading(false);
-                        }
-                      }}
                       className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      onClick={() => {
+                        const reportData = {
+                          reportNumber: "1013907", // 或者从后端获取
+                          reportDate: new Date()
+                            .toISOString()
+                            .slice(0, 19)
+                            .replace("T", " "),
+                          vehicle: {
+                            plate: selectedPlate,
+                            vin: fieldsBefore.vin,
+                            model: fieldsBefore.model,
+                            registerDate: fieldsBefore.year,
+                            mileage: fieldsBefore.mileage,
+                            fuelType: fieldsBefore.energy,
+                            inspectionCompany:
+                              repairLevelDetails?.enterpriseName || "",
+                          },
+                          highSpeed: {
+                            CO: Number(highInputs.CO),
+                            HC: Number(highInputs.HC),
+                            NO: Number(highInputs.NO),
+                            CO2: Number(highInputs.CO2),
+                            O2: Number(highInputs.O2),
+                            lambda: Number(highInputs.λ),
+                          },
+                          lowSpeed: {
+                            CO: Number(lowInputs.CO),
+                            HC: Number(lowInputs.HC),
+                            NO: Number(lowInputs.NO),
+                            CO2: Number(lowInputs.CO2),
+                            O2: Number(lowInputs.O2),
+                            lambda: Number(lowInputs.λ),
+                          },
+                          resultText: result,
+                        };
+                        generateExhaustReportPdf(reportData);
+                      }}
                     >
-                      {loading || downloading ? (
-                        <span className="inline-flex items-center space-x-2">
-                          <svg
-                            className="animate-spin h-5 w-5 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                            ></path>
-                          </svg>
-                          <span>生成中...</span>
-                        </span>
-                      ) : (
-                        "下载PDF诊断结果"
-                      )}
+                      下载 PDF 诊断结果
                     </button>
                     <div className="w-full mt-6 text-sm text-gray-400 text-center">
                       AI 诊断结果：{result}
