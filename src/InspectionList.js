@@ -272,8 +272,8 @@ const InspectionList = () => {
       alert("请选择车牌号后再发送");
       return;
     }
-    setLoading(true);
-    setDownloading(true); // 新增：开WhileOpening始请求时设置下载和结果加载状态为true
+    // setLoading(true);
+    setDownloading(true);
     try {
       // 构造检测数据对象，字段名与后端 detectionData 数组字段对应
       const detectionData = {

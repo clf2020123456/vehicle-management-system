@@ -509,16 +509,6 @@ ${lowData}
   }
 });
 
-// 假设 evaluateVehicleEmissions 是你定义的评估逻辑
-async function evaluateVehicleEmissions(highSpeedInputs, lowSpeedInputs) {
-  // 这里添加根据高怠速和低怠速数据进行的诊断逻辑
-  // 返回评估结果
-  return {
-    aiExplanation: "AI 诊断：尾气排放正常",
-    results: [{ fault: "无故障" }],
-  };
-}
-
 // 发送短信
 async function sendSms(phone, code) {
   const client = createClient();
