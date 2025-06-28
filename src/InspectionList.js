@@ -1874,34 +1874,35 @@ const InspectionList = () => {
                 </>
               )}
 
-              {modalStatus === "afterLowIdleWaitClosePump" && (
-                <div className="w-full flex flex-col items-center justify-center text-white p-8">
-                  <h3 className="text-xl font-bold mb-4">
-                    请保持页面处于打开状态
-                  </h3>
-                  <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
-                  <div className="text-6xl font-bold text-blue-400 mb-2">
-                    {afterDetectionCountdown}
-                  </div>
+              {modalStatus === "afterLowIdleWaitClosePump" &&
+                afterDetectionCountdown > 0 && (
+                  <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                    <h3 className="text-xl font-bold mb-4">
+                      请保持页面处于打开状态
+                    </h3>
+                    <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
+                    <div className="text-6xl font-bold text-blue-400 mb-2">
+                      {afterDetectionCountdown}
+                    </div>
 
-                  <button
-                    onClick={resetAll}
-                    className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    重新测试
-                  </button>
-                  <button
-                    onClick={handleSubmitDiagnosis}
-                    className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    生成诊断报告
-                  </button>
+                    <button
+                      onClick={resetAll}
+                      className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      重新测试
+                    </button>
+                    <button
+                      onClick={handleSubmitDiagnosis}
+                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      生成诊断报告
+                    </button>
 
-                  <div className="w-full mt-6 text-sm text-gray-400 text-center">
-                    AI 诊断结果：{result}
+                    <div className="w-full mt-6 text-sm text-gray-400 text-center">
+                      AI 诊断结果：{result}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* 高怠速检测面板 */}
               {modalStatus === "highIdleThrottle" && (
