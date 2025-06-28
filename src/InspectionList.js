@@ -2099,7 +2099,7 @@ const InspectionList = () => {
 
                   <button
                     onClick={resetAll}
-                    className="w-full mb-10 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
                     重新测试
                   </button>

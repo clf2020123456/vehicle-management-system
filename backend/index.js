@@ -132,27 +132,38 @@ let latestAiDiagnosisResult = ""; // 新增：缓存最新 AI 诊断结果
 async function askDeepSeek(question) {
   try {
     const response = await axios.post(
-      "http://localhost:11434/api/chat",
+      "https://api.deepseek.com/chat/completions",
       {
-        model: "deepseek-r1:1.5b",
-        messages: [{ role: "user", content: question }],
+        model: "deepseek-chat", // 或 "deepseek-reasoner"，视你购买的模型而定
+        messages: [
+          {
+            role: "system",
+            content:
+              "你是一位专业、友好的汽车排放诊断助手，请根据问题生成诊断说明。",
+          },
+          { role: "user", content: question },
+        ],
         stream: false,
       },
       {
-        timeout: 0, // 禁用超时，允许无限等待
+        headers: {
+          Authorization: "Bearer sk-32be2866f54a4b669414f94f1fcd2504",
+          "Content-Type": "application/json",
+        },
+        timeout: 0,
       }
     );
 
-    let fullReply = response.data.message.content;
+    let fullReply = response.data.choices[0].message.content;
     console.log("\n🤖 DeepSeek 完整回复：\n" + fullReply + "\n");
 
-    // 删除 <think> 标签及其内容
+    // 删除 <think> 标签及其内容（防止 hallucination）
     fullReply = fullReply.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 
     // 缓存最新结果
     latestAiDiagnosisResult = fullReply;
 
-    // 通过WebSocket推送给所有连接的客户端
+    // 通过 WebSocket 推送给所有连接的客户端
     clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {
         client.send(JSON.stringify({ type: "aiDiagnosis", data: fullReply }));
@@ -161,7 +172,10 @@ async function askDeepSeek(question) {
 
     return fullReply;
   } catch (error) {
-    console.error("请求 DeepSeek 失败：", error.message);
+    console.error(
+      "请求 DeepSeek 失败：",
+      error.response?.data || error.message
+    );
     return "无法获取诊断说明。";
   }
 }
