@@ -578,6 +578,7 @@ const User = mongoose.model("User", userSchema);
 const repairLevelSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   syncIM: { type: Boolean, default: false },
+  plateFirstChar: String, // 新增车牌号第一个汉字字段
   plate: String,
   plateColor: String,
   vin: String,
@@ -646,6 +647,11 @@ app.post("/api/repair-level-register", async (req, res) => {
 
     // 自动生成订单号，格式：RL + 时间戳（毫秒）
     repairData.orderNumber = "RL" + Date.now();
+
+    // 新增车牌号第一个汉字字段
+    if (repairData.plateFirstChar) {
+      repairData.plateFirstChar = repairData.plateFirstChar;
+    }
 
     // 新增车主姓名和联系方式字段
     if (repairData.ownerName) {

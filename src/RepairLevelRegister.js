@@ -128,7 +128,6 @@ function RepairLevelRegister(props) {
       city,
       district,
     };
-    delete submitData.plateFirstChar;
     delete submitData.plateRest;
     delete submitData.location;
 

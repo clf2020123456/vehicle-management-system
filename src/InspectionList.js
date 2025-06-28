@@ -110,14 +110,6 @@ const InspectionList = () => {
     };
   }, []);
 
-  // 新增：优先显示WebSocket推送的AI诊断结果，fallback到轮询结果
-  React.useEffect(() => {
-    if (aiDiagnosisWsResult) {
-      setResult(aiDiagnosisWsResult);
-      setLoading(false); // 确保loading为false，显示结果
-    }
-  }, [aiDiagnosisWsResult]);
-
   // 新增：根据selectedPlate和plateOptions过滤匹配的车牌选项
   const filteredPlateOptions = plateOptions.filter(({ plate }) =>
     plate.toLowerCase().includes(selectedPlate.toLowerCase())
