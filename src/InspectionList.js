@@ -40,6 +40,24 @@ const InspectionList = () => {
     O2: "--",
     λ: "--",
   });
+
+  // 新增：发送关泵命令函数
+  const handleClosePump = async () => {
+    if (serialPort) {
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0x02]));
+        writer.releaseLock();
+        console.log("已发送关泵命令 0x02");
+      } catch (error) {
+        console.error("发送关泵命令失败:", error);
+        alert("发送关泵命令失败，请重试");
+      }
+    } else {
+      alert("串口未连接，无法发送关泵命令");
+    }
+  };
+
   const resetAll = () => {
     setStartedDetection(false);
     setCountdown(0);
@@ -1427,6 +1445,26 @@ const InspectionList = () => {
                     <div>O₂：{selfInspectData.O2}</div>
                     <div>λ：{selfInspectData.λ}</div>
                   </div>
+                  <button
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(new Uint8Array([0x02]));
+                          writer.releaseLock();
+                          console.log("已发送关泵命令 0x02");
+                        } catch (error) {
+                          console.error("发送关泵命令失败:", error);
+                          alert("发送关泵命令失败，请重试");
+                        }
+                      } else {
+                        alert("串口未连接，无法发送关泵命令");
+                      }
+                    }}
+                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    关泵
+                  </button>
                 </>
               )}
 
@@ -1884,6 +1922,26 @@ const InspectionList = () => {
                   <div className="text-6xl font-bold text-blue-600">
                     {countdown}
                   </div>
+                  <button
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(new Uint8Array([0x02]));
+                          writer.releaseLock();
+                          console.log("已发送关泵命令 0x02");
+                        } catch (error) {
+                          console.error("发送关泵命令失败:", error);
+                          alert("发送关泵命令失败，请重试");
+                        }
+                      } else {
+                        alert("串口未连接，无法发送关泵命令");
+                      }
+                    }}
+                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    关泵
+                  </button>
                 </div>
               )}
 
@@ -1898,6 +1956,26 @@ const InspectionList = () => {
                   <div className="text-6xl font-bold text-blue-600">
                     {countdown}
                   </div>
+                  <button
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(new Uint8Array([0x02]));
+                          writer.releaseLock();
+                          console.log("已发送关泵命令 0x02");
+                        } catch (error) {
+                          console.error("发送关泵命令失败:", error);
+                          alert("发送关泵命令失败，请重试");
+                        }
+                      } else {
+                        alert("串口未连接，无法发送关泵命令");
+                      }
+                    }}
+                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    关泵
+                  </button>
                 </div>
               )}
 
@@ -1934,6 +2012,26 @@ const InspectionList = () => {
                   <div className="text-6xl font-bold text-blue-600">
                     {countdown}
                   </div>
+                  <button
+                    onClick={async () => {
+                      if (serialPort) {
+                        try {
+                          const writer = serialPort.writable.getWriter();
+                          await writer.write(new Uint8Array([0x02]));
+                          writer.releaseLock();
+                          console.log("已发送关泵命令 0x02");
+                        } catch (error) {
+                          console.error("发送关泵命令失败:", error);
+                          alert("发送关泵命令失败，请重试");
+                        }
+                      } else {
+                        alert("串口未连接，无法发送关泵命令");
+                      }
+                    }}
+                    className="w-full mt-4 bg-gradient-to-br from-red-500 to-red-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                  >
+                    关泵
+                  </button>
                 </div>
               )}
             </div>
