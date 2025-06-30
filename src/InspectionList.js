@@ -44,7 +44,23 @@ const InspectionList = () => {
     λ: "--",
   });
 
-  // 新增：发送关泵命令函数
+  const handleDeviceZeroing = async () => {
+    if (serialPort) {
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0x0e]));
+        writer.releaseLock();
+        setModalStatus("pumpOpening"); // 重点：命令发送后立刻切换页面
+        // alert("调零命令已发送！");
+      } catch (error) {
+        alert("调零命令发送失败，请重试！");
+        console.error("调零命令发送失败", error);
+      }
+    } else {
+      alert("串口未连接，无法发送调零命令");
+    }
+  };
+
   const handleClosePump = async () => {
     if (serialPort) {
       try {
@@ -1669,19 +1685,41 @@ const InspectionList = () => {
                   <h3 className="text-xl font-bold mb-4 text-center">
                     自检完成
                   </h3>
-                  <div className="flex justify-center">
+                  {/* 增加参数值显示 */}
+                  <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
+                    <div>CO：{selfInspectData.CO}</div>
+                    <div>HC：{selfInspectData.HC}</div>
+                    <div>NO：{selfInspectData.NO}</div>
+                    <div>CO₂：{selfInspectData.CO2}</div>
+                    <div>O₂：{selfInspectData.O2}</div>
+                    <div>λ：{selfInspectData.λ}</div>
+                  </div>
+                  <div className="flex justify-center mt-6">
+                    <button
+                      onClick={handleDeviceZeroing}
+                      className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
+                    >
+                      调零
+                    </button>
                     <button
                       onClick={() => {
                         // 点击下一步后进入insertSamplingGunConfirm状态
                         setModalStatus("insertSamplingGunConfirm");
                       }}
-                      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
                       下一步
+                    </button>
+                    <button
+                      onClick={resetAll}
+                      className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
+                    >
+                      重新检测
                     </button>
                   </div>
                 </>
               )}
+
               {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
               {deviceValueStep === "viewing" && (
                 <div className="flex flex-col items-center">
