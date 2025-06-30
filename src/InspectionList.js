@@ -35,6 +35,7 @@ const InspectionList = () => {
   const [afterDetectionCountdown, setAfterDetectionCountdown] = useState(60);
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+
   const [selfInspectData, setSelfInspectData] = useState({
     CO: "--",
     HC: "--",
