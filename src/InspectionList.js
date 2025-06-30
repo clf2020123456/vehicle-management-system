@@ -59,6 +59,7 @@ const InspectionList = () => {
     } else {
       alert("串口未连接，无法发送关泵命令");
     }
+    resetAll();
   };
 
   const resetAll = () => {
@@ -1654,6 +1655,7 @@ const InspectionList = () => {
                       } else {
                         alert("串口未连接，无法发送关泵命令");
                       }
+                      resetAll();
                     }}
                     className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
@@ -2234,6 +2236,7 @@ const InspectionList = () => {
                       } else {
                         alert("串口未连接，无法发送关泵命令");
                       }
+                      resetAll();
                     }}
                     className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
@@ -2268,6 +2271,7 @@ const InspectionList = () => {
                       } else {
                         alert("串口未连接，无法发送关泵命令");
                       }
+                      resetAll();
                     }}
                     className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
@@ -2310,6 +2314,7 @@ const InspectionList = () => {
                       } else {
                         alert("串口未连接，无法发送关泵命令");
                       }
+                      resetAll();
                     }}
                     className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
@@ -2344,6 +2349,7 @@ const InspectionList = () => {
                       } else {
                         alert("串口未连接，无法发送关泵命令");
                       }
+                      resetAll();
                     }}
                     className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                   >
