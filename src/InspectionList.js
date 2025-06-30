@@ -74,6 +74,7 @@ const InspectionList = () => {
     setHighInputs({ CO: "", HC: "", NO: "", CO2: "", O2: "", λ: "" });
     setLowInputs({ CO: "", HC: "", NO: "", CO2: "", O2: "", λ: "" });
   };
+  const closePumpSentRef = useRef(false);
 
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -547,6 +548,32 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
+
+  useEffect(() => {
+    // 只要进入倒计时为0且在等待关泵阶段，自动发一次
+    if (
+      modalStatus === "afterLowIdleWaitClosePump" &&
+      afterDetectionCountdown === 0 &&
+      serialPort &&
+      !closePumpSentRef.current
+    ) {
+      closePumpSentRef.current = true; // 标记已发送
+      (async () => {
+        try {
+          const writer = serialPort.writable.getWriter();
+          await writer.write(new Uint8Array([0x02]));
+          writer.releaseLock();
+          console.log("【自动】倒计时结束，已向串口发送关泵命令 0x02");
+        } catch (e) {
+          console.error("【自动关泵】发送串口命令失败", e);
+        }
+      })();
+    }
+    // 只要不是该阶段，自动清除发送标志
+    if (modalStatus !== "afterLowIdleWaitClosePump") {
+      closePumpSentRef.current = false;
+    }
+  }, [modalStatus, afterDetectionCountdown, serialPort]);
   useEffect(() => {
     if (
       modalStatus === "afterLowIdleWaitClosePump" &&
@@ -2425,6 +2452,7 @@ const InspectionList = () => {
                     }
 
                     alert(userMessage);
+                    resetAll();
                   }
                 }}
                 className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
