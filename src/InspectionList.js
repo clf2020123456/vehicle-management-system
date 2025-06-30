@@ -2320,44 +2320,60 @@ const InspectionList = () => {
 
               {/* 低怠速检测面板 */}
               {modalStatus === "releaseThrottleIdle" && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  <h3 className="text-2xl font-bold">
-                    <span className="text-base text-white mt-2 text-center">
+                <div className="flex flex-col items-center justify-center space-y-6 text-center">
+                  {/* 高怠速检测历史值 */}
+                  <div>
+                    <h3 className="text-lg font-bold text-white mb-2">
+                      高怠速检测值（已采集）
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2 text-left text-sm bg-[#18184a] rounded-lg p-4 mb-4">
+                      <div>CO：{highInputs.CO || "--"}</div>
+                      <div>HC：{highInputs.HC || "--"}</div>
+                      <div>NO：{highInputs.NO || "--"}</div>
+                      <div>CO₂：{highInputs.CO2 || "--"}</div>
+                      <div>O₂：{highInputs.O2 || "--"}</div>
+                      <div>λ：{highInputs.λ || "--"}</div>
+                    </div>
+                  </div>
+
+                  {/* 低怠速检测实时值 */}
+                  <div>
+                    <h3 className="text-lg font-bold text-white mb-2">
                       低怠速检测中
-                    </span>
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4 text-left text-sm">
-                    <div>CO：{lowInputs.CO || "--"}</div>
-                    <div>HC：{lowInputs.HC || "--"}</div>
-                    <div>NO：{lowInputs.NO || "--"}</div>
-                    <div>CO₂：{lowInputs.CO2 || "--"}</div>
-                    <div>O₂：{lowInputs.O2 || "--"}</div>
-                    <div>λ：{lowInputs.λ || "--"}</div>
-                  </div>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("已发送关泵命令 0x02");
-                        } catch (error) {
-                          console.error("发送关泵命令失败:", error);
-                          alert("发送关泵命令失败，请重试");
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2 text-left text-sm">
+                      <div>CO：{lowInputs.CO || "--"}</div>
+                      <div>HC：{lowInputs.HC || "--"}</div>
+                      <div>NO：{lowInputs.NO || "--"}</div>
+                      <div>CO₂：{lowInputs.CO2 || "--"}</div>
+                      <div>O₂：{lowInputs.O2 || "--"}</div>
+                      <div>λ：{lowInputs.λ || "--"}</div>
+                    </div>
+                    <div className="text-6xl font-bold text-blue-600 mt-4">
+                      {countdown}
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (serialPort) {
+                          try {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0x02]));
+                            writer.releaseLock();
+                            console.log("已发送关泵命令 0x02");
+                          } catch (error) {
+                            console.error("发送关泵命令失败:", error);
+                            alert("发送关泵命令失败，请重试");
+                          }
+                        } else {
+                          alert("串口未连接，无法发送关泵命令");
                         }
-                      } else {
-                        alert("串口未连接，无法发送关泵命令");
-                      }
-                      resetAll();
-                    }}
-                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    关泵
-                  </button>
+                        resetAll();
+                      }}
+                      className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      关泵
+                    </button>
+                  </div>
                 </div>
               )}
 
