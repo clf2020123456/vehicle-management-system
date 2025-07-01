@@ -2112,6 +2112,38 @@ const InspectionList = () => {
               {modalStatus === "afterLowIdleWaitClosePump" ? (
                 afterDetectionCountdown > 0 ? (
                   <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                    {/* —— 两列结果展示 —— */}
+                    <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
+                      {/* 高怠速 */}
+                      <div>
+                        <h4 className="text-lg font-semibold mb-2">
+                          高怠速检测值
+                        </h4>
+                        <ul className="text-sm space-y-1">
+                          <li>CO：{highInputs.CO || "--"}</li>
+                          <li>HC：{highInputs.HC || "--"}</li>
+                          <li>NO：{highInputs.NO || "--"}</li>
+                          <li>CO₂：{highInputs.CO2 || "--"}</li>
+                          <li>O₂：{highInputs.O2 || "--"}</li>
+                          <li>λ：{highInputs.λ || "--"}</li>
+                        </ul>
+                      </div>
+                      {/* 低怠速 */}
+                      <div>
+                        <h4 className="text-lg font-semibold mb-2">
+                          低怠速检测值
+                        </h4>
+                        <ul className="text-sm space-y-1">
+                          <li>CO：{lowInputs.CO || "--"}</li>
+                          <li>HC：{lowInputs.HC || "--"}</li>
+                          <li>NO：{lowInputs.NO || "--"}</li>
+                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
+                          <li>O₂：{lowInputs.O2 || "--"}</li>
+                          <li>λ：{lowInputs.λ || "--"}</li>
+                        </ul>
+                      </div>
+                    </div>
+
                     <h3 className="text-xl font-bold mb-4">
                       请保持页面处于打开状态
                     </h3>
@@ -2128,7 +2160,7 @@ const InspectionList = () => {
                     </button>
                     <button
                       onClick={handleSubmitDiagnosis}
-                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                     >
                       生成诊断报告
                     </button>
@@ -2180,6 +2212,38 @@ const InspectionList = () => {
                   </div>
                 ) : (
                   <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                    {/* —— 两列结果展示 —— */}
+                    <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
+                      {/* 高怠速 */}
+                      <div>
+                        <h4 className="text-lg font-semibold mb-2">
+                          高怠速检测值
+                        </h4>
+                        <ul className="text-sm space-y-1">
+                          <li>CO：{highInputs.CO || "--"}</li>
+                          <li>HC：{highInputs.HC || "--"}</li>
+                          <li>NO：{highInputs.NO || "--"}</li>
+                          <li>CO₂：{highInputs.CO2 || "--"}</li>
+                          <li>O₂：{highInputs.O2 || "--"}</li>
+                          <li>λ：{highInputs.λ || "--"}</li>
+                        </ul>
+                      </div>
+                      {/* 低怠速 */}
+                      <div>
+                        <h4 className="text-lg font-semibold mb-2">
+                          低怠速检测值
+                        </h4>
+                        <ul className="text-sm space-y-1">
+                          <li>CO：{lowInputs.CO || "--"}</li>
+                          <li>HC：{lowInputs.HC || "--"}</li>
+                          <li>NO：{lowInputs.NO || "--"}</li>
+                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
+                          <li>O₂：{lowInputs.O2 || "--"}</li>
+                          <li>λ：{lowInputs.λ || "--"}</li>
+                        </ul>
+                      </div>
+                    </div>
+
                     <button
                       onClick={resetAll}
                       className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
@@ -2188,7 +2252,7 @@ const InspectionList = () => {
                     </button>
                     <button
                       onClick={handleSubmitDiagnosis}
-                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                     >
                       生成诊断报告
                     </button>
@@ -2236,7 +2300,7 @@ const InspectionList = () => {
                     </button>
                     <div className="w-full mt-6 text-sm text-gray-400 text-center">
                       AI 诊断结果：{result}
-                    </div>{" "}
+                    </div>
                   </div>
                 )
               ) : null}
