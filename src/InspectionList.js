@@ -51,8 +51,24 @@ const InspectionList = () => {
         const writer = serialPort.writable.getWriter();
         await writer.write(new Uint8Array([0x0e]));
         writer.releaseLock();
-        setModalStatus("pumpOpening"); // 重点：命令发送后立刻切换页面
-        // alert("调零命令已发送！");
+
+        // ✅ 延迟 1 秒再切换页面状态
+        setTimeout(() => {
+          setModalStatus("pumpOpening");
+        }, 1000);
+
+        // 异步读取响应，不影响页面状态切换
+        const reader = serialPort.readable.getReader();
+        const { value, done } = await reader.read();
+        reader.releaseLock();
+
+        if (value && value[0] === 0x06) {
+          console.log("调零命令确认：收到 ACK (0x06)");
+        } else if (value && value[0] === 0x15) {
+          console.warn("仪器拒绝调零，当前流程中（收到 NAK 0x15）");
+        } else {
+          console.warn("收到未知响应:", value);
+        }
       } catch (error) {
         alert("调零命令发送失败，请重试！");
         console.error("调零命令发送失败", error);
