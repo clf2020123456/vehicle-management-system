@@ -689,6 +689,14 @@ const InspectionList = () => {
             const packet = value.slice(start, start + 19);
             const parsed = parseInspectionData(packet);
             console.log("SelfInspection parsed =", parsed);
+            // 打印收到的原始数据包和解析后结果
+            console.log(
+              "[自检] 收到原始字节:",
+              Array.from(packet),
+              "解析结果:",
+              parsed
+            );
+
             setSelfInspectData({
               CO: parsed.CO.toFixed(2),
               HC: parsed.HC.toFixed(2),
