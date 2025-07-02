@@ -980,6 +980,7 @@ const InspectionList = () => {
           while (buffer.length >= expectedLength) {
             const startIndex = buffer.indexOf(0x06);
             if (startIndex < 0) {
+              // 没有找到包头，直接丢弃旧数据
               buffer = [];
               break;
             }
@@ -989,10 +990,22 @@ const InspectionList = () => {
               startIndex,
               startIndex + expectedLength
             );
-            buffer = buffer.slice(startIndex + expectedLength);
 
-            // 解析
+            // 校验包合法性（长度与包头）
+            if (packet.length !== expectedLength || packet[0] !== 0x06) {
+              // 不合法，丢弃包头之前所有数据，防止死循环
+              buffer = buffer.slice(startIndex + 1);
+              continue;
+            }
+
+            // 解析包体并校验和
             const parsed = parseInspectionData(packet);
+            if (!parsed) {
+              // 校验和错误或解析失败，丢弃该包，仅移动到下一个包头
+              buffer = buffer.slice(startIndex + 1);
+              continue;
+            }
+
             allParsedData.push(parsed);
             groupCount++;
 
@@ -1019,7 +1032,10 @@ const InspectionList = () => {
               });
             }
 
-            // 如果已达最大组数，跳出
+            // 移动缓冲区，处理下一个包
+            buffer = buffer.slice(startIndex + expectedLength);
+
+            // 达到最大组数跳出
             if (groupCount >= maxGroups) break;
           }
         }
