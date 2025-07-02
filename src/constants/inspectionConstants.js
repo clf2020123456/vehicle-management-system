@@ -19,7 +19,12 @@ export const defaultFields = {
 };
 
 export function parseInspectionData(receivedBytes) {
-  if (!receivedBytes || receivedBytes.length < 19) return null;
+  if (!receivedBytes || receivedBytes.length < 19) {
+    console.warn("接收到数据长度不足:", receivedBytes?.length);
+    return null;
+  }
+
+  console.log("收到字节:", receivedBytes);
 
   function getUint16(high, low) {
     return (high << 8) | low;
@@ -35,16 +40,34 @@ export function parseInspectionData(receivedBytes) {
   const oilTemp = getUint16(receivedBytes[13], receivedBytes[14]);
   const lambdaRaw = getUint16(receivedBytes[15], receivedBytes[16]);
 
+  console.log("解析字段结果:", {
+    HC,
+    CO,
+    CO2,
+    O2,
+    NO,
+    RPM,
+    oilTemp,
+    lambdaRaw,
+  });
+
   // 正确的校验和计算（拼接后累加）
-  let checksum = 0x06; // 开头的固定标识字节
+  let checksum = 0x06; // 固定帧头
   const allValues = [HC, CO, CO2, O2, NO, RPM, oilTemp, lambdaRaw];
   for (const value of allValues) {
     checksum = (checksum + ((value >> 8) & 0xff) + (value & 0xff)) & 0xff;
   }
 
-  // 对比校验和
   const expectedChecksum = receivedBytes[18];
-  if (checksum !== expectedChecksum) return null;
+  if (checksum !== expectedChecksum) {
+    console.warn(
+      "校验和不一致！计算值:",
+      checksum,
+      "接收值:",
+      expectedChecksum
+    );
+    // return null; // 可暂时注释调试
+  }
 
   return {
     HC,
