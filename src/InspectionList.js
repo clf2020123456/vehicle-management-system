@@ -1298,28 +1298,6 @@ const InspectionList = () => {
         console.error("获取车牌列表失败:", err);
       });
   }, []);
-  useEffect(() => {
-    // 仅在 afterLowIdleWaitClosePump 且倒计时 > 0 时才启动定时器
-    if (
-      modalStatus === "afterLowIdleWaitClosePump" &&
-      afterDetectionCountdown > 0
-    ) {
-      const timer = setInterval(() => {
-        setAfterDetectionCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-
-      // 清理
-      return () => clearInterval(timer);
-    }
-    // 其它情况不启用定时器，也不需要清理
-    return undefined;
-  }, [modalStatus, afterDetectionCountdown]);
 
   // 新增：监听串口返回，检查 A1005F 和 A1FF60
   useEffect(() => {
