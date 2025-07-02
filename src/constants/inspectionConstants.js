@@ -19,14 +19,24 @@ export const defaultFields = {
 };
 
 export function parseInspectionData(receivedBytes) {
-  if (!receivedBytes || receivedBytes.length < 19) {
-    console.warn("接收到数据长度不足:", receivedBytes?.length);
+  // 必须是19字节
+  if (!receivedBytes || receivedBytes.length !== 19) {
+    console.warn(
+      "收到数据不是严格19字节包:",
+      receivedBytes?.length,
+      receivedBytes
+    );
     return null;
   }
-  // ⭐️ 打印包长度
-  console.log("06包长度 = ", receivedBytes.length);
 
-  console.log("收到字节:", receivedBytes);
+  // 必须以 0x06 开头
+  if (receivedBytes[0] !== 0x06) {
+    console.warn("数据包头不是0x06，实际为:", receivedBytes[0]);
+    return null;
+  }
+
+  // 打印包长度
+  console.log("严格模式06包长度 = ", receivedBytes.length);
 
   function getUint16(high, low) {
     return (high << 8) | low;
@@ -53,8 +63,8 @@ export function parseInspectionData(receivedBytes) {
     lambdaRaw,
   });
 
-  // 正确的校验和计算（拼接后累加）
-  let checksum = 0x06; // 固定帧头
+  // 校验和计算（只用低8位）
+  let checksum = 0x06;
   const allValues = [HC, CO, CO2, O2, NO, RPM, oilTemp, lambdaRaw];
   for (const value of allValues) {
     checksum = (checksum + ((value >> 8) & 0xff) + (value & 0xff)) & 0xff;
