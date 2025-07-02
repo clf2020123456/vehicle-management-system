@@ -713,7 +713,7 @@ const InspectionList = () => {
         // 一定释放
         await releaseReader();
       }
-    }, 1000);
+    }, 500);
 
     return () => {
       clearInterval(id);
