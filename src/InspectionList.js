@@ -978,65 +978,48 @@ const InspectionList = () => {
 
           // 当缓冲区足够时，提取完整包
           while (buffer.length >= expectedLength) {
-            const startIndex = buffer.indexOf(0x06);
-            if (startIndex < 0) {
-              // 没有找到包头，直接丢弃旧数据
-              buffer = [];
+            const start = buffer.indexOf(0x06);
+            if (start < 0) {
+              buffer = []; // 没有包头，丢弃全部
               break;
             }
-            if (buffer.length - startIndex < expectedLength) break;
+            if (buffer.length - start < expectedLength) break; // 不足19字节，等下次
 
-            const packet = buffer.slice(
-              startIndex,
-              startIndex + expectedLength
-            );
-
-            // 校验包合法性（长度与包头）
-            if (packet.length !== expectedLength || packet[0] !== 0x06) {
-              // 不合法，丢弃包头之前所有数据，防止死循环
-              buffer = buffer.slice(startIndex + 1);
-              continue;
-            }
-
-            // 解析包体并校验和
+            const packet = buffer.slice(start, start + expectedLength);
+            // 包头+19字节齐全才能传到parseInspectionData
             const parsed = parseInspectionData(packet);
-            if (!parsed) {
-              // 校验和错误或解析失败，丢弃该包，仅移动到下一个包头
-              buffer = buffer.slice(startIndex + 1);
-              continue;
-            }
 
-            allParsedData.push(parsed);
-            groupCount++;
-
-            // 只显示当前包
-            if (whichPhase === "highIdle") {
-              setHighIdleData(parsed); // 最新包
-              setHighInputs({
-                CO: parsed.CO.toFixed(2),
-                HC: parsed.HC.toFixed(2),
-                NO: parsed.NO.toFixed(2),
-                CO2: parsed.CO2.toFixed(2),
-                O2: parsed.O2.toFixed(2),
-                λ: parsed.lambda.toFixed(2),
-              });
+            if (parsed) {
+              // 解析成功才处理
+              if (whichPhase === "highIdle") {
+                setHighIdleData(parsed);
+                setHighInputs({
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
+              } else {
+                setLowIdleData(parsed);
+                setLowInputs({
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
+              }
+              allParsedData.push(parsed);
+              groupCount++;
+              buffer = buffer.slice(start + expectedLength);
+              if (groupCount >= maxGroups) break;
             } else {
-              setLowIdleData(parsed);
-              setLowInputs({
-                CO: parsed.CO.toFixed(2),
-                HC: parsed.HC.toFixed(2),
-                NO: parsed.NO.toFixed(2),
-                CO2: parsed.CO2.toFixed(2),
-                O2: parsed.O2.toFixed(2),
-                λ: parsed.lambda.toFixed(2),
-              });
+              // 解析失败（校验和不对或内容有错），跳过本包头，找下一个
+              buffer = buffer.slice(start + 1);
             }
-
-            // 移动缓冲区，处理下一个包
-            buffer = buffer.slice(startIndex + expectedLength);
-
-            // 达到最大组数跳出
-            if (groupCount >= maxGroups) break;
           }
         }
 
