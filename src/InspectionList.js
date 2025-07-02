@@ -2419,7 +2419,7 @@ const InspectionList = () => {
 
                   {/* 低怠速检测实时值 */}
                   <div>
-                    <h3 className="text-lg font-bold text-white mb-2">
+                    <h3 className="text-lg font-bold text-white mb-2 bg-[#18184a] rounded-lg">
                       低怠速检测中
                     </h3>
                     <div className="grid grid-cols-2 gap-2 text-left text-sm">
