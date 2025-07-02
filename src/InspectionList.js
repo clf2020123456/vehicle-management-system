@@ -934,12 +934,11 @@ const InspectionList = () => {
     const expectedLength = 19;
     const maxGroups = 30;
     let groupCount = 0;
+    let buffer = [];
     const allParsedData = [];
     const startTime = Date.now();
     const maxWaitTime = 30000; // 30 秒超时
-    let buffer = [];
 
-    // 辅助：计算平均值
     function calculateAverage(dataArray) {
       const sum = dataArray.reduce(
         (acc, cur) => {
@@ -968,62 +967,58 @@ const InspectionList = () => {
       };
     }
 
-    // 开始循环读取
     while (groupCount < maxGroups) {
       try {
         const { value, done } = await reader.read();
         if (done) break;
         if (value && value.length > 0) {
           buffer.push(...value);
-
-          // 当缓冲区足够时，提取完整包
           while (buffer.length >= expectedLength) {
             const start = buffer.indexOf(0x06);
             if (start < 0) {
-              buffer = []; // 没有包头，丢弃全部
+              buffer = [];
               break;
             }
-            if (buffer.length - start < expectedLength) break; // 不足19字节，等下次
-
+            if (buffer.length - start < expectedLength) break;
             const packet = buffer.slice(start, start + expectedLength);
-            // 包头+19字节齐全才能传到parseInspectionData
-            const parsed = parseInspectionData(packet);
+            if (packet[0] === 0x06) {
+              console.log("【阶段】", whichPhase, "原始:", Array.from(packet));
+              const parsed = parseInspectionData(packet);
 
-            if (parsed) {
-              // 解析成功才处理
-              if (whichPhase === "highIdle") {
-                setHighIdleData(parsed);
-                setHighInputs({
-                  CO: parsed.CO.toFixed(2),
-                  HC: parsed.HC.toFixed(2),
-                  NO: parsed.NO.toFixed(2),
-                  CO2: parsed.CO2.toFixed(2),
-                  O2: parsed.O2.toFixed(2),
-                  λ: parsed.lambda.toFixed(2),
-                });
+              if (parsed) {
+                if (whichPhase === "highIdle") {
+                  setHighIdleData(parsed);
+                  setHighInputs({
+                    CO: parsed.CO.toFixed(2),
+                    HC: parsed.HC.toFixed(2),
+                    NO: parsed.NO.toFixed(2),
+                    CO2: parsed.CO2.toFixed(2),
+                    O2: parsed.O2.toFixed(2),
+                    λ: parsed.lambda.toFixed(2),
+                  });
+                } else {
+                  setLowIdleData(parsed);
+                  setLowInputs({
+                    CO: parsed.CO.toFixed(2),
+                    HC: parsed.HC.toFixed(2),
+                    NO: parsed.NO.toFixed(2),
+                    CO2: parsed.CO2.toFixed(2),
+                    O2: parsed.O2.toFixed(2),
+                    λ: parsed.lambda.toFixed(2),
+                  });
+                }
+                allParsedData.push(parsed);
+                groupCount++;
+                buffer = buffer.slice(start + expectedLength);
+                if (groupCount >= maxGroups) break;
               } else {
-                setLowIdleData(parsed);
-                setLowInputs({
-                  CO: parsed.CO.toFixed(2),
-                  HC: parsed.HC.toFixed(2),
-                  NO: parsed.NO.toFixed(2),
-                  CO2: parsed.CO2.toFixed(2),
-                  O2: parsed.O2.toFixed(2),
-                  λ: parsed.lambda.toFixed(2),
-                });
+                buffer = buffer.slice(start + 1);
               }
-              allParsedData.push(parsed);
-              groupCount++;
-              buffer = buffer.slice(start + expectedLength);
-              if (groupCount >= maxGroups) break;
             } else {
-              // 解析失败（校验和不对或内容有错），跳过本包头，找下一个
               buffer = buffer.slice(start + 1);
             }
           }
         }
-
-        // 超时退出
         if (Date.now() - startTime > maxWaitTime) {
           console.warn("读取串口数据超时，退出循环");
           break;
@@ -1034,7 +1029,7 @@ const InspectionList = () => {
       }
     }
 
-    // 最终把所有数据保存到 state
+    // 平均与归档
     if (allParsedData.length > 0) {
       const averageData = calculateAverage(allParsedData);
       if (whichPhase === "highIdle") {
