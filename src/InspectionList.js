@@ -1872,7 +1872,7 @@ const InspectionList = () => {
               )}
               {modalStatus === "pumpOpenConfirm" && (
                 <div>
-                  <div className="bg-[#101040] rounded-lg p-6 w-96 max-w-full text-center">
+                  <div className="rounded-lg p-6 w-96 max-w-full text-center">
                     <h3 className="text-lg font-bold mb-4 text-white">
                       开泵提示
                     </h3>
