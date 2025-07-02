@@ -23,7 +23,7 @@ const AiDiagnosis = () => {
         setPdfList(response.data.data);
       }
     } catch (error) {
-      console.error("获取AI诊断PDF列表失败:", error);
+      // console.error("获取AI诊断PDF列表失败:", error);
     }
   };
 

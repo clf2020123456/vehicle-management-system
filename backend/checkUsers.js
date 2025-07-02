@@ -7,7 +7,7 @@ mongoose.connect("mongodb://localhost:27017/vehicle-management", {
 
 const db = mongoose.connection;
 db.on("error", (err) => {
-  console.error("MongoDB 连接错误:", err);
+  // console.error("MongoDB 连接错误:", err);
 });
 db.once("open", async () => {
   console.log("已连接到 MongoDB 数据库");
@@ -23,7 +23,7 @@ db.once("open", async () => {
     const users = await User.find({});
     console.log("用户列表:", users);
   } catch (err) {
-    console.error("查询用户出错:", err);
+    // console.error("查询用户出错:", err);
   } finally {
     mongoose.connection.close();
   }

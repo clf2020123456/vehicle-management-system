@@ -13,7 +13,7 @@ const UserManagement = () => {
           setUsers(response.data.data);
         }
       } catch (error) {
-        console.error("获取用户列表失败:", error);
+        // console.error("获取用户列表失败:", error);
       }
     };
     fetchUsers();
@@ -44,7 +44,7 @@ const UserManagement = () => {
         updated[editingIndex] = { ...updated[editingIndex], ...form };
         setUsers(updated);
       } catch (error) {
-        console.error("更新用户失败:", error);
+        // console.error("更新用户失败:", error);
       }
     } else {
       // 新增用户，调用注册接口（这里简单调用后端注册接口，实际可根据需求调整）
@@ -66,7 +66,7 @@ const UserManagement = () => {
           setUsers(response.data.data);
         }
       } catch (error) {
-        console.error("添加用户失败:", error);
+        // console.error("添加用户失败:", error);
       }
     }
     setModalOpen(false);
@@ -94,7 +94,7 @@ const UserManagement = () => {
       updated.splice(index, 1);
       setUsers(updated);
     } catch (error) {
-      console.error("删除用户失败:", error);
+      // console.error("删除用户失败:", error);
     }
   };
 

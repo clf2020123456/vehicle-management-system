@@ -83,7 +83,7 @@ wss.on("connection", (ws, request) => {
   });
 
   ws.on("error", (error) => {
-    console.error("WebSocket错误:", error);
+    // console.error("WebSocket错误:", error);
   });
 });
 
@@ -98,7 +98,7 @@ app.post("/api/send-rabbitmq-message", async (req, res) => {
       res.status(500).json({ success: false, message: sendResult.error });
     }
   } catch (error) {
-    console.error("发送 RabbitMQ 消息失败:", error);
+    // console.error("发送 RabbitMQ 消息失败:", error);
     res.status(500).json({ success: false, message: "发送消息失败" });
   }
 });
@@ -172,7 +172,7 @@ async function askDeepSeek(question) {
 
     return fullReply;
   } catch (error) {
-    console.error(
+    // console.error(
       "请求 DeepSeek 失败：",
       error.response?.data || error.message
     );
@@ -199,7 +199,7 @@ function parseCondition(condition) {
   ) {
     return condition;
   } else {
-    console.error("Invalid condition type:", condition);
+    // console.error("Invalid condition type:", condition);
     return { type: "invalid" };
   }
 }
@@ -502,7 +502,7 @@ ${lowData}
       );
     }
   } catch (error) {
-    console.error("Error processing evaluation and PDF generation:", error);
+    // console.error("Error processing evaluation and PDF generation:", error);
     res
       .status(500)
       .send("Error processing evaluation and PDF generation: " + error.message);
@@ -528,7 +528,7 @@ async function sendSms(phone, code) {
     );
     return result;
   } catch (err) {
-    console.error("❌ sendSms() 执行失败:", err?.message || err);
+    // console.error("❌ sendSms() 执行失败:", err?.message || err);
     throw err;
   }
 }
@@ -557,7 +557,7 @@ mongoose.connect("mongodb://localhost:27017/vehicle-management", {
   useUnifiedTopology: true,
 });
 const db = mongoose.connection;
-db.on("error", (err) => console.error("MongoDB 连接错误:", err));
+db.on("error", (err) => // console.error("MongoDB 连接错误:", err));
 db.once("open", () => {
   console.log("已连接到 MongoDB 数据库");
 });
@@ -683,7 +683,7 @@ app.post("/api/repair-level-register", async (req, res) => {
       orderNumber: repairData.orderNumber,
     });
   } catch (err) {
-    console.error("维修登记保存异常：", err);
+    // console.error("维修登记保存异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -732,7 +732,7 @@ app.post("/api/register", async (req, res) => {
     console.log("注册成功，用户已保存");
     res.json({ success: true, message: "注册成功" });
   } catch (err) {
-    console.error("注册异常：", err);
+    // console.error("注册异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -817,7 +817,7 @@ app.get("/api/repair-levels", async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("查询维修登记异常：", err);
+    // console.error("查询维修登记异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -852,7 +852,7 @@ app.get("/api/repair-level-details", async (req, res) => {
       },
     });
   } catch (err) {
-    console.error("查询维修登记详情异常：", err);
+    // console.error("查询维修登记详情异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -883,7 +883,7 @@ app.get("/api/repair-level-last-detection", async (req, res) => {
       data: lastDetectionData,
     });
   } catch (err) {
-    console.error("查询最新检测数据异常：", err);
+    // console.error("查询最新检测数据异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -915,7 +915,7 @@ app.get("/api/plates", async (req, res) => {
     ).sort({ plate: 1 });
     res.json({ success: true, data: plates });
   } catch (err) {
-    console.error("查询车牌列表异常：", err);
+    // console.error("查询车牌列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -949,7 +949,7 @@ const tcpServer = net.createServer((socket) => {
   });
 
   socket.on("error", (err) => {
-    console.error("TCP连接错误:", err);
+    // console.error("TCP连接错误:", err);
   });
 });
 
@@ -986,7 +986,7 @@ app.get("/api/users", async (req, res) => {
     const users = await User.find({}, "phone name role createdAt").lean();
     res.json({ success: true, data: users });
   } catch (err) {
-    console.error("查询用户列表异常：", err);
+    // console.error("查询用户列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1007,7 +1007,7 @@ app.put("/api/users/:id", async (req, res) => {
     await user.save();
     res.json({ success: true, message: "用户更新成功" });
   } catch (err) {
-    console.error("更新用户异常：", err);
+    // console.error("更新用户异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1022,7 +1022,7 @@ app.delete("/api/users/:id", async (req, res) => {
     }
     res.json({ success: true, message: "用户删除成功" });
   } catch (err) {
-    console.error("删除用户异常：", err);
+    // console.error("删除用户异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1077,7 +1077,7 @@ app.post("/api/stores", async (req, res) => {
     await newStore.save();
     res.json({ success: true, message: "门店添加成功" });
   } catch (err) {
-    console.error("门店添加异常：", err);
+    // console.error("门店添加异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1119,7 +1119,7 @@ app.put("/api/stores/:id/device-serial-numbers", async (req, res) => {
 
     res.json({ success: true, message: "设备序列号已添加到门店" });
   } catch (err) {
-    console.error("❌ 更新门店设备序列号异常：", err);
+    // console.error("❌ 更新门店设备序列号异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1143,7 +1143,7 @@ app.get("/api/stores", async (req, res) => {
     const stores = await Store.find(query).sort({ createdAt: -1 });
     res.json({ success: true, data: stores });
   } catch (err) {
-    console.error("查询门店列表异常：", err);
+    // console.error("查询门店列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1154,7 +1154,7 @@ app.get("/api/provinces", async (req, res) => {
     const provinces = await Store.distinct("province");
     res.json({ success: true, data: provinces });
   } catch (err) {
-    console.error("查询省份列表异常：", err);
+    // console.error("查询省份列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1169,7 +1169,7 @@ app.get("/api/cities", async (req, res) => {
     const cities = await Store.distinct("city", { province });
     res.json({ success: true, data: cities });
   } catch (err) {
-    console.error("查询市列表异常：", err);
+    // console.error("查询市列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1184,7 +1184,7 @@ app.get("/api/districts", async (req, res) => {
     const districts = await Store.distinct("district", { city });
     res.json({ success: true, data: districts });
   } catch (err) {
-    console.error("查询区列表异常：", err);
+    // console.error("查询区列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1198,7 +1198,7 @@ app.delete("/api/stores/:id", async (req, res) => {
     }
     res.json({ success: true, message: "门店删除成功" });
   } catch (err) {
-    console.error("删除门店异常：", err);
+    // console.error("删除门店异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1242,7 +1242,7 @@ app.post("/api/devices", async (req, res) => {
     await newDevice.save();
     res.status(201).json({ success: true, message: "设备创建成功" });
   } catch (err) {
-    console.error("❌ 创建设备异常:", err);
+    // console.error("❌ 创建设备异常:", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1265,7 +1265,7 @@ app.get("/api/generate-device-id", async (req, res) => {
     }
     res.json({ success: true, deviceId: newId });
   } catch (err) {
-    console.error("生成设备号异常：", err);
+    // console.error("生成设备号异常：", err);
     res.status(500).json({ success: false, message: "生成设备号失败" });
   }
 });
@@ -1275,7 +1275,7 @@ app.get("/api/devices", async (req, res) => {
     const devices = await Device.find().sort({ createdAt: -1 });
     res.json({ success: true, data: devices });
   } catch (err) {
-    console.error("查询设备列表异常：", err);
+    // console.error("查询设备列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1285,8 +1285,8 @@ app.get("/api/serialports", async (req, res) => {
     const ports = await autoDetect().list();
     res.json({ success: true, data: ports });
   } catch (err) {
-    console.error("获取串口列表失败:", err);
-    console.error(err.stack);
+    // console.error("获取串口列表失败:", err);
+    // console.error(err.stack);
     res.status(500).json({ success: false, message: "获取串口列表失败" });
   }
 });
@@ -1303,14 +1303,14 @@ app.post("/api/open-serialport", (req, res) => {
   if (openedPort && openedPort.isOpen) {
     openedPort.close((err) => {
       if (err) {
-        console.error("关闭串口失败:", err);
+        // console.error("关闭串口失败:", err);
       }
     });
   }
 
   openedPort = new SerialPort(path, { baudRate: rate }, (err) => {
     if (err) {
-      console.error("打开串口失败:", err.message);
+      // console.error("打开串口失败:", err.message);
       return res
         .status(500)
         .json({ success: false, message: "打开串口失败: " + err.message });
@@ -1378,7 +1378,7 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     // 返回保存成功和文件路径
     res.json({ success: true, message: "PDF内容保存成功", pdfPath });
   } catch (err) {
-    console.error("保存PDF内容异常：", err);
+    // console.error("保存PDF内容异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1391,7 +1391,7 @@ app.get("/api/ai-chat-diagnosis-pdfs", async (req, res) => {
     ).sort({ createdAt: -1 });
     res.json({ success: true, data: pdfs });
   } catch (err) {
-    console.error("查询 AI 诊断 PDF 列表异常：", err);
+    // console.error("查询 AI 诊断 PDF 列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1441,7 +1441,7 @@ app.get("/api/ai-chat-diagnosis-pdfs-with-location", async (req, res) => {
 
     res.json({ success: true, data: dataWithLocation });
   } catch (err) {
-    console.error("查询带车辆所在地的 AI 诊断 PDF 列表异常：", err);
+    // console.error("查询带车辆所在地的 AI 诊断 PDF 列表异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1466,7 +1466,7 @@ app.post("/api/send-tcp-command", (req, res) => {
   });
 
   client.on("error", (err) => {
-    console.error("TCP 连接错误:", err);
+    // console.error("TCP 连接错误:", err);
     res.status(500).json({ success: false, message: "TCP 连接错误" });
   });
 
@@ -1494,7 +1494,7 @@ app.post("/api/send-tcp-command-next", (req, res) => {
   });
 
   client.on("error", (err) => {
-    console.error("TCP 连接错误:", err);
+    // console.error("TCP 连接错误:", err);
     res.status(500).json({ success: false, message: "TCP 连接错误" });
   });
 
@@ -1514,7 +1514,7 @@ app.delete("/api/repair-levels/:id", async (req, res) => {
     }
     res.json({ success: true, message: "维修登记删除成功" });
   } catch (err) {
-    console.error("删除维修登记异常：", err);
+    // console.error("删除维修登记异常：", err);
     res.status(500).json({ success: false, message: "服务器错误" });
   }
 });
@@ -1542,7 +1542,7 @@ wss.on("connection", (ws, request) => {
         latestAiDiagnosisResultCache = msgObj.data;
       }
     } catch (err) {
-      console.error("解析WebSocket消息失败:", err);
+      // console.error("解析WebSocket消息失败:", err);
     }
   });
 
@@ -1552,7 +1552,7 @@ wss.on("connection", (ws, request) => {
   });
 
   ws.on("error", (error) => {
-    console.error("WebSocket错误:", error);
+    // console.error("WebSocket错误:", error);
   });
 });
 

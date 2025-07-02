@@ -47,10 +47,10 @@ function App() {
             .map((plate) => ({ label: plate, value: plate }));
           setPlateOptions([{ label: "请选择车牌", value: "" }, ...options]);
         } else {
-          console.error("获取车牌列表失败，返回数据格式错误");
+          // console.error("获取车牌列表失败，返回数据格式错误");
         }
       } catch (error) {
-        console.error("获取车牌列表异常:", error);
+        // console.error("获取车牌列表异常:", error);
       }
     };
     fetchPlates();
@@ -110,7 +110,7 @@ function App() {
           setRepairLevelDetails(null);
         }
       } catch (error) {
-        console.error("获取维修登记详情失败:", error);
+        // console.error("获取维修登记详情失败:", error);
         setRepairLevelDetails(null);
       }
     };
@@ -162,7 +162,7 @@ function App() {
           });
         }
       } catch (error) {
-        console.error("获取最新检测数据失败:", error);
+        // console.error("获取最新检测数据失败:", error);
         setHighInputs({
           CO: "",
           HC: "",
@@ -377,18 +377,18 @@ function App() {
         await apiBase.post("/api/send-rabbitmq-message", testMessage);
         console.log("✅ 测试消息已成功发送");
       } catch (err) {
-        console.error("❌ 发送测试消息失败:", err);
+        // console.error("❌ 发送测试消息失败:", err);
 
         if (
           err.message?.includes(
             "Socket closed abruptly during opening handshake"
           )
         ) {
-          console.error(
+          // console.error(
             "发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。"
           );
         } else {
-          console.error("发送失败，请检查网络或联系管理员。");
+          // console.error("发送失败，请检查网络或联系管理员。");
         }
       }
 
@@ -563,18 +563,18 @@ function App() {
         if (saveResult.data?.success) {
           console.log("✅ PDF已成功保存到服务器：" + saveResult.data.pdfPath);
         } else {
-          console.error(
+          // console.error(
             "❌ PDF保存失败：" + (saveResult.data?.message || "未知错误")
           );
         }
       } catch (err) {
-        console.error("❌ PDF 生成或保存失败，请重试");
-        console.error("PDF生成或保存错误:", err);
+        // console.error("❌ PDF 生成或保存失败，请重试");
+        // console.error("PDF生成或保存错误:", err);
       }
 
       // 可以根据需要使用 data.pdfId 进行后续操作
     } catch (error) {
-      console.error("Error:", error);
+      // console.error("Error:", error);
       setResult("网络信号不佳，请检查您的网络连接后重试。");
     } finally {
       setLoading(false);
@@ -744,7 +744,7 @@ function App() {
         });
         console.log("PDF内容已成功发送到后端保存");
       } catch (err) {
-        console.error("发送PDF内容到后端失败:", err);
+        // console.error("发送PDF内容到后端失败:", err);
       }
 
       doc.save(
@@ -754,7 +754,7 @@ function App() {
       );
     } catch (err) {
       alert("PDF 生成失败，请重试");
-      console.error("PDF生成错误:", err);
+      // console.error("PDF生成错误:", err);
     } finally {
       // 延迟关闭下载状态，避免状态变化导致不必要的重新渲染
       setTimeout(() => setDownloading(false), 1000);
