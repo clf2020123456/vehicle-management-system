@@ -61,14 +61,10 @@ static uint16_t checksum16(const uint16_t *word) {
 }
 
 static void build_reply03(uint8_t frame[FRAME_LEN]) {
-    double meas[FIELD_CNT];
     int16_t raw[FIELD_CNT];
-    make_random_measurement(meas);
+    int16_t val = 10; // 所有字段都为1000
     for (int i = 0; i < FIELD_CNT; ++i) {
-        double tmp = round(meas[i] * SCALE[i]);
-        if (tmp > 32767) tmp = 32767;
-        if (tmp < -32768) tmp = -32768;
-        raw[i] = (int16_t)tmp;
+        raw[i] = val;
     }
     frame[0] = FRAME_HEAD;
     for (int i = 0; i < FIELD_CNT; ++i) {

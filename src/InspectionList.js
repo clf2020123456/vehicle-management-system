@@ -2059,12 +2059,12 @@ const InspectionList = () => {
                               selectedTab === "before"
                                 ? fieldsBefore.energy
                                 : fieldsAfter.energy;
-                            if (energy === "柴油车") {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa8, 0x58]));
-                              writer.releaseLock();
-                              console.log("发送 A858 到串口设备");
-                            }
+                            //   if (energy === "柴油车") {
+                            //     const writer = serialPort.writable.getWriter();
+                            //     await writer.write(new Uint8Array([0xa8, 0x58]));
+                            //     writer.releaseLock();
+                            //     console.log("发送 A858 到串口设备");
+                            //   }
                             setModalStatus("prepareHighIdle");
                             setCountdown(10);
                           } catch (error) {
