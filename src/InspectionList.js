@@ -996,27 +996,26 @@ const InspectionList = () => {
             allParsedData.push(parsed);
             groupCount++;
 
-            // 实时计算平均并更新 state
-            const currentAverage = calculateAverage(allParsedData);
+            // 只显示当前包
             if (whichPhase === "highIdle") {
-              setHighIdleData(currentAverage);
+              setHighIdleData(parsed); // 最新包
               setHighInputs({
-                CO: currentAverage.CO.toFixed(2),
-                HC: currentAverage.HC.toFixed(2),
-                NO: currentAverage.NO.toFixed(2),
-                CO2: currentAverage.CO2.toFixed(2),
-                O2: currentAverage.O2.toFixed(2),
-                λ: currentAverage.lambda.toFixed(2),
+                CO: parsed.CO.toFixed(2),
+                HC: parsed.HC.toFixed(2),
+                NO: parsed.NO.toFixed(2),
+                CO2: parsed.CO2.toFixed(2),
+                O2: parsed.O2.toFixed(2),
+                λ: parsed.lambda.toFixed(2),
               });
             } else {
-              setLowIdleData(currentAverage);
+              setLowIdleData(parsed);
               setLowInputs({
-                CO: currentAverage.CO.toFixed(2),
-                HC: currentAverage.HC.toFixed(2),
-                NO: currentAverage.NO.toFixed(2),
-                CO2: currentAverage.CO2.toFixed(2),
-                O2: currentAverage.O2.toFixed(2),
-                λ: currentAverage.lambda.toFixed(2),
+                CO: parsed.CO.toFixed(2),
+                HC: parsed.HC.toFixed(2),
+                NO: parsed.NO.toFixed(2),
+                CO2: parsed.CO2.toFixed(2),
+                O2: parsed.O2.toFixed(2),
+                λ: parsed.lambda.toFixed(2),
               });
             }
 
