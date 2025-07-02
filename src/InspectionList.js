@@ -957,10 +957,10 @@ const InspectionList = () => {
       );
       const count = dataArray.length;
       return {
-        HC: (sum.HC / count) * 1e-6,
-        CO: (sum.CO / count) * 1e-2,
-        CO2: (sum.CO2 / count) * 1e-2,
-        O2: (sum.O2 / count) * 1e-2,
+        HC: sum.HC / count,
+        CO: sum.CO / count,
+        CO2: sum.CO2 / count,
+        O2: sum.O2 / count,
         NO: sum.NO / count,
         RPM: sum.RPM / count,
         oilTemp: sum.oilTemp / count,
