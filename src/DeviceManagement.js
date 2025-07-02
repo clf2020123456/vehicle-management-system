@@ -24,10 +24,10 @@ const DeviceManagement = () => {
       if (response.status === 200 && result.success) {
         setDeviceList(result.data);
       } else {
-        // console.error("获取设备列表失败:", result.message);
+        console.error("获取设备列表失败:", result.message);
       }
     } catch (error) {
-      // console.error("网络错误，获取设备列表失败");
+      console.error("网络错误，获取设备列表失败");
     }
   };
 

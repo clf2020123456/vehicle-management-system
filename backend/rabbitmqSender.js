@@ -31,7 +31,7 @@ async function connectRabbitMQ() {
   });
 
   connection.on("error", (err) => {
-    // console.error("RabbitMQ 连接错误:", err);
+    console.error("RabbitMQ 连接错误:", err);
     connection = null;
     channel = null;
   });
@@ -55,8 +55,8 @@ async function sendMessage(message) {
 
     return { success: true };
   } catch (error) {
-    // console.error("Failed to send message to RabbitMQ:", error);
-    // console.error(error.stack);
+    console.error("Failed to send message to RabbitMQ:", error);
+    console.error(error.stack);
     return { success: false, error: error.message };
   }
 }

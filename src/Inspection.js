@@ -25,7 +25,7 @@ const Inspection = () => {
         setTotalPages(1);
       }
     } catch (error) {
-      // console.error("获取维修登记数据失败:", error);
+      console.error("获取维修登记数据失败:", error);
       setData([]);
       setTotalPages(1);
     }
@@ -208,7 +208,7 @@ const Inspection = () => {
                             fetchData(plateNumber, page);
                           })
                           .catch((error) => {
-                            // console.error("删除失败:", error);
+                            console.error("删除失败:", error);
                             alert("删除失败，请稍后重试");
                           });
                       }

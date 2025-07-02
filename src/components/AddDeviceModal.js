@@ -32,7 +32,7 @@ const AddDeviceModal = ({ isOpen, onClose, onSave }) => {
             setDeviceNumber(response.data.deviceId);
           }
         } catch (error) {
-          // console.error("获取设备号失败:", error);
+          console.error("获取设备号失败:", error);
         }
       };
       fetchDeviceId();

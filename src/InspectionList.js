@@ -71,7 +71,7 @@ const InspectionList = () => {
         }
       } catch (error) {
         alert("调零命令发送失败，请重试！");
-        // console.error("调零命令发送失败", error);
+        console.error("调零命令发送失败", error);
       }
     } else {
       alert("串口未连接，无法发送调零命令");
@@ -86,7 +86,7 @@ const InspectionList = () => {
         writer.releaseLock();
         console.log("已发送关泵命令 0x02");
       } catch (error) {
-        // console.error("发送关泵命令失败:", error);
+        console.error("发送关泵命令失败:", error);
         alert("发送关泵命令失败，请重试");
       }
     } else {
@@ -146,14 +146,14 @@ const InspectionList = () => {
               setWsConnected(false);
             }
           } else {
-            // console.error("响应不是JSON，content-type:", contentType);
+            console.error("响应不是JSON，content-type:", contentType);
             setWsConnected(false);
           }
         } else {
           setWsConnected(false);
         }
       } catch (error) {
-        //    // console.error("fetch AI诊断结果失败:", error);
+        //    console.error("fetch AI诊断结果失败:", error);
         setWsConnected(false);
       }
     };
@@ -539,18 +539,18 @@ const InspectionList = () => {
         await API_BASE.post("/api/send-rabbitmq-message", testMessage);
         console.log("✅ 测试消息已成功发送");
       } catch (err) {
-        // console.error("❌ 发送测试消息失败:", err);
+        console.error("❌ 发送测试消息失败:", err);
 
         if (
           err.message?.includes(
             "Socket closed abruptly during opening handshake"
           )
         ) {
-          // console.error(
+          console.error(
             "发送失败：RabbitMQ 连接异常。请稍后重试，无需刷新页面。"
           );
         } else {
-          // console.error("发送失败，请检查网络或联系管理员。");
+          console.error("发送失败，请检查网络或联系管理员。");
         }
       }
 
@@ -558,7 +558,7 @@ const InspectionList = () => {
 
       // 可以根据需要使用 data.pdfId 进行后续操作
     } catch (error) {
-      // console.error("Error:", error);
+      console.error("Error:", error);
       setResult("网络信号不佳，请检查您的网络连接后重试。");
     } finally {
       setLoading(false);
@@ -599,7 +599,7 @@ const InspectionList = () => {
           writer.releaseLock();
           console.log("【自动】倒计时结束，已向串口发送关泵命令 0x02");
         } catch (e) {
-          // console.error("【自动关泵】发送串口命令失败", e);
+          console.error("【自动关泵】发送串口命令失败", e);
         }
       })();
     }
@@ -700,7 +700,7 @@ const InspectionList = () => {
           }
         }
       } catch (err) {
-        // console.error("SelfInspection 读取或解析数据失败", err);
+        console.error("SelfInspection 读取或解析数据失败", err);
       } finally {
         // 一定释放
         await releaseReader();
@@ -733,7 +733,7 @@ const InspectionList = () => {
           // 写完立即释放
           writer.releaseLock();
         } catch (e) {
-          // console.error("发送 0x03 失败：", e);
+          console.error("发送 0x03 失败：", e);
         }
       }, 1000);
     }
@@ -806,7 +806,7 @@ const InspectionList = () => {
         // 第二步：监听串口是否返回 A1005F 或 A1FF60
         const reader = getReader();
         if (!reader) {
-          // console.error("无法获取串口读取器");
+          console.error("无法获取串口读取器");
 
           setShowModal(true);
           return;
@@ -822,7 +822,7 @@ const InspectionList = () => {
 
         while (true) {
           if (!reader) {
-            // console.error("读取器已释放或不存在，停止读取");
+            console.error("读取器已释放或不存在，停止读取");
             break;
           }
           const { value, done } = await reader.read();
@@ -856,7 +856,7 @@ const InspectionList = () => {
 
         releaseReader();
       } catch (e) {
-        // console.error("发送或监听 A1 5F 失败", e);
+        console.error("发送或监听 A1 5F 失败", e);
 
         setShowModal(true);
       }
@@ -874,7 +874,7 @@ const InspectionList = () => {
         // 2. 监听回包 A2 5E
         const reader = getReader();
         if (!reader) {
-          // console.error("无法获取串口读取器");
+          console.error("无法获取串口读取器");
 
           return;
         }
@@ -906,7 +906,7 @@ const InspectionList = () => {
           // 这里你可以开始处理查看设备数值的后续流程
         }, 3000);
       } catch (err) {
-        // console.error("设备校准/反馈失败", err);
+        console.error("设备校准/反馈失败", err);
       }
     } else {
     }
@@ -917,12 +917,12 @@ const InspectionList = () => {
   const fetchInspectionDataAndSave = async (whichPhase) => {
     const writer = await getWriter();
     if (!writer) {
-      // console.error("无法获取串口写入器");
+      console.error("无法获取串口写入器");
       return;
     }
     const reader = getReader();
     if (!reader) {
-      // console.error("无法获取串口读取器");
+      console.error("无法获取串口读取器");
       releaseWriter();
       return;
     }
@@ -1027,7 +1027,7 @@ const InspectionList = () => {
           break;
         }
       } catch (err) {
-        // console.error("读取串口数据异常:", err);
+        console.error("读取串口数据异常:", err);
         break;
       }
     }
@@ -1292,7 +1292,7 @@ const InspectionList = () => {
         }
       })
       .catch((err) => {
-        // console.error("获取车牌列表失败:", err);
+        console.error("获取车牌列表失败:", err);
       });
   }, []);
 
@@ -1307,7 +1307,7 @@ const InspectionList = () => {
       try {
         reader = getReader();
         if (!reader) {
-          // console.error("无法获取串口读取器");
+          console.error("无法获取串口读取器");
           return;
         }
         while (!isCancelled) {
@@ -1328,7 +1328,7 @@ const InspectionList = () => {
           }
         }
       } catch (err) {
-        // console.error("串口读取失败:", err);
+        console.error("串口读取失败:", err);
       } finally {
         releaseReader();
       }
@@ -1620,7 +1620,7 @@ const InspectionList = () => {
                           } else {
                           }
                         } catch (err) {
-                          // console.error("实时检测或校准流程出错", err);
+                          console.error("实时检测或校准流程出错", err);
                         }
                       }}
                       className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -1656,7 +1656,7 @@ const InspectionList = () => {
                           writer.releaseLock();
                           console.log("已发送关泵命令 0x02");
                         } catch (error) {
-                          // console.error("发送关泵命令失败:", error);
+                          console.error("发送关泵命令失败:", error);
                           alert("发送关泵命令失败，请重试");
                         }
                       } else {
@@ -1863,7 +1863,7 @@ const InspectionList = () => {
                               writer.releaseLock();
                               console.log("已发送开泵命令 0x01");
                             } catch (error) {
-                              // console.error("发送开泵命令失败:", error);
+                              console.error("发送开泵命令失败:", error);
                             }
                           } else {
                             console.warn("串口未打开，无法发送开泵命令");
@@ -2068,7 +2068,7 @@ const InspectionList = () => {
                             setModalStatus("prepareHighIdle");
                             setCountdown(10);
                           } catch (error) {
-                            // console.error("发送 A858 失败:", error);
+                            console.error("发送 A858 失败:", error);
                           }
                         } else {
                           console.warn("串口未打开，无法发送 A858");
@@ -2323,7 +2323,7 @@ const InspectionList = () => {
                           writer.releaseLock();
                           console.log("已发送关泵命令 0x02");
                         } catch (error) {
-                          // console.error("发送关泵命令失败:", error);
+                          console.error("发送关泵命令失败:", error);
                           alert("发送关泵命令失败，请重试");
                         }
                       } else {
@@ -2358,7 +2358,7 @@ const InspectionList = () => {
                           writer.releaseLock();
                           console.log("已发送关泵命令 0x02");
                         } catch (error) {
-                          // console.error("发送关泵命令失败:", error);
+                          console.error("发送关泵命令失败:", error);
                           alert("发送关泵命令失败，请重试");
                         }
                       } else {
@@ -2416,7 +2416,7 @@ const InspectionList = () => {
                             writer.releaseLock();
                             console.log("已发送关泵命令 0x02");
                           } catch (error) {
-                            // console.error("发送关泵命令失败:", error);
+                            console.error("发送关泵命令失败:", error);
                             alert("发送关泵命令失败，请重试");
                           }
                         } else {
@@ -2452,7 +2452,7 @@ const InspectionList = () => {
                           writer.releaseLock();
                           console.log("已发送关泵命令 0x02");
                         } catch (error) {
-                          // console.error("发送关泵命令失败:", error);
+                          console.error("发送关泵命令失败:", error);
                           alert("发送关泵命令失败，请重试");
                         }
                       } else {
@@ -2542,7 +2542,7 @@ const InspectionList = () => {
                       // 其他能源类型可在此扩展
                     }
                   } catch (error) {
-                    // console.error("串口选择或打开失败:", error);
+                    console.error("串口选择或打开失败:", error);
                     const errorMessage = error?.message || "未知错误";
                     let userMessage = "串口选择或打开失败。";
 

@@ -30,7 +30,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         setDeviceList(response.data.data || []); // 保存完整返回
       } catch (error) {
         setDevice({});
-        // console.error("获取所有设备失败:", error);
+        console.error("获取所有设备失败:", error);
       }
     };
     fetchAllDevices();
@@ -52,7 +52,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
       }
     } catch (error) {
       setList([]);
-      // console.error("请求出错:", error);
+      console.error("请求出错:", error);
     }
   };
   // 组件加载时获取设备列表数据
@@ -79,7 +79,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
         }
       } catch (error) {
         setList([]);
-        // console.error("请求出错:", error);
+        console.error("请求出错:", error);
       }
     };
     fetchDevices();
@@ -201,7 +201,7 @@ const StoreDetailModal = ({ isOpen, onClose, store }) => {
               store.deviceSerialNumbers.push(newDevice.id);
             }
           } catch (error) {
-            // console.error("更新门店设备序列号失败:", error);
+            console.error("更新门店设备序列号失败:", error);
           }
         }
         await fetchDevices();
