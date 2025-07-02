@@ -982,7 +982,10 @@ const InspectionList = () => {
             if (buffer.length - start < expectedLength) break;
             const packet = buffer.slice(start, start + expectedLength);
             if (packet[0] === 0x06) {
-              console.log("【阶段】", whichPhase, "原始:", Array.from(packet));
+              console.log(
+                `[${whichPhase}] 收到19字节原始包:`,
+                Array.from(packet)
+              );
               const parsed = parseInspectionData(packet);
 
               if (parsed) {
