@@ -146,7 +146,7 @@ const InspectionList = () => {
               setWsConnected(false);
             }
           } else {
-            console.error("响应不是JSON，content-type:", contentType);
+            //      console.error("响应不是JSON，content-type:", contentType);
             setWsConnected(false);
           }
         } else {
