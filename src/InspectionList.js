@@ -153,7 +153,7 @@ const InspectionList = () => {
           setWsConnected(false);
         }
       } catch (error) {
-        console.error("fetch AI诊断结果失败:", error);
+        //    console.error("fetch AI诊断结果失败:", error);
         setWsConnected(false);
       }
     };
