@@ -990,7 +990,7 @@ const InspectionList = () => {
 
               if (parsed) {
                 if (whichPhase === "highIdle") {
-                  setHighIdleData(parsed);
+                  //   setHighIdleData(parsed);
                   setHighInputs({
                     CO: parsed.CO.toFixed(2),
                     HC: parsed.HC.toFixed(2),
@@ -1000,7 +1000,7 @@ const InspectionList = () => {
                     λ: parsed.lambda.toFixed(2),
                   });
                 } else {
-                  setLowIdleData(parsed);
+                  //  setLowIdleData(parsed);
                   setLowInputs({
                     CO: parsed.CO.toFixed(2),
                     HC: parsed.HC.toFixed(2),
