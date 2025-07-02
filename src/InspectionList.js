@@ -922,143 +922,78 @@ const InspectionList = () => {
 
   // 串口采集函数
 
-  const fetchInspectionDataAndSave = async (whichPhase) => {
-    const writer = await getWriter();
-    if (!writer) {
-      console.error("无法获取串口写入器");
-      return;
-    }
-    const reader = getReader();
-    if (!reader) {
-      console.error("无法获取串口读取器");
-      releaseWriter();
-      return;
+  async function fetchInspectionDataAndSave(whichPhase) {
+    // 丢弃未消费的旧数据
+    try {
+      await serialPort.readable.cancel();
+    } catch (e) {
+      console.warn("cancel 旧 reader 失败：", e);
     }
 
-    // 先发送 0x03 触发测量
+    // 拿到一个新的 reader
+    const reader = serialPort.readable.getReader();
+
+    // 触发一次测量
+    const writer = await serialPort.writable.getWriter();
     await writer.write(new Uint8Array([0x03]));
-    releaseWriter();
+    writer.releaseLock();
 
-    const expectedLength = 19;
-    const maxGroups = 30;
-    let groupCount = 0;
+    const EXPECTED_LEN = 19;
+    const TIMEOUT_MS = 30000;
+    const start = Date.now();
     let buffer = [];
-    const allParsedData = [];
-    const startTime = Date.now();
-    const maxWaitTime = 30000; // 30 秒超时
 
-    function calculateAverage(dataArray) {
-      const sum = dataArray.reduce(
-        (acc, cur) => {
-          acc.HC += cur.HC;
-          acc.CO += cur.CO;
-          acc.CO2 += cur.CO2;
-          acc.O2 += cur.O2;
-          acc.NO += cur.NO;
-          acc.RPM += cur.RPM;
-          acc.oilTemp += cur.oilTemp;
-          acc.lambda += cur.lambda;
-          return acc;
-        },
-        { HC: 0, CO: 0, CO2: 0, O2: 0, NO: 0, RPM: 0, oilTemp: 0, lambda: 0 }
-      );
-      const count = dataArray.length;
-      return {
-        HC: sum.HC / count,
-        CO: sum.CO / count,
-        CO2: sum.CO2 / count,
-        O2: sum.O2 / count,
-        NO: sum.NO / count,
-        RPM: sum.RPM / count,
-        oilTemp: sum.oilTemp / count,
-        lambda: sum.lambda / count,
-      };
-    }
-
-    while (groupCount < maxGroups) {
-      try {
+    try {
+      while (Date.now() - start < TIMEOUT_MS) {
         const { value, done } = await reader.read();
         if (done) break;
-        if (value && value.length > 0) {
+        if (value?.length) {
           buffer.push(...value);
-          while (buffer.length >= expectedLength) {
-            const start = buffer.indexOf(0x06);
-            if (start < 0) {
-              buffer = [];
-              break;
-            }
-            if (buffer.length - start < expectedLength) break;
-            const packet = buffer.slice(start, start + expectedLength);
-            if (packet[0] === 0x06) {
-              console.log(
-                `[${whichPhase}] 收到19字节原始包:`,
-                Array.from(packet)
-              );
-              const parsed = parseInspectionData(packet);
 
-              if (parsed) {
-                if (whichPhase === "highIdle") {
-                  setHighIdleData(parsed);
-                  setHighInputs({
-                    CO: parsed.CO.toFixed(2),
-                    HC: parsed.HC.toFixed(2),
-                    NO: parsed.NO.toFixed(2),
-                    CO2: parsed.CO2.toFixed(2),
-                    O2: parsed.O2.toFixed(2),
-                    λ: parsed.lambda.toFixed(2),
-                  });
-                } else {
-                  setLowIdleData(parsed);
-                  setLowInputs({
-                    CO: parsed.CO.toFixed(2),
-                    HC: parsed.HC.toFixed(2),
-                    NO: parsed.NO.toFixed(2),
-                    CO2: parsed.CO2.toFixed(2),
-                    O2: parsed.O2.toFixed(2),
-                    λ: parsed.lambda.toFixed(2),
-                  });
-                }
-                allParsedData.push(parsed);
-                groupCount++;
-                buffer = buffer.slice(start + expectedLength);
-                if (groupCount >= maxGroups) break;
+          const idx = buffer.indexOf(0x06);
+          if (idx >= 0 && buffer.length - idx >= EXPECTED_LEN) {
+            const packet = buffer.slice(idx, idx + EXPECTED_LEN);
+            console.log(`[${whichPhase}] 收到19字节原始包:`, packet);
+
+            const parsed = parseInspectionData(packet);
+            if (parsed) {
+              // 更新对应状态
+              if (whichPhase === "highIdle") {
+                setHighIdleData(parsed);
+                setHighIdleDataReady(true); // ← 记得标记就绪
+                setHighInputs({
+                  // 更新界面
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
               } else {
-                buffer = buffer.slice(start + 1);
+                setLowIdleData(parsed);
+                setLowIdleDataReady(true); // ← 记得标记就绪
+                setLowInputs({
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
               }
-            } else {
-              buffer = buffer.slice(start + 1);
             }
+
+            break; // 拿到第一帧就退出
           }
         }
-        if (Date.now() - startTime > maxWaitTime) {
-          console.warn("读取串口数据超时，退出循环");
-          break;
-        }
-      } catch (err) {
-        console.error("读取串口数据异常:", err);
-        break;
       }
+    } catch (err) {
+      console.error("读取串口数据异常:", err);
+    } finally {
+      reader.releaseLock();
     }
-
-    // 平均与归档
-    if (allParsedData.length > 0) {
-      const averageData = calculateAverage(allParsedData);
-      if (whichPhase === "highIdle") {
-        setHighIdleAllData(allParsedData);
-        setHighIdleDataReady(true);
-      } else {
-        setLowIdleAllData(allParsedData);
-        setLowIdleDataReady(true);
-      }
-      console.log(
-        `采集完毕(${whichPhase})，平均值：`,
-        averageData,
-        allParsedData
-      );
-    }
-
-    await releaseReader();
-  };
+  }
 
   // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
   React.useEffect(() => {
