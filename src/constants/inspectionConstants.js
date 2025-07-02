@@ -23,6 +23,8 @@ export function parseInspectionData(receivedBytes) {
     console.warn("接收到数据长度不足:", receivedBytes?.length);
     return null;
   }
+  // ⭐️ 打印包长度
+  console.log("06包长度 = ", receivedBytes.length);
 
   console.log("收到字节:", receivedBytes);
 
