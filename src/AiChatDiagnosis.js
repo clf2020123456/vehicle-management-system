@@ -838,14 +838,14 @@ function App() {
               {
                 title: "高怠速输入",
                 description:
-                  "高怠速指发动机在相对较高怠速（约2000 RPM）状态下的尾气排放数据，用于检测燃烧效率。",
+                  "高怠速指发动机在相对较高怠速约2000 RPM状态下的尾气排放数据，用于检测燃烧效率。",
                 inputs: highInputs,
                 prefix: "high",
               },
               {
                 title: "低怠速输入",
                 description:
-                  "低怠速指发动机在低怠速（约800 RPM）状态下的尾气排放数据，用于检测怠速运行状态下的排放表现。",
+                  "低怠速指发动机在低怠速约800 RPM状态下的尾气排放数据，用于检测怠速运行状态下的排放表现。",
                 inputs: lowInputs,
                 prefix: "low",
               },

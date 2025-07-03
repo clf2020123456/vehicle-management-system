@@ -921,6 +921,25 @@ const InspectionList = () => {
   }
 
   // 串口采集函数
+  function getIdleCheckResult(data) {
+    // data: {CO, HC, NO, CO2, O2, λ}（全部是字符串，已toFixed）
+    const reasons = [];
+    const O2 = parseFloat(data.O2);
+    const CO = parseFloat(data.CO);
+    const HC = parseFloat(data.HC);
+
+    if (isNaN(O2) || isNaN(CO) || isNaN(HC))
+      return { qualified: false, reasons: ["数据异常"] };
+
+    if (O2 > 6) reasons.push(`氧气超标 O₂ = ${O2} > 6`);
+    if (CO > 0.2) reasons.push(`CO 超标 CO = ${CO} > 0.2`);
+    if (HC > 50) reasons.push(`HC 超标 HC = ${HC} > 50`);
+
+    return {
+      qualified: reasons.length === 0,
+      reasons,
+    };
+  }
 
   async function fetchInspectionDataAndSave(whichPhase) {
     // 1. 保证先释放掉任何旧 reader
@@ -2218,13 +2237,52 @@ const InspectionList = () => {
                           高怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{highInputs.CO || "--"}</li>
-                          <li>HC：{highInputs.HC || "--"}</li>
+                          <li
+                            className={
+                              parseFloat(highInputs.CO) > 0.2
+                                ? "text-red-500"
+                                : ""
+                            }
+                          >
+                            CO：{highInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              parseFloat(highInputs.HC) > 50
+                                ? "text-red-500"
+                                : ""
+                            }
+                          >
+                            HC：{highInputs.HC || "--"}
+                          </li>
                           <li>NO：{highInputs.NO || "--"}</li>
                           <li>CO₂：{highInputs.CO2 || "--"}</li>
-                          <li>O₂：{highInputs.O2 || "--"}</li>
+                          <li
+                            className={
+                              parseFloat(highInputs.O2) > 6
+                                ? "text-red-500"
+                                : ""
+                            }
+                          >
+                            O₂：{highInputs.O2 || "--"}
+                          </li>
                           <li>λ：{highInputs.λ || "--"}</li>
                         </ul>
+                        {/* 合格判定和原因 */}
+                        {(() => {
+                          const { qualified, reasons } =
+                            getIdleCheckResult(highInputs);
+                          return !qualified ? (
+                            <div className="mt-2 text-xs text-red-400">
+                              不合格原因：
+                              <ul className="list-disc ml-5">
+                                {reasons.map((r, i) => (
+                                  <li key={i}>{r}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
                       {/* 低怠速 */}
                       <div>
@@ -2232,13 +2290,49 @@ const InspectionList = () => {
                           低怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{lowInputs.CO || "--"}</li>
-                          <li>HC：{lowInputs.HC || "--"}</li>
+                          <li
+                            className={
+                              parseFloat(lowInputs.CO) > 0.2
+                                ? "text-red-500"
+                                : ""
+                            }
+                          >
+                            CO：{lowInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              parseFloat(lowInputs.HC) > 50
+                                ? "text-red-500"
+                                : ""
+                            }
+                          >
+                            HC：{lowInputs.HC || "--"}
+                          </li>
                           <li>NO：{lowInputs.NO || "--"}</li>
                           <li>CO₂：{lowInputs.CO2 || "--"}</li>
-                          <li>O₂：{lowInputs.O2 || "--"}</li>
+                          <li
+                            className={
+                              parseFloat(lowInputs.O2) > 6 ? "text-red-500" : ""
+                            }
+                          >
+                            O₂：{lowInputs.O2 || "--"}
+                          </li>
                           <li>λ：{lowInputs.λ || "--"}</li>
                         </ul>
+                        {(() => {
+                          const { qualified, reasons } =
+                            getIdleCheckResult(lowInputs);
+                          return !qualified ? (
+                            <div className="mt-2 text-xs text-red-400">
+                              不合格原因：
+                              <ul className="list-disc ml-5">
+                                {reasons.map((r, i) => (
+                                  <li key={i}>{r}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null;
+                        })()}
                       </div>
                     </div>
 
