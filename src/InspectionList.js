@@ -45,6 +45,68 @@ const InspectionList = () => {
     λ: "--",
   });
 
+  // 新增：AI诊断相关状态
+  const [highInputs, setHighInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+  const [lowInputs, setLowInputs] = useState({
+    CO: "",
+    HC: "",
+    NO: "",
+    CO2: "",
+    O2: "",
+    λ: "",
+  });
+
+  function checkEmissions(inputs) {
+    // 注意输入全是字符串，需要转数值再比
+    const CO = parseFloat(inputs.CO);
+    const HC = parseFloat(inputs.HC);
+    const NO = parseFloat(inputs.NO);
+    const CO2 = parseFloat(inputs.CO2);
+    const O2 = parseFloat(inputs.O2);
+    const lambda = parseFloat(inputs.λ);
+
+    const reasons = [];
+    const failFields = {};
+
+    if (!(CO <= 0.2)) {
+      reasons.push("CO 超过限值 (≤0.2)");
+      failFields.CO = true;
+    }
+    if (!(HC <= 50)) {
+      reasons.push("HC 超过限值 (≤50)");
+      failFields.HC = true;
+    }
+    if (!(NO <= 65)) {
+      reasons.push("NO 超过限值 (≤65)");
+      failFields.NO = true;
+    }
+    if (!(CO2 > 9)) {
+      reasons.push("CO₂ 低于下限 (>9)");
+      failFields.CO2 = true;
+    }
+    if (!(O2 < 6)) {
+      reasons.push("O₂ 超过限值 (<6)");
+      failFields.O2 = true;
+    }
+    if (!(lambda > 0.95 && lambda < 1.05)) {
+      reasons.push("λ 超出范围 (0.95~1.05)");
+      failFields.λ = true;
+    }
+    return {
+      qualified: reasons.length === 0,
+      reasons,
+      failFields,
+    };
+  }
+  const highIdleCheck = checkEmissions(highInputs);
+  const lowIdleCheck = checkEmissions(lowInputs);
   const handleDeviceZeroing = async () => {
     if (serialPort) {
       try {
@@ -292,23 +354,6 @@ const InspectionList = () => {
     }
   }
 
-  // 新增：AI诊断相关状态
-  const [highInputs, setHighInputs] = useState({
-    CO: "",
-    HC: "",
-    NO: "",
-    CO2: "",
-    O2: "",
-    λ: "",
-  });
-  const [lowInputs, setLowInputs] = useState({
-    CO: "",
-    HC: "",
-    NO: "",
-    CO2: "",
-    O2: "",
-    λ: "",
-  });
   const [result, setResult] = useState("--");
   const [repairLevelDetails, setRepairLevelDetails] = useState(null);
   const [downloading, setDownloading] = useState(false);
@@ -1664,7 +1709,6 @@ const InspectionList = () => {
                   </button>
                 </>
               )}
-
               {modalStatus === "SelfInspectionCompleted" &&
                 (() => {
                   const status = getSelfInspectionStatus(selfInspectData);
@@ -1740,7 +1784,7 @@ const InspectionList = () => {
                       </div>
                       <div className="flex justify-center mt-6">
                         {/* 只在合格时显示调零按钮 */}
-                        {status.ok && (
+                        {!status.ok && (
                           <button
                             onClick={handleDeviceZeroing}
                             className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
@@ -1766,7 +1810,6 @@ const InspectionList = () => {
                     </>
                   );
                 })()}
-
               {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
               {deviceValueStep === "viewing" && (
                 <div className="flex flex-col items-center">
@@ -2015,7 +2058,6 @@ const InspectionList = () => {
                   </div>
                 </div>
               )}
-
               {modalStatus === "prepSafety" && (
                 <>
                   <h3 className="text-xl font-bold mb-4 text-center">
@@ -2154,10 +2196,19 @@ const InspectionList = () => {
                   </div>
                 </>
               )}
-
               {modalStatus === "afterLowIdleWaitClosePump" ? (
                 afterDetectionCountdown > 0 ? (
                   <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                    {/* 检测合格/不合格总提示 */}
+                    {!highIdleCheck.qualified || !lowIdleCheck.qualified ? (
+                      <div className="text-xl font-bold text-red-500 mb-2">
+                        检测不合格
+                      </div>
+                    ) : (
+                      <div className="text-xl font-bold text-green-400 mb-2">
+                        检测合格
+                      </div>
+                    )}
                     {/* —— 两列结果展示 —— */}
                     <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
                       {/* 高怠速 */}
@@ -2166,13 +2217,66 @@ const InspectionList = () => {
                           高怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{highInputs.CO || "--"}</li>
-                          <li>HC：{highInputs.HC || "--"}</li>
-                          <li>NO：{highInputs.NO || "--"}</li>
-                          <li>CO₂：{highInputs.CO2 || "--"}</li>
-                          <li>O₂：{highInputs.O2 || "--"}</li>
-                          <li>λ：{highInputs.λ || "--"}</li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.CO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO：{highInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.HC
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            HC：{highInputs.HC || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.NO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            NO：{highInputs.NO || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.CO2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO₂：{highInputs.CO2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.O2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            O₂：{highInputs.O2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.λ
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            λ：{highInputs.λ || "--"}
+                          </li>
                         </ul>
+                        {!highIdleCheck.qualified && (
+                          <div className="mt-2 text-red-400 text-xs font-bold">
+                            不合格原因：{highIdleCheck.reasons.join("；")}
+                          </div>
+                        )}
                       </div>
                       {/* 低怠速 */}
                       <div>
@@ -2180,13 +2284,66 @@ const InspectionList = () => {
                           低怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{lowInputs.CO || "--"}</li>
-                          <li>HC：{lowInputs.HC || "--"}</li>
-                          <li>NO：{lowInputs.NO || "--"}</li>
-                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
-                          <li>O₂：{lowInputs.O2 || "--"}</li>
-                          <li>λ：{lowInputs.λ || "--"}</li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.CO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO：{lowInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.HC
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            HC：{lowInputs.HC || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.NO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            NO：{lowInputs.NO || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.CO2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO₂：{lowInputs.CO2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.O2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            O₂：{lowInputs.O2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.λ
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            λ：{lowInputs.λ || "--"}
+                          </li>
                         </ul>
+                        {!lowIdleCheck.qualified && (
+                          <div className="mt-2 text-red-400 text-xs font-bold">
+                            不合格原因：{lowIdleCheck.reasons.join("；")}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -2258,6 +2415,16 @@ const InspectionList = () => {
                   </div>
                 ) : (
                   <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                    {/* 检测合格/不合格总提示 */}
+                    {!highIdleCheck.qualified || !lowIdleCheck.qualified ? (
+                      <div className="text-xl font-bold text-red-500 mb-2">
+                        检测不合格
+                      </div>
+                    ) : (
+                      <div className="text-xl font-bold text-green-400 mb-2">
+                        检测合格
+                      </div>
+                    )}
                     {/* —— 两列结果展示 —— */}
                     <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
                       {/* 高怠速 */}
@@ -2266,13 +2433,66 @@ const InspectionList = () => {
                           高怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{highInputs.CO || "--"}</li>
-                          <li>HC：{highInputs.HC || "--"}</li>
-                          <li>NO：{highInputs.NO || "--"}</li>
-                          <li>CO₂：{highInputs.CO2 || "--"}</li>
-                          <li>O₂：{highInputs.O2 || "--"}</li>
-                          <li>λ：{highInputs.λ || "--"}</li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.CO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO：{highInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.HC
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            HC：{highInputs.HC || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.NO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            NO：{highInputs.NO || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.CO2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO₂：{highInputs.CO2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.O2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            O₂：{highInputs.O2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              highIdleCheck.failFields.λ
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            λ：{highInputs.λ || "--"}
+                          </li>
                         </ul>
+                        {!highIdleCheck.qualified && (
+                          <div className="mt-2 text-red-400 text-xs font-bold">
+                            不合格原因：{highIdleCheck.reasons.join("；")}
+                          </div>
+                        )}
                       </div>
                       {/* 低怠速 */}
                       <div>
@@ -2280,16 +2500,68 @@ const InspectionList = () => {
                           低怠速检测值
                         </h4>
                         <ul className="text-sm space-y-1">
-                          <li>CO：{lowInputs.CO || "--"}</li>
-                          <li>HC：{lowInputs.HC || "--"}</li>
-                          <li>NO：{lowInputs.NO || "--"}</li>
-                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
-                          <li>O₂：{lowInputs.O2 || "--"}</li>
-                          <li>λ：{lowInputs.λ || "--"}</li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.CO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO：{lowInputs.CO || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.HC
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            HC：{lowInputs.HC || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.NO
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            NO：{lowInputs.NO || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.CO2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            CO₂：{lowInputs.CO2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.O2
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            O₂：{lowInputs.O2 || "--"}
+                          </li>
+                          <li
+                            className={
+                              lowIdleCheck.failFields.λ
+                                ? "text-red-400 font-bold"
+                                : ""
+                            }
+                          >
+                            λ：{lowInputs.λ || "--"}
+                          </li>
                         </ul>
+                        {!lowIdleCheck.qualified && (
+                          <div className="mt-2 text-red-400 text-xs font-bold">
+                            不合格原因：{lowIdleCheck.reasons.join("；")}
+                          </div>
+                        )}
                       </div>
                     </div>
-
                     <button
                       onClick={resetAll}
                       className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
@@ -2306,7 +2578,7 @@ const InspectionList = () => {
                       className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
                       onClick={() => {
                         const reportData = {
-                          reportNumber: "1013907", // 或者从后端获取
+                          reportNumber: "1013907",
                           reportDate: new Date()
                             .toISOString()
                             .slice(0, 19)
@@ -2350,7 +2622,6 @@ const InspectionList = () => {
                   </div>
                 )
               ) : null}
-
               {/* 高怠速检测面板 */}
               {modalStatus === "highIdleThrottle" && (
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2393,7 +2664,6 @@ const InspectionList = () => {
                   </button>
                 </div>
               )}
-
               {/* 准备低怠速倒计时 */}
               {modalStatus === "prepareLowIdle" && (
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2428,7 +2698,6 @@ const InspectionList = () => {
                   </button>
                 </div>
               )}
-
               {/* 低怠速检测面板 */}
               {modalStatus === "releaseThrottleIdle" && (
                 <div className="flex flex-col items-center justify-center space-y-6 text-center">
@@ -2487,7 +2756,6 @@ const InspectionList = () => {
                   </div>
                 </div>
               )}
-
               {/* 准备高怠速倒计时 */}
               {modalStatus === "prepareHighIdle" && (
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
