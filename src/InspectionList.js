@@ -1198,6 +1198,31 @@ const InspectionList = () => {
     // —— 8. 导出 PDF ——
     doc.save(`尾气检测报告_${data.vehicle.plate}.pdf`);
   }
+  const isSelfCheckQualified = () => {
+    const HC = parseFloat(selfInspectData.HC);
+    const NO = parseFloat(selfInspectData.NO);
+    const O2 = parseFloat(selfInspectData.O2);
+
+    if (isNaN(HC) || isNaN(NO) || isNaN(O2)) return false;
+
+    return HC < 15 && NO < 15 && O2 >= 19 && O2 <= 22;
+  };
+
+  const getSelfCheckIssues = () => {
+    const issues = [];
+    const HC = parseFloat(selfInspectData.HC);
+    const NO = parseFloat(selfInspectData.NO);
+    const O2 = parseFloat(selfInspectData.O2);
+
+    if (isNaN(HC) || isNaN(NO) || isNaN(O2)) return [];
+
+    if (HC >= 15) issues.push(`HC 超标，HC = ${HC.toFixed(2)} ≥ 15`);
+    if (NO >= 15) issues.push(`NO 超标，NO = ${NO.toFixed(2)} ≥ 15`);
+    if (O2 < 19 || O2 > 22)
+      issues.push(`O₂ 不在正常范围，O₂ = ${O2.toFixed(2)} ∉ [19 ~ 22]`);
+
+    return issues;
+  };
 
   const handlePlateChange = (e) => {
     const plate = e.target.value.trim();
@@ -1617,29 +1642,69 @@ const InspectionList = () => {
               {modalStatus === "SelfInspectionCompleted" && (
                 <>
                   <h3 className="text-xl font-bold mb-4 text-center">
-                    自检完成
+                    自检完成（{isSelfCheckQualified() ? "合格" : "不合格"}）
                   </h3>
-                  {/* 增加参数值显示 */}
+
+                  {/* 参数值显示 */}
                   <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
                     <div>CO：{selfInspectData.CO}</div>
-                    <div>HC：{selfInspectData.HC}</div>
-                    <div>NO：{selfInspectData.NO}</div>
+                    <div
+                      className={
+                        parseFloat(selfInspectData.HC) >= 15
+                          ? "text-red-500"
+                          : ""
+                      }
+                    >
+                      HC：{selfInspectData.HC}
+                    </div>
+                    <div
+                      className={
+                        parseFloat(selfInspectData.NO) >= 15
+                          ? "text-red-500"
+                          : ""
+                      }
+                    >
+                      NO：{selfInspectData.NO}
+                    </div>
                     <div>CO₂：{selfInspectData.CO2}</div>
-                    <div>O₂：{selfInspectData.O2}</div>
+                    <div
+                      className={
+                        parseFloat(selfInspectData.O2) < 19 ||
+                        parseFloat(selfInspectData.O2) > 22
+                          ? "text-red-500"
+                          : ""
+                      }
+                    >
+                      O₂：{selfInspectData.O2}
+                    </div>
                     <div>λ：{selfInspectData.λ}</div>
                   </div>
+
+                  {/* 不合格原因显示 */}
+                  {!isSelfCheckQualified() && (
+                    <div className="mt-4 p-4 bg-red-100 text-red-700 rounded-md text-sm">
+                      <p className="font-semibold mb-2">不合格原因：</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        {getSelfCheckIssues().map((reason, idx) => (
+                          <li key={idx}>{reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* 操作按钮 */}
                   <div className="flex justify-center mt-6">
+                    {/* 合格才显示调零 */}
+                    {isSelfCheckQualified() && (
+                      <button
+                        onClick={handleDeviceZeroing}
+                        className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
+                      >
+                        调零
+                      </button>
+                    )}
                     <button
-                      onClick={handleDeviceZeroing}
-                      className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
-                    >
-                      调零
-                    </button>
-                    <button
-                      onClick={() => {
-                        // 点击下一步后进入insertSamplingGunConfirm状态
-                        setModalStatus("insertSamplingGunConfirm");
-                      }}
+                      onClick={() => setModalStatus("insertSamplingGunConfirm")}
                       className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
                       下一步
