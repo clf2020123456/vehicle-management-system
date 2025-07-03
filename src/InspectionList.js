@@ -922,76 +922,93 @@ const InspectionList = () => {
 
   // 串口采集函数
 
-  async function fetchInspectionDataAndSave(whichPhase) {
-    // 丢弃未消费的旧数据
+  async function fetchInspectionDataWithAverage(phase) {
+    if (!serialPort) return;
+    const times = 60; // 60次
+    const interval = 500; // 每0.5秒一次
+    const samples = [];
+
+    // 建议采集前清掉旧 reader
     try {
       await serialPort.readable.cancel();
-    } catch (e) {
-      console.warn("cancel 旧 reader 失败：", e);
-    }
+    } catch (e) {}
 
-    // 拿到一个新的 reader
     const reader = serialPort.readable.getReader();
 
-    // 触发一次测量
-    const writer = await serialPort.writable.getWriter();
-    await writer.write(new Uint8Array([0x03]));
-    writer.releaseLock();
+    for (let i = 0; i < times; i++) {
+      // 每次发 0x03，采集一次
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0x03]));
+        writer.releaseLock();
+      } catch (e) {
+        console.error("串口写入失败", e);
+        break;
+      }
 
-    const EXPECTED_LEN = 19;
-    const TIMEOUT_MS = 30000;
-    const start = Date.now();
-    let buffer = [];
+      // 读一次（19字节包，起始为0x06）
+      let gotSample = false;
+      const timeout = 700; // 每次读包最多等0.7秒
+      const start = Date.now();
 
-    try {
-      while (Date.now() - start < TIMEOUT_MS) {
+      while (!gotSample && Date.now() - start < timeout) {
         const { value, done } = await reader.read();
         if (done) break;
         if (value?.length) {
-          buffer.push(...value);
-
-          const idx = buffer.indexOf(0x06);
-          if (idx >= 0 && buffer.length - idx >= EXPECTED_LEN) {
-            const packet = buffer.slice(idx, idx + EXPECTED_LEN);
-            console.log(`[${whichPhase}] 收到19字节原始包:`, packet);
-
+          const idx = value.indexOf(0x06);
+          if (idx >= 0 && value.length - idx >= 19) {
+            const packet = value.slice(idx, idx + 19);
             const parsed = parseInspectionData(packet);
             if (parsed) {
-              // 更新对应状态
-              if (whichPhase === "highIdle") {
-                setHighIdleData(parsed);
-                setHighIdleDataReady(true); // ← 记得标记就绪
-                setHighInputs({
-                  // 更新界面
-                  CO: parsed.CO.toFixed(2),
-                  HC: parsed.HC.toFixed(2),
-                  NO: parsed.NO.toFixed(2),
-                  CO2: parsed.CO2.toFixed(2),
-                  O2: parsed.O2.toFixed(2),
-                  λ: parsed.lambda.toFixed(2),
-                });
-              } else {
-                setLowIdleData(parsed);
-                setLowIdleDataReady(true); // ← 记得标记就绪
-                setLowInputs({
-                  CO: parsed.CO.toFixed(2),
-                  HC: parsed.HC.toFixed(2),
-                  NO: parsed.NO.toFixed(2),
-                  CO2: parsed.CO2.toFixed(2),
-                  O2: parsed.O2.toFixed(2),
-                  λ: parsed.lambda.toFixed(2),
-                });
-              }
+              samples.push(parsed);
+              gotSample = true;
             }
-
-            break; // 拿到第一帧就退出
           }
         }
       }
-    } catch (err) {
-      console.error("读取串口数据异常:", err);
-    } finally {
-      reader.releaseLock();
+      // 补齐0.5秒节奏（如果本次采集花得时间很少，补足间隔）
+      const elapsed = Date.now() - start;
+      if (elapsed < interval)
+        await new Promise((r) => setTimeout(r, interval - elapsed));
+    }
+    reader.releaseLock();
+
+    // 计算每个字段的平均值
+    if (samples.length === 0) {
+      alert("采集失败，未获得有效数据！");
+      return;
+    }
+
+    const keys = ["CO", "HC", "NO", "CO2", "O2", "lambda"];
+    const avg = {};
+    for (const key of keys) {
+      avg[key] =
+        samples.reduce((sum, item) => sum + (Number(item[key]) || 0), 0) /
+        samples.length;
+    }
+
+    if (phase === "highIdle") {
+      setHighIdleData(avg);
+      setHighIdleDataReady(true);
+      setHighInputs({
+        CO: avg.CO.toFixed(2),
+        HC: avg.HC.toFixed(2),
+        NO: avg.NO.toFixed(2),
+        CO2: avg.CO2.toFixed(2),
+        O2: avg.O2.toFixed(2),
+        λ: avg.lambda.toFixed(2),
+      });
+    } else {
+      setLowIdleData(avg);
+      setLowIdleDataReady(true);
+      setLowInputs({
+        CO: avg.CO.toFixed(2),
+        HC: avg.HC.toFixed(2),
+        NO: avg.NO.toFixed(2),
+        CO2: avg.CO2.toFixed(2),
+        O2: avg.O2.toFixed(2),
+        λ: avg.lambda.toFixed(2),
+      });
     }
   }
 
