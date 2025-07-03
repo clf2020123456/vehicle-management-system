@@ -923,15 +923,15 @@ const InspectionList = () => {
   // 串口采集函数
 
   async function fetchInspectionDataAndSave(whichPhase) {
-    // 丢弃未消费的旧数据
-    try {
-      await serialPort.readable.cancel();
-    } catch (e) {
-      console.warn("cancel 旧 reader 失败：", e);
-    }
+    // 1. 保证先释放掉任何旧 reader
+    await releaseReader();
 
-    // 拿到一个新的 reader
-    const reader = serialPort.readable.getReader();
+    // 2. 再安全拿新的 reader
+    const reader = getReader();
+    if (!reader) {
+      console.warn("无法获取串口reader");
+      return;
+    }
 
     // 触发一次测量
     const writer = await serialPort.writable.getWriter();
@@ -991,7 +991,7 @@ const InspectionList = () => {
     } catch (err) {
       console.error("读取串口数据异常:", err);
     } finally {
-      reader.releaseLock();
+      await releaseReader();
     }
   }
 
