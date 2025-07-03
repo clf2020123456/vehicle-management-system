@@ -922,128 +922,77 @@ const InspectionList = () => {
 
   // 串口采集函数
 
-  async function fetchInspectionDataAndSave(phase) {
-    if (!serialPort) return;
-    const times = 60; // 60次
-    const interval = 500; // 每0.5秒一次
-    const samples = [];
-
-    // 建议采集前清掉旧 reader
+  async function fetchInspectionDataAndSave(whichPhase) {
+    // 丢弃未消费的旧数据
     try {
       await serialPort.readable.cancel();
-    } catch (e) {}
+    } catch (e) {
+      console.warn("cancel 旧 reader 失败：", e);
+    }
 
+    // 拿到一个新的 reader
     const reader = serialPort.readable.getReader();
 
-    for (let i = 0; i < times; i++) {
-      // 每次发 0x03，采集一次
-      try {
-        const writer = serialPort.writable.getWriter();
-        await writer.write(new Uint8Array([0x03]));
-        writer.releaseLock();
-      } catch (e) {
-        console.error("串口写入失败", e);
-        break;
-      }
+    // 触发一次测量
+    const writer = await serialPort.writable.getWriter();
+    await writer.write(new Uint8Array([0x03]));
+    writer.releaseLock();
 
-      // 读一次（19字节包，起始为0x06）
-      let gotSample = false;
-      const timeout = 700; // 每次读包最多等0.7秒
-      const start = Date.now();
+    const EXPECTED_LEN = 19;
+    const TIMEOUT_MS = 30000;
+    const start = Date.now();
+    let buffer = [];
 
-      while (!gotSample && Date.now() - start < timeout) {
+    try {
+      while (Date.now() - start < TIMEOUT_MS) {
         const { value, done } = await reader.read();
         if (done) break;
         if (value?.length) {
-          const idx = value.indexOf(0x06);
-          if (idx >= 0 && value.length - idx >= 19) {
-            const packet = value.slice(idx, idx + 19);
+          buffer.push(...value);
+
+          const idx = buffer.indexOf(0x06);
+          if (idx >= 0 && buffer.length - idx >= EXPECTED_LEN) {
+            const packet = buffer.slice(idx, idx + EXPECTED_LEN);
+            console.log(`[${whichPhase}] 收到19字节原始包:`, packet);
+
             const parsed = parseInspectionData(packet);
             if (parsed) {
-              samples.push(parsed);
-              gotSample = true;
+              // 更新对应状态
+              if (whichPhase === "highIdle") {
+                setHighIdleData(parsed);
+                setHighIdleDataReady(true); // ← 记得标记就绪
+                setHighInputs({
+                  // 更新界面
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
+              } else {
+                setLowIdleData(parsed);
+                setLowIdleDataReady(true); // ← 记得标记就绪
+                setLowInputs({
+                  CO: parsed.CO.toFixed(2),
+                  HC: parsed.HC.toFixed(2),
+                  NO: parsed.NO.toFixed(2),
+                  CO2: parsed.CO2.toFixed(2),
+                  O2: parsed.O2.toFixed(2),
+                  λ: parsed.lambda.toFixed(2),
+                });
+              }
             }
+
+            break; // 拿到第一帧就退出
           }
         }
       }
-      // 补齐0.5秒节奏（如果本次采集花得时间很少，补足间隔）
-      const elapsed = Date.now() - start;
-      if (elapsed < interval)
-        await new Promise((r) => setTimeout(r, interval - elapsed));
+    } catch (err) {
+      console.error("读取串口数据异常:", err);
+    } finally {
+      reader.releaseLock();
     }
-    reader.releaseLock();
-
-    // 计算每个字段的平均值
-    if (samples.length === 0) {
-      alert("采集失败，未获得有效数据！");
-      return;
-    }
-
-    const keys = ["CO", "HC", "NO", "CO2", "O2", "lambda"];
-    const avg = {};
-    for (const key of keys) {
-      avg[key] =
-        samples.reduce((sum, item) => sum + (Number(item[key]) || 0), 0) /
-        samples.length;
-    }
-
-    if (phase === "highIdle") {
-      setHighIdleData(avg);
-      setHighIdleDataReady(true);
-      setHighInputs({
-        CO: avg.CO.toFixed(2),
-        HC: avg.HC.toFixed(2),
-        NO: avg.NO.toFixed(2),
-        CO2: avg.CO2.toFixed(2),
-        O2: avg.O2.toFixed(2),
-        λ: avg.lambda.toFixed(2),
-      });
-    } else {
-      setLowIdleData(avg);
-      setLowIdleDataReady(true);
-      setLowInputs({
-        CO: avg.CO.toFixed(2),
-        HC: avg.HC.toFixed(2),
-        NO: avg.NO.toFixed(2),
-        CO2: avg.CO2.toFixed(2),
-        O2: avg.O2.toFixed(2),
-        λ: avg.lambda.toFixed(2),
-      });
-    }
-  }
-  function getSelfInspectionStatus(data) {
-    // 先转为数字，自动处理字符串或数字
-    const O2 = Number(data.O2);
-    const HC = Number(data.HC);
-    const NO = Number(data.NO);
-
-    const failFields = [];
-    const reasons = [];
-
-    if (!(O2 >= 19 && O2 <= 22)) {
-      failFields.push("O2");
-      if (!isNaN(O2)) reasons.push(`O₂超标(${O2})`);
-      else reasons.push("O₂无效");
-    }
-    if (!(HC < 15)) {
-      failFields.push("HC");
-      if (!isNaN(HC)) reasons.push(`HC超标(${HC})`);
-      else reasons.push("HC无效");
-    }
-    if (!(NO < 15)) {
-      failFields.push("NO");
-      if (!isNaN(NO)) reasons.push(`NO超标(${NO})`);
-      else reasons.push("NO无效");
-    }
-
-    return {
-      ok: failFields.length === 0,
-      msg:
-        failFields.length === 0
-          ? "自检合格"
-          : `自检不合格：${reasons.join("，")}`,
-      failFields,
-    };
   }
 
   // 新增：监听高怠速和低怠速平均值，均准备好后调用 handleSubmitDiagnosis
@@ -1665,107 +1614,45 @@ const InspectionList = () => {
                 </>
               )}
 
-              {modalStatus === "SelfInspectionCompleted" &&
-                (() => {
-                  const status = getSelfInspectionStatus(selfInspectData);
-                  return (
-                    <>
-                      <h3
-                        className={`text-xl font-bold mb-4 text-center ${
-                          status.ok ? "text-green-400" : "text-red-400"
-                        }`}
-                      >
-                        {status.ok ? "自检合格" : "自检不合格"}
-                      </h3>
-                      {!status.ok && (
-                        <div className="text-red-400 text-center mb-2">
-                          {status.msg}
-                        </div>
-                      )}
-                      <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
-                        <div
-                          className={
-                            status.failFields.includes("CO")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          CO：{selfInspectData.CO}
-                        </div>
-                        <div
-                          className={
-                            status.failFields.includes("HC")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          HC：{selfInspectData.HC}
-                        </div>
-                        <div
-                          className={
-                            status.failFields.includes("NO")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          NO：{selfInspectData.NO}
-                        </div>
-                        <div
-                          className={
-                            status.failFields.includes("CO2")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          CO₂：{selfInspectData.CO2}
-                        </div>
-                        <div
-                          className={
-                            status.failFields.includes("O2")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          O₂：{selfInspectData.O2}
-                        </div>
-                        <div
-                          className={
-                            status.failFields.includes("lambda")
-                              ? "text-red-400"
-                              : ""
-                          }
-                        >
-                          λ：{selfInspectData.λ}
-                        </div>
-                      </div>
-                      <div className="flex justify-center mt-6">
-                        {/* 只在合格时显示调零按钮 */}
-                        {status.ok && (
-                          <button
-                            onClick={handleDeviceZeroing}
-                            className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
-                          >
-                            调零
-                          </button>
-                        )}
-                        <button
-                          onClick={() =>
-                            setModalStatus("insertSamplingGunConfirm")
-                          }
-                          className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                        >
-                          下一步
-                        </button>
-                        <button
-                          onClick={resetAll}
-                          className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
-                        >
-                          重新检测
-                        </button>
-                      </div>
-                    </>
-                  );
-                })()}
+              {modalStatus === "SelfInspectionCompleted" && (
+                <>
+                  <h3 className="text-xl font-bold mb-4 text-center">
+                    自检完成
+                  </h3>
+                  {/* 增加参数值显示 */}
+                  <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
+                    <div>CO：{selfInspectData.CO}</div>
+                    <div>HC：{selfInspectData.HC}</div>
+                    <div>NO：{selfInspectData.NO}</div>
+                    <div>CO₂：{selfInspectData.CO2}</div>
+                    <div>O₂：{selfInspectData.O2}</div>
+                    <div>λ：{selfInspectData.λ}</div>
+                  </div>
+                  <div className="flex justify-center mt-6">
+                    <button
+                      onClick={handleDeviceZeroing}
+                      className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
+                    >
+                      调零
+                    </button>
+                    <button
+                      onClick={() => {
+                        // 点击下一步后进入insertSamplingGunConfirm状态
+                        setModalStatus("insertSamplingGunConfirm");
+                      }}
+                      className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      下一步
+                    </button>
+                    <button
+                      onClick={resetAll}
+                      className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
+                    >
+                      重新检测
+                    </button>
+                  </div>
+                </>
+              )}
 
               {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
               {deviceValueStep === "viewing" && (
