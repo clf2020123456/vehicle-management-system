@@ -484,9 +484,14 @@ function RepairLevelRegister(props) {
             ),
             React.createElement(
               "div",
+              { key: "plateSelectRow", className: "mb-10" }, // ✅ 增加底部间距
+              [renderPlateSelect()]
+            ),
+            React.createElement(
+              "div",
+
               { key: "formGrid", className: "grid grid-cols-2 gap-x-4" },
               [
-                renderPlateSelect(),
                 renderPlateInput(),
                 renderLocationSelect(),
                 React.createElement(
