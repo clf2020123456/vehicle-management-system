@@ -42,6 +42,7 @@ const LoginPage = () => {
         localStorage.setItem("token", res.data.token); // 保存后端返回的 token
         localStorage.setItem("role", res.data.role); // 保存用户角色
         localStorage.setItem("loginUser", phone); // 保存登录手机号，供其他页面使用
+        localStorage.setItem("loginTime", Date.now().toString()); // 保存登录时间戳
         setTimeout(() => {
           if (res.data.role === "user") {
             navigate("/user-home/user-tab");

@@ -27,7 +27,23 @@ import UserHomePageEnterprise from "./user-home/UserHomePageEnterprise";
 
 function isAuthenticated() {
   // 这里简单示例，实际项目中应根据认证状态判断
-  return !!localStorage.getItem("token");
+  const token = localStorage.getItem("token");
+  const loginTimeStr = localStorage.getItem("loginTime");
+  if (!token || !loginTimeStr) {
+    return false;
+  }
+  const loginTime = parseInt(loginTimeStr, 10);
+  const now = Date.now();
+  const twentyFourHours = 24 * 60 * 60 * 1000;
+  if (now - loginTime > twentyFourHours) {
+    // 超过24小时，清除登录信息
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    localStorage.removeItem("loginUser");
+    localStorage.removeItem("loginTime");
+    return false;
+  }
+  return true;
 }
 
 function PrivateRoute({ element }) {
