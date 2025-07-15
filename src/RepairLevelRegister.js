@@ -170,11 +170,15 @@ function RepairLevelRegister(props) {
             filterOption: (input, option) =>
               option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0,
             className:
-              "w-full px-4 py-2 text-white h-[45px] bg-transparent border border-[#4c4cff] rounded-md focus:outline-none",
+              "w-full px-4 py-2 h-[45px] border border-[#4c4cff] rounded-md focus:outline-none",
             dropdownClassName: "dark-cascader-popup",
             dropdownStyle: {
               backgroundColor: "#1a1a1a",
-              color: "#ffffff", // ✅ 修复字体颜色
+              color: "#ffffff",
+            },
+            style: {
+              backgroundColor: "#1a1a1a", // ✅ 设置输入框背景为深色
+              color: "#ffffff", // ✅ 设置字体颜色为白色
             },
             value: form.plateFirstChar + form.plateRest || undefined,
           },
