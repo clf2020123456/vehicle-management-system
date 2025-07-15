@@ -136,6 +136,13 @@ function RepairLevelRegister(props) {
       .then((res) => {
         if (res.data.success) {
           alert("保存成功");
+          // 保存成功后跳转
+          if (props.history && props.history.push) {
+            // 这里默认跳转到 /user-home/enterprise-tab
+            props.history.push("/user-home/enterprise-tab");
+          } else if (window.location) {
+            window.location.href = "/user-home/enterprise-tab";
+          }
         } else {
           alert("保存失败：" + (res.data.message || "未知错误"));
         }
