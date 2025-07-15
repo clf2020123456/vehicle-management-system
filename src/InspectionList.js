@@ -1858,9 +1858,7 @@ const InspectionList = () => {
               )}
               {modalStatus === "pumpOpening" && (
                 <div className="h-[100px] flex flex-col items-center justify-center">
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    进行开泵
-                  </h3>
+                  <h3 className="text-xl font-bold mb-4 text-center">开泵</h3>
                   <button
                     onClick={() => {
                       setModalStatus("pumpOpenConfirm");
@@ -1878,7 +1876,7 @@ const InspectionList = () => {
                       开泵提示
                     </h3>
                     <p className="mb-6 text-gray-300">
-                      开泵前确认排期及滤杯内无积水，否则可能导致设备损坏
+                      请确认排气管及气源处理器内无积水，否则可能导致设备损坏
                     </p>
                     <div className="flex justify-center space-x-4">
                       <button
@@ -2010,7 +2008,7 @@ const InspectionList = () => {
                       }}
                       className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      同意并继续
+                      下一步
                     </button>
                     <button
                       onClick={() => {
@@ -2103,7 +2101,7 @@ const InspectionList = () => {
                       }}
                       className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      按钮确认
+                      确认插入
                     </button>
                   </div>
                 </>
@@ -2573,109 +2571,125 @@ const InspectionList = () => {
           {/* 操作按钮 */}
           <div className="flex flex-col space-y-4 mt-8">
             {!startedDetection && (
-              <button
-                onClick={async () => {
-                  if (!selectedPlate) {
-                    alert("请选择车牌号后再开始检测");
-                    return;
-                  }
-                  setStartedDetection(true);
-                  try {
-                    // 设置开始检测状态为true
-
-                    // 如果已有打开的串口，先关闭并释放资源
-                    if (serialPort) {
-                      try {
-                        await releaseReader();
-                        await releaseWriter();
-                        await serialPort.close();
-                        console.log("已关闭之前打开的串口");
-                      } catch (closeError) {
-                        console.warn("关闭之前串口失败:", closeError);
-                      }
-                      setSerialPort(null);
+              <>
+                <button
+                  onClick={async () => {
+                    if (!selectedPlate) {
+                      alert("请选择车牌号后再开始检测");
+                      return;
                     }
+                    setStartedDetection(true);
+                    try {
+                      // 设置开始检测状态为true
 
-                    // 请求用户选择串口
-                    const port = await navigator.serial.requestPort();
-                    // 打开串口，设置波特率等参数
-                    await port.open({ baudRate: 9600 });
-                    console.log("串口已打开:", port);
-                    setSerialPort(port); // 新增：保存串口对象，供后续读取使用
-                    // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
+                      // 如果已有打开的串口，先关闭并释放资源
+                      if (serialPort) {
+                        try {
+                          await releaseReader();
+                          await releaseWriter();
+                          await serialPort.close();
+                          console.log("已关闭之前打开的串口");
+                        } catch (closeError) {
+                          console.warn("关闭之前串口失败:", closeError);
+                        }
+                        setSerialPort(null);
+                      }
 
-                    const energy =
-                      selectedTab === "before"
-                        ? fieldsBefore.energy
-                        : fieldsAfter.energy;
-                    if (
-                      energy === "柴油车" ||
-                      energy === "汽油车" ||
-                      energy === "天然气车"
-                    ) {
-                      if (energy === "汽油车") {
-                        // 汽油车发送数据 02 到串口
-                        //     const writer = port.writable.getWriter();
-                        //     const data = new Uint8Array([0x02]);
-                        //     await writer.write(data);
-                        //     writer.releaseLock();
+                      // 请求用户选择串口
+                      const port = await navigator.serial.requestPort();
+                      // 打开串口，设置波特率等参数
+                      await port.open({ baudRate: 9600 });
+                      console.log("串口已打开:", port);
+                      setSerialPort(port); // 新增：保存串口对象，供后续读取使用
+                      // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
 
-                        setShowModal(true);
-                        setModalStatus("prepSafety");
-                        setCurrentStep(0);
-                      } else if (energy === "柴油车") {
-                        setCountdown(3);
-                        const countdownInterval = setInterval(() => {
-                          setCountdown((prev) => {
-                            if (prev <= 1) {
-                              clearInterval(countdownInterval);
-                              setCountdown(0);
-                              handleDieselStartDetection();
-                              return 0;
-                            }
-                            return prev - 1;
-                          });
-                        }, 1000);
+                      const energy =
+                        selectedTab === "before"
+                          ? fieldsBefore.energy
+                          : fieldsAfter.energy;
+                      if (
+                        energy === "柴油车" ||
+                        energy === "汽油车" ||
+                        energy === "天然气车"
+                      ) {
+                        if (energy === "汽油车") {
+                          // 汽油车发送数据 02 到串口
+                          //     const writer = port.writable.getWriter();
+                          //     const data = new Uint8Array([0x02]);
+                          //     await writer.write(data);
+                          //     writer.releaseLock();
+
+                          setShowModal(true);
+                          setModalStatus("prepSafety");
+                          setCurrentStep(0);
+                        } else if (energy === "柴油车") {
+                          setCountdown(3);
+                          const countdownInterval = setInterval(() => {
+                            setCountdown((prev) => {
+                              if (prev <= 1) {
+                                clearInterval(countdownInterval);
+                                setCountdown(0);
+                                handleDieselStartDetection();
+                                return 0;
+                              }
+                              return prev - 1;
+                            });
+                          }, 1000);
+                        } else {
+                          setShowModal(true);
+                          setCurrentStep(0);
+                        }
                       } else {
-                        setShowModal(true);
-                        setCurrentStep(0);
+                        // 其他能源类型可在此扩展
                       }
-                    } else {
-                      // 其他能源类型可在此扩展
-                    }
-                  } catch (error) {
-                    console.error("串口选择或打开失败:", error);
-                    const errorMessage = error?.message || "未知错误";
-                    let userMessage = "串口选择或打开失败。";
+                    } catch (error) {
+                      console.error("串口选择或打开失败:", error);
+                      const errorMessage = error?.message || "未知错误";
+                      let userMessage = "串口选择或打开失败。";
 
-                    if (errorMessage.includes("NotFoundError")) {
-                      userMessage += " 未检测到串口设备，请确认设备已连接。";
-                    } else if (errorMessage.includes("SecurityError")) {
-                      userMessage += " 权限被拒绝，请允许浏览器访问串口设备。";
-                    } else if (errorMessage.includes("NetworkError")) {
-                      userMessage +=
-                        " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
-                    } else if (errorMessage.includes("InvalidStateError")) {
-                      userMessage += " 串口设备状态无效，可能已被占用。";
-                    } else if (
-                      errorMessage.includes(
-                        "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
-                      )
-                    ) {
-                      userMessage +=
-                        " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
-                    } else {
-                      userMessage += ` 错误信息：${errorMessage}`;
-                    }
+                      if (errorMessage.includes("NotFoundError")) {
+                        userMessage += " 未检测到串口设备，请确认设备已连接。";
+                      } else if (errorMessage.includes("SecurityError")) {
+                        userMessage +=
+                          " 权限被拒绝，请允许浏览器访问串口设备。";
+                      } else if (errorMessage.includes("NetworkError")) {
+                        userMessage +=
+                          " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                      } else if (errorMessage.includes("InvalidStateError")) {
+                        userMessage += " 串口设备状态无效，可能已被占用。";
+                      } else if (
+                        errorMessage.includes(
+                          "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                        )
+                      ) {
+                        userMessage +=
+                          " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
+                      } else {
+                        userMessage += ` 错误信息：${errorMessage}`;
+                      }
 
-                    alert(userMessage);
-                    resetAll();
-                  }
-                }}
-                className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
-              >
-                尾气检测
-              </button>
+                      alert(userMessage);
+                      resetAll();
+                    }
+                  }}
+                  className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
+                >
+                  尾气检测
+                </button>
+                <button
+                  onClick={async () => {
+                    if (!selectedPlate) {
+                      alert("请选择车牌号后再开始检测");
+                      return;
+                    }
+                    // 这里可以添加“OBD检测”按钮的逻辑
+                    alert("OBD检测功能尚未实现");
+                  }}
+                  className="px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:brightness-110 transition duration-300 flex-shrink-0 mt-4"
+                >
+                  OBD检测
+                </button>
+              </>
             )}
 
             {!startedDetection && (
