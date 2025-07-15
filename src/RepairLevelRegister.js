@@ -172,6 +172,10 @@ function RepairLevelRegister(props) {
             className:
               "w-full px-4 py-2 text-white h-[45px] bg-transparent border border-[#4c4cff] rounded-md focus:outline-none",
             dropdownClassName: "dark-cascader-popup",
+            dropdownStyle: {
+              backgroundColor: "#1a1a1a",
+              color: "#ffffff", // ✅ 修复字体颜色
+            },
             value: form.plateFirstChar + form.plateRest || undefined,
           },
           plateOptions.map((item) =>
