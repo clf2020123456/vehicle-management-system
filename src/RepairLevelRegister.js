@@ -1,8 +1,11 @@
-import React, { useState } from "react";
-import { Cascader } from "antd";
+import React, { useState, useEffect } from "react";
+import { Cascader, Select } from "antd";
 import "antd/dist/reset.css";
 import divisionTree from "./areaDataTransform";
 import apiBase from "./env/apiBase";
+
+const { Option } = Select;
+
 function RepairLevelRegister(props) {
   const [form, setForm] = useState({
     syncIM: false,
@@ -28,6 +31,8 @@ function RepairLevelRegister(props) {
     ownerContact: "",
     location: [],
   });
+
+  const [plateOptions, setPlateOptions] = useState([]);
 
   // 删除错误的import声明和重复代码
   // 将transformAreaData函数和相关逻辑放到组件外部
@@ -84,6 +89,101 @@ function RepairLevelRegister(props) {
       ...form,
       [name]: type === "checkbox" ? checked : value,
     });
+  }
+
+  useEffect(() => {
+    // 组件加载时获取所有车牌号列表
+    apiBase
+      .get("/api/plates")
+      .then((res) => {
+        if (res.data.success) {
+          setPlateOptions(res.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error("获取车牌号列表失败:", err);
+      });
+  }, []);
+
+  const handlePlateSelectChange = (value) => {
+    if (!value) {
+      return;
+    }
+    // 选中车牌号后，调用接口获取维修登记详情
+    apiBase
+      .get("/api/repair-level-details", { params: { plate: value } })
+      .then((res) => {
+        if (res.data.success && res.data.data) {
+          const data = res.data.data;
+          // 解析车牌号，拆分成plateFirstChar和plateRest
+          const plate = data.plate || "";
+          const plateFirstChar = plate.charAt(0);
+          const plateRest = plate.slice(1);
+          // 更新form状态，填充维修登记信息
+          setForm((prevForm) => ({
+            ...prevForm,
+            plateFirstChar,
+            plateRest,
+            plateColor: data.plateColor || prevForm.plateColor,
+            energyType: data.energyType || prevForm.energyType,
+            ownerName: data.ownerName || prevForm.ownerName,
+            ownerContact: data.ownerContact || prevForm.ownerContact,
+            // 其他字段如果需要，可以继续添加
+          }));
+        }
+      })
+      .catch((err) => {
+        console.error("获取维修登记详情失败:", err);
+      });
+  };
+
+  function renderPlateSelect() {
+    return React.createElement(
+      "div",
+      { className: "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2" },
+      [
+        React.createElement(
+          "label",
+          {
+            key: "label",
+            className: "w-28 text-white text-base flex items-center mr-4",
+            htmlFor: "plateSelect",
+          },
+          [
+            "选择已登记车牌号",
+            React.createElement(
+              "span",
+              { key: "required", className: "text-red-400 ml-1" },
+              ""
+            ),
+          ]
+        ),
+        React.createElement(
+          Select,
+          {
+            key: "select",
+            id: "plateSelect",
+            showSearch: true,
+            placeholder: "请选择车牌号",
+            optionFilterProp: "children",
+            onChange: handlePlateSelectChange,
+            filterOption: (input, option) =>
+              option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0,
+            className:
+              "w-full px-4 py-2 text-white h-[45px] bg-transparent border border-[#4c4cff] rounded-md focus:outline-none",
+            dropdownClassName: "dark-cascader-popup",
+            value: form.plateFirstChar + form.plateRest || undefined,
+          },
+          plateOptions.map((item) =>
+            React.createElement(
+              Option,
+              { key: item.plate, value: item.plate },
+              item.plate
+            )
+          )
+        ),
+      ]
+    );
   }
 
   function handleSubmit(e) {
@@ -378,6 +478,7 @@ function RepairLevelRegister(props) {
               "div",
               { key: "formGrid", className: "grid grid-cols-2 gap-x-4" },
               [
+                renderPlateSelect(),
                 renderPlateInput(),
                 renderLocationSelect(),
                 React.createElement(
