@@ -107,6 +107,10 @@ function RepairLevelRegister(props) {
       hasError = true;
       errorMessages.push("车牌颜色为必填项");
     }
+    if (!form.ownerName || form.ownerName.trim() === "") {
+      hasError = true;
+      errorMessages.push("车主姓名为必填项");
+    }
 
     if (hasError) {
       alert(errorMessages.join("\n"));
@@ -308,10 +312,17 @@ function RepairLevelRegister(props) {
           "label",
           {
             key: "label",
-            className: "w-28 text-white text-base",
+            className: "w-28 text-white text-base flex items-center",
             htmlFor: "location",
           },
-          "车辆所在地"
+          [
+            "车辆所在地",
+            React.createElement(
+              "span",
+              { key: "required", className: "text-red-400 ml-1" },
+              "*"
+            ),
+          ]
         ),
         React.createElement("div", { style: { width: "100%" } }, [
           // ✅ 控制宽度
@@ -455,9 +466,44 @@ function RepairLevelRegister(props) {
                   "text",
                   "请输入发动机排量"
                 ),
-                renderInput("车主姓名", "ownerName", "text", "请输入车主姓名", {
-                  required: true,
-                }),
+                React.createElement(
+                  "div",
+                  {
+                    className:
+                      "flex items-center border-b-2 border-[#4c4cff] py-2 mb-2",
+                  },
+                  [
+                    React.createElement(
+                      "label",
+                      {
+                        key: "label",
+                        className:
+                          "w-28 text-white text-base flex items-center",
+                        htmlFor: "ownerName",
+                      },
+                      [
+                        "车主姓名",
+                        React.createElement(
+                          "span",
+                          { key: "required", className: "text-red-400 ml-1" },
+                          "*"
+                        ),
+                      ]
+                    ),
+                    React.createElement("input", {
+                      key: "input",
+                      type: "text",
+                      name: "ownerName",
+                      id: "ownerName",
+                      value: form.ownerName,
+                      onChange: handleChange,
+                      placeholder: "请输入车主姓名",
+                      className:
+                        "w-full px-4 py-2 text-white focus:outline-none bg-transparent",
+                      required: true,
+                    }),
+                  ]
+                ),
                 renderInput(
                   "车主联系方式",
                   "ownerContact",
