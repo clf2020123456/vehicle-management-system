@@ -1395,7 +1395,7 @@ const InspectionList = () => {
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
         <div className="   rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
-          <h2 className="text-center text-2xl font-bold mb-8">检测信息</h2>
+          <h2 className="text-center text-2xl font-bold mb-8">AI检测诊断</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
             <label
@@ -2674,7 +2674,7 @@ const InspectionList = () => {
                 }}
                 className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
               >
-                开始检测
+                尾气检测
               </button>
             )}
 
