@@ -65,7 +65,7 @@ code {
 .ant-select-selector {
   background-color: #101040 !important; /* ✅ 调成你要的蓝紫色 */
   color: white !important;
-  border: 1px solid #4c4cff !important;
+  border: 1px solid #101040 !important;
 }
 
 /* Placeholder颜色修复（input/select） */
