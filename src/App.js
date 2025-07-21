@@ -24,6 +24,7 @@ import UserHomePage from "./UserHomePage";
 import RepairLevelRegister from "./RepairLevelRegister";
 import UserHomePagePersonal from "./user-home/UserHomePagePersonal";
 import UserHomePageEnterprise from "./user-home/UserHomePageEnterprise";
+import VehicleCheck from "./VehicleCheck";
 
 function isAuthenticated() {
   // 这里简单示例，实际项目中应根据认证状态判断
@@ -184,6 +185,10 @@ function App() {
         React.createElement(Route, {
           path: "ai",
           element: React.createElement(AiDiagnosis),
+        }),
+        React.createElement(Route, {
+          path: "vehicle-check",
+          element: React.createElement(VehicleCheck),
         })
       ),
       React.createElement(Route, {

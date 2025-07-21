@@ -51,9 +51,10 @@ const UserHomePageEnterprise = () => {
                   车 辆 登 记
                 </span>
               </button>
+
               <button
                 className="flex flex-col items-center justify-center bg-gradient-to-br from-[#4FB6FF] to-[#678DFF] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                onClick={() => alert("车辆查间功能待实现")}
+                onClick={() => navigate("/vehicle-check")}
               >
                 <FaUserShield size={36} className="mb-2" />
                 <span className="text-base font-medium whitespace-nowrap">
