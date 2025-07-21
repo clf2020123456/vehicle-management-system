@@ -674,6 +674,10 @@ app.post("/api/repair-level-register", async (req, res) => {
     if (repairData.emissionStandard) {
       repairData.emissionStandard = repairData.emissionStandard;
     }
+    // 新增燃油类型字段
+    if (repairData.energyType) {
+      repairData.energyType = repairData.energyType;
+    }
 
     const newRepair = new RepairLevel(repairData);
     await newRepair.save();

@@ -5,12 +5,10 @@ import apiBase from "./env/apiBase";
 const AiDiagnosis = () => {
   const [pdfList, setPdfList] = useState([]);
 
-  // 输入框的临时状态
   const [usernameInput, setUsernameInput] = useState("");
   const [plateInput, setPlateInput] = useState("");
   const [locationInput, setLocationInput] = useState("");
 
-  // 用于过滤的状态，点击查询按钮时更新
   const [usernameFilter, setUsernameFilter] = useState("");
   const [plateFilter, setPlateFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
@@ -28,7 +26,6 @@ const AiDiagnosis = () => {
     }
   };
 
-  // 新增函数：格式化车辆所在地
   const formatLocation = (pdf) => {
     const { province, city, district } = pdf;
     if (province || city || district) {
@@ -37,7 +34,6 @@ const AiDiagnosis = () => {
     return "-";
   };
 
-  // 过滤pdfList
   const filteredPdfList = pdfList.filter((pdf) => {
     const usernameMatch = pdf.userId
       ? pdf.userId.toLowerCase().includes(usernameFilter.toLowerCase())
@@ -57,15 +53,12 @@ const AiDiagnosis = () => {
     );
   });
 
-  // 新增函数：导出Excel
-  // 其他部分完全保留，只修改了两处：表格中添加一列、导出中添加一列
-
-  // ✅ 替换你的导出函数 exportToExcel 为以下版本：
   const exportToExcel = () => {
     if (filteredPdfList.length === 0) {
       alert("没有数据可导出");
       return;
     }
+
     const data = filteredPdfList.map((pdf, index) => ({
       序号: index + 1,
       用户名: pdf.userId || "-",
@@ -197,14 +190,18 @@ const AiDiagnosis = () => {
               [
                 React.createElement(
                   "table",
-                  { className: "w-full text-sm text-left text-white" },
+                  {
+                    className: "w-full text-sm text-left text-white",
+                  },
                   [
                     React.createElement(
                       "thead",
                       {},
                       React.createElement(
                         "tr",
-                        { className: "bg-[#4c4cff] font-semibold" },
+                        {
+                          className: "bg-[#4c4cff] font-semibold",
+                        },
                         [
                           React.createElement(
                             "th",
@@ -230,7 +227,7 @@ const AiDiagnosis = () => {
                             "th",
                             { className: "p-2" },
                             "燃油类型"
-                          ), // ✅ 新增列
+                          ), // ✅ 新增表头
                           React.createElement(
                             "th",
                             { className: "p-2" },
@@ -254,7 +251,7 @@ const AiDiagnosis = () => {
                             React.createElement(
                               "td",
                               {
-                                colSpan: 6,
+                                colSpan: 7,
                                 className: "text-center py-4 text-gray-400",
                               },
                               "暂无数据"
@@ -292,7 +289,7 @@ const AiDiagnosis = () => {
                                   "td",
                                   { className: "p-2" },
                                   pdf.energyType || "-"
-                                ), // ✅ 新增列数据
+                                ), // ✅ 新增数据列
                                 React.createElement(
                                   "td",
                                   { className: "p-2" },
