@@ -185,10 +185,6 @@ function App() {
         React.createElement(Route, {
           path: "ai",
           element: React.createElement(AiDiagnosis),
-        }),
-        React.createElement(Route, {
-          path: "vehicle-check",
-          element: React.createElement(VehicleCheck),
         })
       ),
       React.createElement(Route, {
@@ -202,6 +198,10 @@ function App() {
         element: React.createElement(PrivateRoute, {
           element: React.createElement(InspectionList),
         }),
+      }),
+      React.createElement(Route, {
+        path: "vehicle-check",
+        element: React.createElement(VehicleCheck),
       })
     )
   );
