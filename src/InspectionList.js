@@ -1473,7 +1473,7 @@ const InspectionList = () => {
                 : renderFields(fieldsAfter, "after")}
             </div>
             {startedDetection && (
-              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto my-4 text-white z-[10] flex flex-col items-center justify-center space-y-6">
+              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6">
                 {modalStatus === "preheating" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
