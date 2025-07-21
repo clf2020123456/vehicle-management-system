@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -64,7 +64,43 @@ function IndexRedirect() {
     : React.createElement(Navigate, { to: "/login", replace: true });
 }
 
+function MobileScreenTip() {
+  return React.createElement(
+    "div",
+    {
+      className:
+        "fixed inset-0 flex items-center justify-center bg-white z-50 p-4",
+    },
+    React.createElement(
+      "div",
+      { className: "text-center" },
+      React.createElement(
+        "p",
+        { className: "text-xl font-bold mb-4" },
+        "请使用台式电脑或者笔记本打开"
+      ),
+      React.createElement("p", null, "本系统不支持手机屏幕访问")
+    )
+  );
+}
+
 function App() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function checkScreen() {
+      // tailwind默认sm断点是640px，小于640px视为手机屏幕
+      setIsMobile(window.innerWidth < 640);
+    }
+    checkScreen();
+    window.addEventListener("resize", checkScreen);
+    return () => window.removeEventListener("resize", checkScreen);
+  }, []);
+
+  if (isMobile) {
+    return React.createElement(MobileScreenTip);
+  }
+
   return React.createElement(
     Router,
     null,
