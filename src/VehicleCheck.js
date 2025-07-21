@@ -58,27 +58,27 @@ const AiDiagnosis = () => {
   });
 
   // 新增函数：导出Excel
+  // 其他部分完全保留，只修改了两处：表格中添加一列、导出中添加一列
+
+  // ✅ 替换你的导出函数 exportToExcel 为以下版本：
   const exportToExcel = () => {
     if (filteredPdfList.length === 0) {
       alert("没有数据可导出");
       return;
     }
-    // 准备导出数据
     const data = filteredPdfList.map((pdf, index) => ({
       序号: index + 1,
       用户名: pdf.userId || "-",
       车牌号: pdf.plate || "-",
       车辆所在地: formatLocation(pdf),
+      燃油类型: pdf.energyType || "-", // ✅ 新增字段
       文件名: pdf.filename || "-",
       创建时间: new Date(pdf.createdAt).toLocaleString(),
     }));
 
-    // 创建工作表
     const worksheet = XLSX.utils.json_to_sheet(data);
-    // 创建工作簿
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "车辆查询列表");
-    // 生成Excel文件并触发下载
     XLSX.writeFile(workbook, "车辆查询列表.xlsx");
   };
 
@@ -229,6 +229,11 @@ const AiDiagnosis = () => {
                           React.createElement(
                             "th",
                             { className: "p-2" },
+                            "燃油类型"
+                          ), // ✅ 新增列
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
                             "文件名"
                           ),
                           React.createElement(
@@ -283,6 +288,11 @@ const AiDiagnosis = () => {
                                   { className: "p-2" },
                                   formatLocation(pdf)
                                 ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  pdf.energyType || "-"
+                                ), // ✅ 新增列数据
                                 React.createElement(
                                   "td",
                                   { className: "p-2" },
