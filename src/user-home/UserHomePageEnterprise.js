@@ -102,12 +102,21 @@ const UserHomePageEnterprise = () => {
           )}
         </div>
 
-        <button
-          className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2"
-          onClick={handleLogout}
-        >
-          退出登录
-        </button>
+        {showRepairOptions ? (
+          <button
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2"
+            onClick={() => setShowRepairOptions(false)}
+          >
+            返回
+          </button>
+        ) : (
+          <button
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2"
+            onClick={handleLogout}
+          >
+            退出登录
+          </button>
+        )}
       </div>
     </div>
   );
