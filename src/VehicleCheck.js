@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import * as XLSX from "xlsx";
 import apiBase from "./env/apiBase";
 
 const AiDiagnosis = () => {
@@ -55,6 +56,31 @@ const AiDiagnosis = () => {
       (!locationFilter || locationMatch)
     );
   });
+
+  // 新增函数：导出Excel
+  const exportToExcel = () => {
+    if (filteredPdfList.length === 0) {
+      alert("没有数据可导出");
+      return;
+    }
+    // 准备导出数据
+    const data = filteredPdfList.map((pdf, index) => ({
+      序号: index + 1,
+      用户名: pdf.userId || "-",
+      车牌号: pdf.plate || "-",
+      车辆所在地: formatLocation(pdf),
+      文件名: pdf.filename || "-",
+      创建时间: new Date(pdf.createdAt).toLocaleString(),
+    }));
+
+    // 创建工作表
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    // 创建工作簿
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "车辆查询列表");
+    // 生成Excel文件并触发下载
+    XLSX.writeFile(workbook, "车辆查询列表.xlsx");
+  };
 
   useEffect(() => {
     fetchPdfList();
@@ -319,7 +345,7 @@ const AiDiagnosis = () => {
               "button",
               {
                 key: "exportBtn",
-                onClick: () => console.log("导出按钮点击"),
+                onClick: exportToExcel,
                 className:
                   "w-full bg-gradient-to-r from-yellow-400 to-yellow-600 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2 mb-2",
               },
