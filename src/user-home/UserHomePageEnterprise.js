@@ -25,7 +25,7 @@ const UserHomePageEnterprise = () => {
           尾气精灵AI智能诊断系统
         </h2>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {!showRepairOptions && (
             <>
               <button
@@ -41,7 +41,7 @@ const UserHomePageEnterprise = () => {
           )}
 
           {showRepairOptions && (
-            <div className="flex flex-col gap-2 mt-2">
+            <div className="flex flex-col gap-6 mt-2">
               <button
                 className="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFCB52] to-[#FFB200] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                 onClick={() => navigate("/repair-level-register")}
