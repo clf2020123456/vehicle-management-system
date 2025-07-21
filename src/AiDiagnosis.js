@@ -62,7 +62,9 @@ const AiDiagnosis = () => {
 
   return (
     <div className="p-6 flex flex-col max-h-[80vh]">
-      <h1 className="text-xl font-bold mb-4 flex-shrink-0">AI诊断结果</h1>
+      <h1 className="text-xl font-bold mb-4 flex-shrink-0 text-[black] ">
+        AI诊断结果
+      </h1>
 
       <div className="mb-4 flex justify-between flex-shrink-0 space-x-4">
         <div>
