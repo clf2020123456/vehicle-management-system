@@ -1394,7 +1394,7 @@ const InspectionList = () => {
       <div className="bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full"></div>
       {/* 内容卡片 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-        <div className="   rounded-2xl p-10 w-[480px] max-h-[80vh] overflow-y-auto text-white">
+        <div className="   rounded-2xl p-10  max-h-[80vh] overflow-y-auto text-white">
           <h2 className="text-center text-2xl font-bold mb-8">AI检测诊断</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
           <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
@@ -1465,1023 +1465,953 @@ const InspectionList = () => {
             </button>
           </div>
           {/* tab 内容 */}
-          <div className="rounded-xl bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
-            {selectedTab === "before"
-              ? renderFields(fieldsBefore, "before")
-              : renderFields(fieldsAfter, "after")}
-          </div>
-          {startedDetection && (
-            <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto my-4 text-white z-[10] flex flex-col items-center justify-center space-y-6">
-              {modalStatus === "preheating" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    进行预热准备,请稍等...
-                  </h3>
-                  <div className="flex justify-center mb-4">
-                    <svg
-                      className="animate-spin h-10 w-10 text-blue-600"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path>
-                    </svg>
-                  </div>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                    >
-                      取消
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "selfCheckMode" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    自检模式已经结束
-                  </h3>
-                  {selfCheckCountdown > 0 ? (
-                    <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                      {selfCheckCountdown}
+
+          <div className="flex flex-col sm:flex-row gap-4 w-full">
+            <div className="rounded-xl bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
+              {selectedTab === "before"
+                ? renderFields(fieldsBefore, "before")
+                : renderFields(fieldsAfter, "after")}
+            </div>
+            {startedDetection && (
+              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto my-4 text-white z-[10] flex flex-col items-center justify-center space-y-6">
+                {modalStatus === "preheating" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      进行预热准备,请稍等...
+                    </h3>
+                    <div className="flex justify-center mb-4">
+                      <svg
+                        className="animate-spin h-10 w-10 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                        ></path>
+                      </svg>
                     </div>
-                  ) : (
-                    <div className="flex justify-center space-x-4">
+                    <div className="flex justify-center">
                       <button
                         onClick={() => {
-                          setModalStatus("insertSamplingGunConfirm");
+                          setModalStatus("normal");
                         }}
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                       >
-                        请插入取样枪
+                        取消
                       </button>
                     </div>
-                  )}
-                </>
-              )}
-              {modalStatus === "preheatDone" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    已经完成预热，可以执行下一步操作
-                  </h3>
-                  <div className="flex justify-center space-x-4">
-                    <button
-                      onClick={async () => {
-                        try {
-                          setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
-                          // 发送 A0 01 5F，等待 A060
-                          if (serialPort) {
-                            // 1. 发送 A0 01 5F
-                            const writer = serialPort.writable.getWriter();
-                            await writer.write(
-                              new Uint8Array([0xa0, 0x01, 0x5f])
-                            );
-                            writer.releaseLock();
+                  </>
+                )}
+                {modalStatus === "selfCheckMode" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      自检模式已经结束
+                    </h3>
+                    {selfCheckCountdown > 0 ? (
+                      <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                        {selfCheckCountdown}
+                      </div>
+                    ) : (
+                      <div className="flex justify-center space-x-4">
+                        <button
+                          onClick={() => {
+                            setModalStatus("insertSamplingGunConfirm");
+                          }}
+                          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        >
+                          请插入取样枪
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+                {modalStatus === "preheatDone" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      已经完成预热，可以执行下一步操作
+                    </h3>
+                    <div className="flex justify-center space-x-4">
+                      <button
+                        onClick={async () => {
+                          try {
+                            setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
+                            // 发送 A0 01 5F，等待 A060
+                            if (serialPort) {
+                              // 1. 发送 A0 01 5F
+                              const writer = serialPort.writable.getWriter();
+                              await writer.write(
+                                new Uint8Array([0xa0, 0x01, 0x5f])
+                              );
+                              writer.releaseLock();
 
-                            // 2. 至少等待3秒，期间监听A060回包
-                            const reader = serialPort.readable.getReader();
-                            let gotA060 = false;
-                            let timerResolved = false;
+                              // 2. 至少等待3秒，期间监听A060回包
+                              const reader = serialPort.readable.getReader();
+                              let gotA060 = false;
+                              let timerResolved = false;
 
-                            // 3秒定时器
-                            const wait3s = new Promise((resolve) =>
-                              setTimeout(() => {
-                                timerResolved = true;
-                                resolve();
-                              }, 3000)
-                            );
+                              // 3秒定时器
+                              const wait3s = new Promise((resolve) =>
+                                setTimeout(() => {
+                                  timerResolved = true;
+                                  resolve();
+                                }, 3000)
+                              );
 
-                            // 监听A060回包
-                            const waitA060 = async () => {
-                              while (true) {
-                                const { value, done } = await reader.read();
-                                if (done) break;
-                                if (value && value.length > 0) {
-                                  // 检查是否包含A060
-                                  for (let i = 0; i < value.length - 1; i++) {
-                                    if (
-                                      value[i] === 0xa0 &&
-                                      value[i + 1] === 0x60
-                                    ) {
-                                      gotA060 = true;
-                                      return;
+                              // 监听A060回包
+                              const waitA060 = async () => {
+                                while (true) {
+                                  const { value, done } = await reader.read();
+                                  if (done) break;
+                                  if (value && value.length > 0) {
+                                    // 检查是否包含A060
+                                    for (let i = 0; i < value.length - 1; i++) {
+                                      if (
+                                        value[i] === 0xa0 &&
+                                        value[i + 1] === 0x60
+                                      ) {
+                                        gotA060 = true;
+                                        return;
+                                      }
                                     }
                                   }
                                 }
-                              }
-                            };
+                              };
 
-                            await Promise.race([waitA060(), wait3s]);
+                              await Promise.race([waitA060(), wait3s]);
 
-                            // 保证页面最少停留3秒
-                            if (!timerResolved)
-                              await new Promise((r) => setTimeout(r, 3000));
-                            reader.releaseLock();
+                              // 保证页面最少停留3秒
+                              if (!timerResolved)
+                                await new Promise((r) => setTimeout(r, 3000));
+                              reader.releaseLock();
 
-                            // 3秒倒计时等待
-                            await new Promise((resolve) =>
-                              setTimeout(resolve, 3000)
-                            );
+                              // 3秒倒计时等待
+                              await new Promise((resolve) =>
+                                setTimeout(resolve, 3000)
+                              );
 
-                            // 进入“校准设备”页面
-                            // 发送A2 5E
-                            setModalStatus("calibrating");
-                            const writer2 = serialPort.writable.getWriter();
-                            await writer2.write(new Uint8Array([0xa2, 0x5e]));
-                            writer2.releaseLock();
-                          } else {
+                              // 进入“校准设备”页面
+                              // 发送A2 5E
+                              setModalStatus("calibrating");
+                              const writer2 = serialPort.writable.getWriter();
+                              await writer2.write(new Uint8Array([0xa2, 0x5e]));
+                              writer2.releaseLock();
+                            } else {
+                            }
+                          } catch (err) {
+                            console.error("实时检测或校准流程出错", err);
                           }
-                        } catch (err) {
-                          console.error("实时检测或校准流程出错", err);
-                        }
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      下一步
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "SelfInspection" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    设备自检中
-                  </h3>
-                  <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                    {deviceSelfCheckCountdown}
-                  </div>
-                  <div className="text-center">请等待自检完成...</div>
-                  <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
-                    <div>CO：{selfInspectData.CO}</div>
-                    <div>HC：{selfInspectData.HC}</div>
-                    <div>NO：{selfInspectData.NO}</div>
-                    <div>CO₂：{selfInspectData.CO2}</div>
-                    <div>O₂：{selfInspectData.O2}</div>
-                    <div>λ：{selfInspectData.λ}</div>
-                  </div>
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("已发送关泵命令 0x02");
-                        } catch (error) {
-                          console.error("发送关泵命令失败:", error);
-                          alert("发送关泵命令失败，请重试");
-                        }
-                      } else {
-                        alert("串口未连接，无法发送关泵命令");
-                      }
-                      resetAll();
-                    }}
-                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    关泵
-                  </button>
-                </>
-              )}
-
-              {modalStatus === "SelfInspectionCompleted" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    自检完成（{isSelfCheckQualified() ? "合格" : "不合格"}）
-                  </h3>
-
-                  {/* 参数值显示 */}
-                  <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
-                    <div>CO：{selfInspectData.CO}</div>
-                    <div
-                      className={
-                        parseFloat(selfInspectData.HC) >= 15
-                          ? "text-red-500"
-                          : ""
-                      }
-                    >
-                      HC：{selfInspectData.HC}
-                    </div>
-                    <div
-                      className={
-                        parseFloat(selfInspectData.NO) >= 15
-                          ? "text-red-500"
-                          : ""
-                      }
-                    >
-                      NO：{selfInspectData.NO}
-                    </div>
-                    <div>CO₂：{selfInspectData.CO2}</div>
-                    <div
-                      className={
-                        parseFloat(selfInspectData.O2) < 19 ||
-                        parseFloat(selfInspectData.O2) > 22
-                          ? "text-red-500"
-                          : ""
-                      }
-                    >
-                      O₂：{selfInspectData.O2}
-                    </div>
-                    <div>λ：{selfInspectData.λ}</div>
-                  </div>
-
-                  {/* 不合格原因显示 */}
-                  {!isSelfCheckQualified() && (
-                    <div className="mt-4 p-4 bg-red-100 text-red-700 rounded-md text-sm">
-                      <p className="font-semibold mb-2">不合格原因：</p>
-                      <ul className="list-disc list-inside space-y-1">
-                        {getSelfCheckIssues().map((reason, idx) => (
-                          <li key={idx}>{reason}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* 操作按钮 */}
-                  <div className="flex justify-center mt-6">
-                    {/* 合格才显示调零 */}
-                    {isSelfCheckQualified() && (
-                      <button
-                        onClick={handleDeviceZeroing}
-                        className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                       >
-                        调零
+                        下一步
                       </button>
-                    )}
-                    <button
-                      onClick={() => setModalStatus("insertSamplingGunConfirm")}
-                      className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      下一步
-                    </button>
-                    <button
-                      onClick={resetAll}
-                      className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
-                    >
-                      重新检测
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
-              {deviceValueStep === "viewing" && (
-                <div className="flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">查看设备数值</h3>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {deviceValueCountdown > 0 ? deviceValueCountdown : null}
-                  </div>
-                  <div className="mt-4">正在读取设备数值...</div>
-                </div>
-              )}
-              {deviceValueStep === "blowPrepare" && (
-                <div className="flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">吹拂准备</h3>
-                  <div className="text-6xl font-bold text-blue-600 mb-2">
-                    {blowCountdown}
-                  </div>
-                  <div className="mt-4">请准备好进行吹拂...</div>
-                </div>
-              )}
-              {deviceValueStep === "waitOBD" && (
-                <div className="flex flex-col items-center">
-                  <h3 className="text-xl font-bold mb-4">是否读取OBD数据？</h3>
-                  <div className="flex space-x-4 mt-6">
-                    <button
-                      className="px-6 py-2 bg-blue-600 text-white rounded-lg"
-                      onClick={() => {
-                        setDeviceValueStep("");
-                        setModalStatus("blowPrepare");
-                      }}
-                    >
-                      需要
-                    </button>
-                    <button
-                      className="px-6 py-2 bg-gray-400 text-white rounded-lg"
-                      onClick={() => {
-                        setDeviceValueStep("");
-                        setModalStatus("blowPrepare");
-                      }}
-                    >
-                      不需要
-                    </button>
-                  </div>
-                </div>
-              )}
-              {modalStatus === "realtimeDetecting" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    进入实时检测模式
-                  </h3>
-                  <div className="text-center text-gray-600 mb-4">
-                    正在等待设备反馈，请稍候…
-                  </div>
-                </>
-              )}
-              {modalStatus === "calibrating" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    校准设备
-                  </h3>
-                  <div className="text-center text-gray-600 mb-4">
-                    正在等待设备反馈，请稍候…
-                  </div>
-                </>
-              )}
-              {modalStatus === "calibrateSuccess" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                    反馈接收成功
-                  </h3>
-                  <div className="text-center text-gray-600 mb-4">
-                    即将查看设备数值…
-                  </div>
-                </>
-              )}
-              {modalStatus === "zeroingFailed" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                    调零失败
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                    >
-                      确认
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "viewingDeviceValue" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    查看设备数值
-                  </h3>
-                  <div className="text-center text-gray-600 mb-4">
-                    已请求设备数据，请稍候…
-                  </div>
-                </>
-              )}
-              {modalStatus === "pumpOpenFailed" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                    打开泵失败
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                    >
-                      确认
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "pumpOpening" && (
-                <div className="h-[100px] flex flex-col items-center justify-center">
-                  <h3 className="text-xl font-bold mb-4 text-center">开泵</h3>
-                  <button
-                    onClick={() => {
-                      setModalStatus("pumpOpenConfirm");
-                    }}
-                    className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    开泵
-                  </button>
-                </div>
-              )}
-              {modalStatus === "pumpOpenConfirm" && (
-                <div>
-                  <div className="rounded-lg p-6 w-96 max-w-full text-center">
-                    <h3 className="text-lg font-bold mb-4 text-white">
-                      开泵提示
+                    </div>
+                  </>
+                )}
+                {modalStatus === "SelfInspection" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      设备自检中
                     </h3>
-                    <p className="mb-6 text-gray-300">
-                      请确认排气管及气源处理器内无积水，否则可能导致设备损坏
-                    </p>
+                    <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                      {deviceSelfCheckCountdown}
+                    </div>
+                    <div className="text-center">请等待自检完成...</div>
+                    <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
+                      <div>CO：{selfInspectData.CO}</div>
+                      <div>HC：{selfInspectData.HC}</div>
+                      <div>NO：{selfInspectData.NO}</div>
+                      <div>CO₂：{selfInspectData.CO2}</div>
+                      <div>O₂：{selfInspectData.O2}</div>
+                      <div>λ：{selfInspectData.λ}</div>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (serialPort) {
+                          try {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0x02]));
+                            writer.releaseLock();
+                            console.log("已发送关泵命令 0x02");
+                          } catch (error) {
+                            console.error("发送关泵命令失败:", error);
+                            alert("发送关泵命令失败，请重试");
+                          }
+                        } else {
+                          alert("串口未连接，无法发送关泵命令");
+                        }
+                        resetAll();
+                      }}
+                      className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      关泵
+                    </button>
+                  </>
+                )}
+
+                {modalStatus === "SelfInspectionCompleted" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      自检完成（{isSelfCheckQualified() ? "合格" : "不合格"}）
+                    </h3>
+
+                    {/* 参数值显示 */}
+                    <div className="grid grid-cols-2 gap-4 text-left text-sm mt-4">
+                      <div>CO：{selfInspectData.CO}</div>
+                      <div
+                        className={
+                          parseFloat(selfInspectData.HC) >= 15
+                            ? "text-red-500"
+                            : ""
+                        }
+                      >
+                        HC：{selfInspectData.HC}
+                      </div>
+                      <div
+                        className={
+                          parseFloat(selfInspectData.NO) >= 15
+                            ? "text-red-500"
+                            : ""
+                        }
+                      >
+                        NO：{selfInspectData.NO}
+                      </div>
+                      <div>CO₂：{selfInspectData.CO2}</div>
+                      <div
+                        className={
+                          parseFloat(selfInspectData.O2) < 19 ||
+                          parseFloat(selfInspectData.O2) > 22
+                            ? "text-red-500"
+                            : ""
+                        }
+                      >
+                        O₂：{selfInspectData.O2}
+                      </div>
+                      <div>λ：{selfInspectData.λ}</div>
+                    </div>
+
+                    {/* 不合格原因显示 */}
+                    {!isSelfCheckQualified() && (
+                      <div className="mt-4 p-4 bg-red-100 text-red-700 rounded-md text-sm">
+                        <p className="font-semibold mb-2">不合格原因：</p>
+                        <ul className="list-disc list-inside space-y-1">
+                          {getSelfCheckIssues().map((reason, idx) => (
+                            <li key={idx}>{reason}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* 操作按钮 */}
+                    <div className="flex justify-center mt-6">
+                      {/* 合格才显示调零 */}
+                      {isSelfCheckQualified() && (
+                        <button
+                          onClick={handleDeviceZeroing}
+                          className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
+                        >
+                          调零
+                        </button>
+                      )}
+                      <button
+                        onClick={() =>
+                          setModalStatus("insertSamplingGunConfirm")
+                        }
+                        className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        下一步
+                      </button>
+                      <button
+                        onClick={resetAll}
+                        className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
+                      >
+                        重新检测
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
+                {deviceValueStep === "viewing" && (
+                  <div className="flex flex-col items-center">
+                    <h3 className="text-xl font-bold mb-4">查看设备数值</h3>
+                    <div className="text-6xl font-bold text-blue-600">
+                      {deviceValueCountdown > 0 ? deviceValueCountdown : null}
+                    </div>
+                    <div className="mt-4">正在读取设备数值...</div>
+                  </div>
+                )}
+                {deviceValueStep === "blowPrepare" && (
+                  <div className="flex flex-col items-center">
+                    <h3 className="text-xl font-bold mb-4">吹拂准备</h3>
+                    <div className="text-6xl font-bold text-blue-600 mb-2">
+                      {blowCountdown}
+                    </div>
+                    <div className="mt-4">请准备好进行吹拂...</div>
+                  </div>
+                )}
+                {deviceValueStep === "waitOBD" && (
+                  <div className="flex flex-col items-center">
+                    <h3 className="text-xl font-bold mb-4">
+                      是否读取OBD数据？
+                    </h3>
+                    <div className="flex space-x-4 mt-6">
+                      <button
+                        className="px-6 py-2 bg-blue-600 text-white rounded-lg"
+                        onClick={() => {
+                          setDeviceValueStep("");
+                          setModalStatus("blowPrepare");
+                        }}
+                      >
+                        需要
+                      </button>
+                      <button
+                        className="px-6 py-2 bg-gray-400 text-white rounded-lg"
+                        onClick={() => {
+                          setDeviceValueStep("");
+                          setModalStatus("blowPrepare");
+                        }}
+                      >
+                        不需要
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {modalStatus === "realtimeDetecting" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      进入实时检测模式
+                    </h3>
+                    <div className="text-center text-gray-600 mb-4">
+                      正在等待设备反馈，请稍候…
+                    </div>
+                  </>
+                )}
+                {modalStatus === "calibrating" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      校准设备
+                    </h3>
+                    <div className="text-center text-gray-600 mb-4">
+                      正在等待设备反馈，请稍候…
+                    </div>
+                  </>
+                )}
+                {modalStatus === "calibrateSuccess" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                      反馈接收成功
+                    </h3>
+                    <div className="text-center text-gray-600 mb-4">
+                      即将查看设备数值…
+                    </div>
+                  </>
+                )}
+                {modalStatus === "zeroingFailed" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                      调零失败
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                      >
+                        确认
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "viewingDeviceValue" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      查看设备数值
+                    </h3>
+                    <div className="text-center text-gray-600 mb-4">
+                      已请求设备数据，请稍候…
+                    </div>
+                  </>
+                )}
+                {modalStatus === "pumpOpenFailed" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                      打开泵失败
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                      >
+                        确认
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "pumpOpening" && (
+                  <div className="h-[100px] flex flex-col items-center justify-center">
+                    <h3 className="text-xl font-bold mb-4 text-center">开泵</h3>
+                    <button
+                      onClick={() => {
+                        setModalStatus("pumpOpenConfirm");
+                      }}
+                      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      开泵
+                    </button>
+                  </div>
+                )}
+                {modalStatus === "pumpOpenConfirm" && (
+                  <div>
+                    <div className="rounded-lg p-6 w-96 max-w-full text-center">
+                      <h3 className="text-lg font-bold mb-4 text-white">
+                        开泵提示
+                      </h3>
+                      <p className="mb-6 text-gray-300">
+                        请确认排气管及气源处理器内无积水，否则可能导致设备损坏
+                      </p>
+                      <div className="flex justify-center space-x-4">
+                        <button
+                          onClick={async () => {
+                            if (serialPort) {
+                              try {
+                                const writer = serialPort.writable.getWriter();
+                                await writer.write(new Uint8Array([0x01]));
+                                writer.releaseLock();
+                                console.log("已发送开泵命令 0x01");
+                              } catch (error) {
+                                console.error("发送开泵命令失败:", error);
+                              }
+                            } else {
+                              console.warn("串口未打开，无法发送开泵命令");
+                            }
+
+                            // 先重置自检倒计时和数据
+                            setDeviceSelfCheckCountdown(15);
+                            setSelfInspectData({
+                              CO: "--",
+                              HC: "--",
+                              NO: "--",
+                              CO2: "--",
+                              O2: "--",
+                              λ: "--",
+                            });
+                            // 再进入自检
+                            setModalStatus("SelfInspection");
+                          }}
+                          className="px-6 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded hover:brightness-110 transition duration-300"
+                        >
+                          确认
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setModalStatus("normal");
+                          }}
+                          className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] rounded "
+                        >
+                          取消
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {modalStatus === "preheatFailed" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                      没有进入预热状态
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                      >
+                        关闭
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "preheatSuccess" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                      预热成功
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        继续
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "preheat01Success" && (
+                  <div className="h-[100px]">
+                    <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                      打开泵成功
+                    </h3>
+                  </div>
+                )}
+                {modalStatus === "preheat01Failed" && (
+                  <div className="h-[100px]">
+                    <h3 className="text-xl font-bold mb-4 text-center text-green-600">
+                      打开泵成功
+                    </h3>
+                  </div>
+                )}
+                {/* 将三元催化加热到正常工作温度（300度以上） */}
+                {modalStatus === "preheat" && (
+                  <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <h3 className="text-xl font-bold text-white">
+                      将三元催化加热到正常工作温度（300度以上）
+                    </h3>
+                    {/* 倒计时数字 */}
+                    <div className="text-6xl font-bold text-blue-600">
+                      {countdown > 0 ? countdown : null}
+                    </div>
+                  </div>
+                )}
+
+                {modalStatus === "prepSafety" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      检测准备与安全事项
+                    </h3>
+                    <div className="mb-4 whitespace-pre-line text-sm leading-relaxed">
+                      1、发动机预热 (冷却液温度80°以上)
+                      {"\n"}2、三元催化预热到工作温度
+                      {"\n"}3、关闭空调，灯光等负载设备
+                      {"\n"}4、检查设备滤芯管路连接是否正常
+                      {"\n"}5、排气管与水杯内有无积水
+                    </div>
+                    <div className="flex justify-center space-x-4">
+                      <button
+                        onClick={() => {
+                          setModalStatus("preheat");
+                          setCountdown(10);
+                          setTimeout(() => {
+                            setModalStatus("pumpOpening");
+                          }, 10000);
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        下一步
+                      </button>
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "confirmNextStep" && (
+                  <div className="h-[100px]">
+                    <h3 className="text-xl font-bold mb-10 text-center">
+                      插入取样枪
+                    </h3>
+                    {selfCheckCountdown > 0 && (
+                      <div className="text-center text-6xl font-bold text-blue-600 mb-4">
+                        {selfCheckCountdown}
+                      </div>
+                    )}
+
+                    <div className="flex justify-center space-x-4">
+                      <button
+                        disabled={selfCheckCountdown > 0}
+                        onClick={() => {
+                          setModalStatus("prepareHighIdle");
+                          setCountdown(10);
+                        }}
+                        className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
+                          selfCheckCountdown > 0
+                            ? "bg-gray-400 cursor-not-allowed"
+                            : "bg-blue-600"
+                        }`}
+                      >
+                        {selfCheckCountdown > 0
+                          ? `请等待 ${selfCheckCountdown} 秒`
+                          : "确认插入取样枪"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {modalStatus === "qualified" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      检测合格
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                          setDeviceValueStep("waitOBD");
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                      >
+                        确认
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "insertSamplingGunConfirm" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      请插入取样枪
+                    </h3>
                     <div className="flex justify-center space-x-4">
                       <button
                         onClick={async () => {
                           if (serialPort) {
                             try {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0x01]));
-                              writer.releaseLock();
-                              console.log("已发送开泵命令 0x01");
+                              const energy =
+                                selectedTab === "before"
+                                  ? fieldsBefore.energy
+                                  : fieldsAfter.energy;
+                              //   if (energy === "柴油车") {
+                              //     const writer = serialPort.writable.getWriter();
+                              //     await writer.write(new Uint8Array([0xa8, 0x58]));
+                              //     writer.releaseLock();
+                              //     console.log("发送 A858 到串口设备");
+                              //   }
+                              setModalStatus("prepareHighIdle");
+                              setCountdown(10);
                             } catch (error) {
-                              console.error("发送开泵命令失败:", error);
+                              console.error("发送 A858 失败:", error);
                             }
                           } else {
-                            console.warn("串口未打开，无法发送开泵命令");
+                            console.warn("串口未打开，无法发送 A858");
                           }
-
-                          // 先重置自检倒计时和数据
-                          setDeviceSelfCheckCountdown(15);
-                          setSelfInspectData({
-                            CO: "--",
-                            HC: "--",
-                            NO: "--",
-                            CO2: "--",
-                            O2: "--",
-                            λ: "--",
-                          });
-                          // 再进入自检
-                          setModalStatus("SelfInspection");
                         }}
-                        className="px-6 py-2 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded hover:brightness-110 transition duration-300"
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                       >
-                        确认
+                        确认插入
                       </button>
-
+                    </div>
+                  </>
+                )}
+                {modalStatus === "connectionError" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                      检查设备是否连接存在异常
+                    </h3>
+                    <div className="flex justify-center">
                       <button
                         onClick={() => {
                           setModalStatus("normal");
                         }}
-                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] rounded "
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                       >
-                        取消
+                        确认
                       </button>
                     </div>
-                  </div>
-                </div>
-              )}
-              {modalStatus === "preheatFailed" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                    没有进入预热状态
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                    >
-                      关闭
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "preheatSuccess" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                    预热成功
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      继续
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "preheat01Success" && (
-                <div className="h-[100px]">
-                  <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                    打开泵成功
-                  </h3>
-                </div>
-              )}
-              {modalStatus === "preheat01Failed" && (
-                <div className="h-[100px]">
-                  <h3 className="text-xl font-bold mb-4 text-center text-green-600">
-                    打开泵成功
-                  </h3>
-                </div>
-              )}
-              {/* 将三元催化加热到正常工作温度（300度以上） */}
-              {modalStatus === "preheat" && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  <h3 className="text-xl font-bold text-white">
-                    将三元催化加热到正常工作温度（300度以上）
-                  </h3>
-                  {/* 倒计时数字 */}
-                  <div className="text-6xl font-bold text-blue-600">
-                    {countdown > 0 ? countdown : null}
-                  </div>
-                </div>
-              )}
+                  </>
+                )}
 
-              {modalStatus === "prepSafety" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    检测准备与安全事项
-                  </h3>
-                  <div className="mb-4 whitespace-pre-line text-sm leading-relaxed">
-                    1、发动机预热 (冷却液温度80°以上)
-                    {"\n"}2、三元催化预热到工作温度
-                    {"\n"}3、关闭空调，灯光等负载设备
-                    {"\n"}4、检查设备滤芯管路连接是否正常
-                    {"\n"}5、排气管与水杯内有无积水
-                  </div>
-                  <div className="flex justify-center space-x-4">
-                    <button
-                      onClick={() => {
-                        setModalStatus("preheat");
-                        setCountdown(10);
-                        setTimeout(() => {
-                          setModalStatus("pumpOpening");
-                        }, 10000);
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      下一步
-                    </button>
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                    >
-                      取消
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "confirmNextStep" && (
-                <div className="h-[100px]">
-                  <h3 className="text-xl font-bold mb-10 text-center">
-                    插入取样枪
-                  </h3>
-                  {selfCheckCountdown > 0 && (
-                    <div className="text-center text-6xl font-bold text-blue-600 mb-4">
-                      {selfCheckCountdown}
-                    </div>
-                  )}
-
-                  <div className="flex justify-center space-x-4">
-                    <button
-                      disabled={selfCheckCountdown > 0}
-                      onClick={() => {
-                        setModalStatus("prepareHighIdle");
-                        setCountdown(10);
-                      }}
-                      className={`px-4 py-2 rounded text-white hover:bg-blue-700 ${
-                        selfCheckCountdown > 0
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      {selfCheckCountdown > 0
-                        ? `请等待 ${selfCheckCountdown} 秒`
-                        : "确认插入取样枪"}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {modalStatus === "qualified" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    检测合格
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                        setDeviceValueStep("waitOBD");
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      确认
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "insertSamplingGunConfirm" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center">
-                    请插入取样枪
-                  </h3>
-                  <div className="flex justify-center space-x-4">
-                    <button
-                      onClick={async () => {
-                        if (serialPort) {
-                          try {
-                            const energy =
-                              selectedTab === "before"
-                                ? fieldsBefore.energy
-                                : fieldsAfter.energy;
-                            //   if (energy === "柴油车") {
-                            //     const writer = serialPort.writable.getWriter();
-                            //     await writer.write(new Uint8Array([0xa8, 0x58]));
-                            //     writer.releaseLock();
-                            //     console.log("发送 A858 到串口设备");
-                            //   }
-                            setModalStatus("prepareHighIdle");
-                            setCountdown(10);
-                          } catch (error) {
-                            console.error("发送 A858 失败:", error);
-                          }
-                        } else {
-                          console.warn("串口未打开，无法发送 A858");
-                        }
-                      }}
-                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      确认插入
-                    </button>
-                  </div>
-                </>
-              )}
-              {modalStatus === "connectionError" && (
-                <>
-                  <h3 className="text-xl font-bold mb-4 text-center text-red-600">
-                    检查设备是否连接存在异常
-                  </h3>
-                  <div className="flex justify-center">
-                    <button
-                      onClick={() => {
-                        setModalStatus("normal");
-                      }}
-                      className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
-                    >
-                      确认
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {modalStatus === "afterLowIdleWaitClosePump" ? (
-                afterDetectionCountdown > 0 ? (
-                  <div className="w-full flex flex-col items-center justify-center text-white p-8">
-                    {/* —— 两列结果展示 —— */}
-                    <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
-                      {/* 高怠速 */}
-                      <div>
-                        <h4 className="text-lg font-semibold mb-2">
-                          高怠速检测值
-                        </h4>
-                        <ul className="text-sm space-y-1">
-                          <li>CO：{highInputs.CO || "--"}</li>
-                          <li>HC：{highInputs.HC || "--"}</li>
-                          <li>NO：{highInputs.NO || "--"}</li>
-                          <li>CO₂：{highInputs.CO2 || "--"}</li>
-                          <li>O₂：{highInputs.O2 || "--"}</li>
-                          <li>λ：{highInputs.λ || "--"}</li>
-                        </ul>
+                {modalStatus === "afterLowIdleWaitClosePump" ? (
+                  afterDetectionCountdown > 0 ? (
+                    <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                      {/* —— 两列结果展示 —— */}
+                      <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
+                        {/* 高怠速 */}
+                        <div>
+                          <h4 className="text-lg font-semibold mb-2">
+                            高怠速检测值
+                          </h4>
+                          <ul className="text-sm space-y-1">
+                            <li>CO：{highInputs.CO || "--"}</li>
+                            <li>HC：{highInputs.HC || "--"}</li>
+                            <li>NO：{highInputs.NO || "--"}</li>
+                            <li>CO₂：{highInputs.CO2 || "--"}</li>
+                            <li>O₂：{highInputs.O2 || "--"}</li>
+                            <li>λ：{highInputs.λ || "--"}</li>
+                          </ul>
+                        </div>
+                        {/* 低怠速 */}
+                        <div>
+                          <h4 className="text-lg font-semibold mb-2">
+                            低怠速检测值
+                          </h4>
+                          <ul className="text-sm space-y-1">
+                            <li>CO：{lowInputs.CO || "--"}</li>
+                            <li>HC：{lowInputs.HC || "--"}</li>
+                            <li>NO：{lowInputs.NO || "--"}</li>
+                            <li>CO₂：{lowInputs.CO2 || "--"}</li>
+                            <li>O₂：{lowInputs.O2 || "--"}</li>
+                            <li>λ：{lowInputs.λ || "--"}</li>
+                          </ul>
+                        </div>
                       </div>
-                      {/* 低怠速 */}
-                      <div>
-                        <h4 className="text-lg font-semibold mb-2">
-                          低怠速检测值
-                        </h4>
-                        <ul className="text-sm space-y-1">
-                          <li>CO：{lowInputs.CO || "--"}</li>
-                          <li>HC：{lowInputs.HC || "--"}</li>
-                          <li>NO：{lowInputs.NO || "--"}</li>
-                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
-                          <li>O₂：{lowInputs.O2 || "--"}</li>
-                          <li>λ：{lowInputs.λ || "--"}</li>
-                        </ul>
+
+                      <h3 className="text-xl font-bold mb-4">
+                        请保持页面处于打开状态
+                      </h3>
+                      <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
+                      <div className="text-6xl font-bold text-blue-400 mb-2">
+                        {afterDetectionCountdown}
+                      </div>
+
+                      <button
+                        onClick={resetAll}
+                        className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      >
+                        重新测试
+                      </button>
+                      <button
+                        onClick={handleSubmitDiagnosis}
+                        className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      >
+                        生成诊断报告
+                      </button>
+                      <button
+                        className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                        onClick={() => {
+                          const reportData = {
+                            reportNumber: "1013907", // 或者从后端获取
+                            reportDate: new Date()
+                              .toISOString()
+                              .slice(0, 19)
+                              .replace("T", " "),
+                            vehicle: {
+                              plate: selectedPlate,
+                              vin: fieldsBefore.vin,
+                              model: fieldsBefore.model,
+                              registerDate: fieldsBefore.year,
+                              mileage: fieldsBefore.mileage,
+                              fuelType: fieldsBefore.energy,
+                              inspectionCompany:
+                                repairLevelDetails?.enterpriseName || "",
+                            },
+                            highSpeed: {
+                              CO: Number(highInputs.CO),
+                              HC: Number(highInputs.HC),
+                              NO: Number(highInputs.NO),
+                              CO2: Number(highInputs.CO2),
+                              O2: Number(highInputs.O2),
+                              lambda: Number(highInputs.λ),
+                            },
+                            lowSpeed: {
+                              CO: Number(lowInputs.CO),
+                              HC: Number(lowInputs.HC),
+                              NO: Number(lowInputs.NO),
+                              CO2: Number(lowInputs.CO2),
+                              O2: Number(lowInputs.O2),
+                              lambda: Number(lowInputs.λ),
+                            },
+                            resultText: result,
+                          };
+                          generateExhaustReportPdf(reportData);
+                        }}
+                      >
+                        下载 PDF 诊断结果
+                      </button>
+                      <div className="w-full mt-6 text-sm text-gray-400 text-center">
+                        AI 诊断结果：{result}
                       </div>
                     </div>
+                  ) : (
+                    <div className="w-full flex flex-col items-center justify-center text-white p-8">
+                      {/* —— 两列结果展示 —— */}
+                      <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
+                        {/* 高怠速 */}
+                        <div>
+                          <h4 className="text-lg font-semibold mb-2">
+                            高怠速检测值
+                          </h4>
+                          <ul className="text-sm space-y-1">
+                            <li
+                              className={
+                                parseFloat(highInputs.CO) > 0.2
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              CO：{highInputs.CO || "--"}
+                            </li>
+                            <li
+                              className={
+                                parseFloat(highInputs.HC) > 50
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              HC：{highInputs.HC || "--"}
+                            </li>
+                            <li>NO：{highInputs.NO || "--"}</li>
+                            <li>CO₂：{highInputs.CO2 || "--"}</li>
+                            <li
+                              className={
+                                parseFloat(highInputs.O2) > 6
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              O₂：{highInputs.O2 || "--"}
+                            </li>
+                            <li>λ：{highInputs.λ || "--"}</li>
+                          </ul>
+                          {/* 合格判定和原因 */}
+                          {(() => {
+                            const { qualified, reasons } =
+                              getIdleCheckResult(highInputs);
+                            return !qualified ? (
+                              <div className="mt-2 text-xs text-red-400">
+                                不合格原因：
+                                <ul className="list-disc ml-5">
+                                  {reasons.map((r, i) => (
+                                    <li key={i}>{r}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : null;
+                          })()}
+                        </div>
+                        {/* 低怠速 */}
+                        <div>
+                          <h4 className="text-lg font-semibold mb-2">
+                            低怠速检测值
+                          </h4>
+                          <ul className="text-sm space-y-1">
+                            <li
+                              className={
+                                parseFloat(lowInputs.CO) > 0.2
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              CO：{lowInputs.CO || "--"}
+                            </li>
+                            <li
+                              className={
+                                parseFloat(lowInputs.HC) > 50
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              HC：{lowInputs.HC || "--"}
+                            </li>
+                            <li>NO：{lowInputs.NO || "--"}</li>
+                            <li>CO₂：{lowInputs.CO2 || "--"}</li>
+                            <li
+                              className={
+                                parseFloat(lowInputs.O2) > 6
+                                  ? "text-red-500"
+                                  : ""
+                              }
+                            >
+                              O₂：{lowInputs.O2 || "--"}
+                            </li>
+                            <li>λ：{lowInputs.λ || "--"}</li>
+                          </ul>
+                          {(() => {
+                            const { qualified, reasons } =
+                              getIdleCheckResult(lowInputs);
+                            return !qualified ? (
+                              <div className="mt-2 text-xs text-red-400">
+                                不合格原因：
+                                <ul className="list-disc ml-5">
+                                  {reasons.map((r, i) => (
+                                    <li key={i}>{r}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ) : null;
+                          })()}
+                        </div>
+                      </div>
 
-                    <h3 className="text-xl font-bold mb-4">
-                      请保持页面处于打开状态
+                      <button
+                        onClick={resetAll}
+                        className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      >
+                        重新测试
+                      </button>
+                      <button
+                        onClick={handleSubmitDiagnosis}
+                        className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      >
+                        生成诊断报告
+                      </button>
+                      <button
+                        className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                        onClick={() => {
+                          const reportData = {
+                            reportNumber: "1013907", // 或者从后端获取
+                            reportDate: new Date()
+                              .toISOString()
+                              .slice(0, 19)
+                              .replace("T", " "),
+                            vehicle: {
+                              plate: selectedPlate,
+                              vin: fieldsBefore.vin,
+                              model: fieldsBefore.model,
+                              registerDate: fieldsBefore.year,
+                              mileage: fieldsBefore.mileage,
+                              fuelType: fieldsBefore.energy,
+                              inspectionCompany:
+                                repairLevelDetails?.enterpriseName || "",
+                            },
+                            highSpeed: {
+                              CO: Number(highInputs.CO),
+                              HC: Number(highInputs.HC),
+                              NO: Number(highInputs.NO),
+                              CO2: Number(highInputs.CO2),
+                              O2: Number(highInputs.O2),
+                              lambda: Number(highInputs.λ),
+                            },
+                            lowSpeed: {
+                              CO: Number(lowInputs.CO),
+                              HC: Number(lowInputs.HC),
+                              NO: Number(lowInputs.NO),
+                              CO2: Number(lowInputs.CO2),
+                              O2: Number(lowInputs.O2),
+                              lambda: Number(lowInputs.λ),
+                            },
+                            resultText: result,
+                          };
+                          generateExhaustReportPdf(reportData);
+                        }}
+                      >
+                        下载 PDF 诊断结果
+                      </button>
+                      <div className="w-full mt-6 text-sm text-gray-400 text-center">
+                        AI 诊断结果：{result}
+                      </div>
+                    </div>
+                  )
+                ) : null}
+
+                {/* 高怠速检测面板 */}
+                {modalStatus === "highIdleThrottle" && (
+                  <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <h3 className="text-2xl font-bold">
+                      <span className="text-base text-white mt-2 text-center">
+                        高怠速检测中，根据不同车型将转速保持在2000~3500之间
+                      </span>
                     </h3>
-                    <p className="mb-6">60秒后自动关泵中，请勿操作页面</p>
-                    <div className="text-6xl font-bold text-blue-400 mb-2">
-                      {afterDetectionCountdown}
-                    </div>
-
-                    <button
-                      onClick={resetAll}
-                      className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                    >
-                      重新测试
-                    </button>
-                    <button
-                      onClick={handleSubmitDiagnosis}
-                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                    >
-                      生成诊断报告
-                    </button>
-                    <button
-                      className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                      onClick={() => {
-                        const reportData = {
-                          reportNumber: "1013907", // 或者从后端获取
-                          reportDate: new Date()
-                            .toISOString()
-                            .slice(0, 19)
-                            .replace("T", " "),
-                          vehicle: {
-                            plate: selectedPlate,
-                            vin: fieldsBefore.vin,
-                            model: fieldsBefore.model,
-                            registerDate: fieldsBefore.year,
-                            mileage: fieldsBefore.mileage,
-                            fuelType: fieldsBefore.energy,
-                            inspectionCompany:
-                              repairLevelDetails?.enterpriseName || "",
-                          },
-                          highSpeed: {
-                            CO: Number(highInputs.CO),
-                            HC: Number(highInputs.HC),
-                            NO: Number(highInputs.NO),
-                            CO2: Number(highInputs.CO2),
-                            O2: Number(highInputs.O2),
-                            lambda: Number(highInputs.λ),
-                          },
-                          lowSpeed: {
-                            CO: Number(lowInputs.CO),
-                            HC: Number(lowInputs.HC),
-                            NO: Number(lowInputs.NO),
-                            CO2: Number(lowInputs.CO2),
-                            O2: Number(lowInputs.O2),
-                            lambda: Number(lowInputs.λ),
-                          },
-                          resultText: result,
-                        };
-                        generateExhaustReportPdf(reportData);
-                      }}
-                    >
-                      下载 PDF 诊断结果
-                    </button>
-                    <div className="w-full mt-6 text-sm text-gray-400 text-center">
-                      AI 诊断结果：{result}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="w-full flex flex-col items-center justify-center text-white p-8">
-                    {/* —— 两列结果展示 —— */}
-                    <div className="w-full grid grid-cols-2 gap-4 mb-6 bg-[#18184a] rounded-lg p-4">
-                      {/* 高怠速 */}
-                      <div>
-                        <h4 className="text-lg font-semibold mb-2">
-                          高怠速检测值
-                        </h4>
-                        <ul className="text-sm space-y-1">
-                          <li
-                            className={
-                              parseFloat(highInputs.CO) > 0.2
-                                ? "text-red-500"
-                                : ""
-                            }
-                          >
-                            CO：{highInputs.CO || "--"}
-                          </li>
-                          <li
-                            className={
-                              parseFloat(highInputs.HC) > 50
-                                ? "text-red-500"
-                                : ""
-                            }
-                          >
-                            HC：{highInputs.HC || "--"}
-                          </li>
-                          <li>NO：{highInputs.NO || "--"}</li>
-                          <li>CO₂：{highInputs.CO2 || "--"}</li>
-                          <li
-                            className={
-                              parseFloat(highInputs.O2) > 6
-                                ? "text-red-500"
-                                : ""
-                            }
-                          >
-                            O₂：{highInputs.O2 || "--"}
-                          </li>
-                          <li>λ：{highInputs.λ || "--"}</li>
-                        </ul>
-                        {/* 合格判定和原因 */}
-                        {(() => {
-                          const { qualified, reasons } =
-                            getIdleCheckResult(highInputs);
-                          return !qualified ? (
-                            <div className="mt-2 text-xs text-red-400">
-                              不合格原因：
-                              <ul className="list-disc ml-5">
-                                {reasons.map((r, i) => (
-                                  <li key={i}>{r}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
-                      {/* 低怠速 */}
-                      <div>
-                        <h4 className="text-lg font-semibold mb-2">
-                          低怠速检测值
-                        </h4>
-                        <ul className="text-sm space-y-1">
-                          <li
-                            className={
-                              parseFloat(lowInputs.CO) > 0.2
-                                ? "text-red-500"
-                                : ""
-                            }
-                          >
-                            CO：{lowInputs.CO || "--"}
-                          </li>
-                          <li
-                            className={
-                              parseFloat(lowInputs.HC) > 50
-                                ? "text-red-500"
-                                : ""
-                            }
-                          >
-                            HC：{lowInputs.HC || "--"}
-                          </li>
-                          <li>NO：{lowInputs.NO || "--"}</li>
-                          <li>CO₂：{lowInputs.CO2 || "--"}</li>
-                          <li
-                            className={
-                              parseFloat(lowInputs.O2) > 6 ? "text-red-500" : ""
-                            }
-                          >
-                            O₂：{lowInputs.O2 || "--"}
-                          </li>
-                          <li>λ：{lowInputs.λ || "--"}</li>
-                        </ul>
-                        {(() => {
-                          const { qualified, reasons } =
-                            getIdleCheckResult(lowInputs);
-                          return !qualified ? (
-                            <div className="mt-2 text-xs text-red-400">
-                              不合格原因：
-                              <ul className="list-disc ml-5">
-                                {reasons.map((r, i) => (
-                                  <li key={i}>{r}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={resetAll}
-                      className="w-full my-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                    >
-                      重新测试
-                    </button>
-                    <button
-                      onClick={handleSubmitDiagnosis}
-                      className="w-full bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                    >
-                      生成诊断报告
-                    </button>
-                    <button
-                      className="w-full my-4 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                      onClick={() => {
-                        const reportData = {
-                          reportNumber: "1013907", // 或者从后端获取
-                          reportDate: new Date()
-                            .toISOString()
-                            .slice(0, 19)
-                            .replace("T", " "),
-                          vehicle: {
-                            plate: selectedPlate,
-                            vin: fieldsBefore.vin,
-                            model: fieldsBefore.model,
-                            registerDate: fieldsBefore.year,
-                            mileage: fieldsBefore.mileage,
-                            fuelType: fieldsBefore.energy,
-                            inspectionCompany:
-                              repairLevelDetails?.enterpriseName || "",
-                          },
-                          highSpeed: {
-                            CO: Number(highInputs.CO),
-                            HC: Number(highInputs.HC),
-                            NO: Number(highInputs.NO),
-                            CO2: Number(highInputs.CO2),
-                            O2: Number(highInputs.O2),
-                            lambda: Number(highInputs.λ),
-                          },
-                          lowSpeed: {
-                            CO: Number(lowInputs.CO),
-                            HC: Number(lowInputs.HC),
-                            NO: Number(lowInputs.NO),
-                            CO2: Number(lowInputs.CO2),
-                            O2: Number(lowInputs.O2),
-                            lambda: Number(lowInputs.λ),
-                          },
-                          resultText: result,
-                        };
-                        generateExhaustReportPdf(reportData);
-                      }}
-                    >
-                      下载 PDF 诊断结果
-                    </button>
-                    <div className="w-full mt-6 text-sm text-gray-400 text-center">
-                      AI 诊断结果：{result}
-                    </div>
-                  </div>
-                )
-              ) : null}
-
-              {/* 高怠速检测面板 */}
-              {modalStatus === "highIdleThrottle" && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  <h3 className="text-2xl font-bold">
-                    <span className="text-base text-white mt-2 text-center">
-                      高怠速检测中，根据不同车型将转速保持在2000~3500之间
-                    </span>
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4 text-left text-sm">
-                    <div>CO：{highInputs.CO || "--"}</div>
-                    <div>HC：{highInputs.HC || "--"}</div>
-                    <div>NO：{highInputs.NO || "--"}</div>
-                    <div>CO₂：{highInputs.CO2 || "--"}</div>
-                    <div>O₂：{highInputs.O2 || "--"}</div>
-                    <div>λ：{highInputs.λ || "--"}</div>
-                  </div>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("已发送关泵命令 0x02");
-                        } catch (error) {
-                          console.error("发送关泵命令失败:", error);
-                          alert("发送关泵命令失败，请重试");
-                        }
-                      } else {
-                        alert("串口未连接，无法发送关泵命令");
-                      }
-                      resetAll();
-                    }}
-                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    关泵
-                  </button>
-                </div>
-              )}
-
-              {/* 准备低怠速倒计时 */}
-              {modalStatus === "prepareLowIdle" && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  <h3 className="text-2xl font-bold">
-                    <span className="text-base text-white mt-2 text-center">
-                      准备低怠速检测，倒计时15秒
-                    </span>
-                  </h3>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {countdown}
-                  </div>
-                  <button
-                    onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("已发送关泵命令 0x02");
-                        } catch (error) {
-                          console.error("发送关泵命令失败:", error);
-                          alert("发送关泵命令失败，请重试");
-                        }
-                      } else {
-                        alert("串口未连接，无法发送关泵命令");
-                      }
-                      resetAll();
-                    }}
-                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
-                  >
-                    关泵
-                  </button>
-                </div>
-              )}
-
-              {/* 低怠速检测面板 */}
-              {modalStatus === "releaseThrottleIdle" && (
-                <div className="flex flex-col items-center justify-center space-y-6 text-center">
-                  {/* 高怠速检测历史值 */}
-                  <div>
-                    <h3 className="text-lg font-bold text-white mb-2">
-                      高怠速检测值（已采集）
-                    </h3>
-                    <div className="grid grid-cols-2 gap-2 text-left text-sm bg-[#18184a] rounded-lg p-4 mb-4">
+                    <div className="grid grid-cols-2 gap-4 text-left text-sm">
                       <div>CO：{highInputs.CO || "--"}</div>
                       <div>HC：{highInputs.HC || "--"}</div>
                       <div>NO：{highInputs.NO || "--"}</div>
@@ -2489,22 +2419,7 @@ const InspectionList = () => {
                       <div>O₂：{highInputs.O2 || "--"}</div>
                       <div>λ：{highInputs.λ || "--"}</div>
                     </div>
-                  </div>
-
-                  {/* 低怠速检测实时值 */}
-                  <div>
-                    <h3 className="text-lg font-bold text-white mb-2 ">
-                      低怠速检测中
-                    </h3>
-                    <div className="grid grid-cols-2 gap-2 text-left text-sm bg-[#18184a] rounded-lg  p-4">
-                      <div>CO：{lowInputs.CO || "--"}</div>
-                      <div>HC：{lowInputs.HC || "--"}</div>
-                      <div>NO：{lowInputs.NO || "--"}</div>
-                      <div>CO₂：{lowInputs.CO2 || "--"}</div>
-                      <div>O₂：{lowInputs.O2 || "--"}</div>
-                      <div>λ：{lowInputs.λ || "--"}</div>
-                    </div>
-                    <div className="text-6xl font-bold text-blue-600 mt-4">
+                    <div className="text-6xl font-bold text-blue-600">
                       {countdown}
                     </div>
                     <button
@@ -2529,181 +2444,276 @@ const InspectionList = () => {
                       关泵
                     </button>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* 准备高怠速倒计时 */}
-              {modalStatus === "prepareHighIdle" && (
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                  <h3 className="text-2xl font-bold">
-                    <span className="text-base text-white mt-2 text-center">
-                      请准备高怠速检测，根据不同车型将转速保持在2000~3500之间
-                    </span>
-                  </h3>
-                  <div className="text-6xl font-bold text-blue-600">
-                    {countdown}
+                {/* 准备低怠速倒计时 */}
+                {modalStatus === "prepareLowIdle" && (
+                  <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <h3 className="text-2xl font-bold">
+                      <span className="text-base text-white mt-2 text-center">
+                        准备低怠速检测，倒计时15秒
+                      </span>
+                    </h3>
+                    <div className="text-6xl font-bold text-blue-600">
+                      {countdown}
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (serialPort) {
+                          try {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0x02]));
+                            writer.releaseLock();
+                            console.log("已发送关泵命令 0x02");
+                          } catch (error) {
+                            console.error("发送关泵命令失败:", error);
+                            alert("发送关泵命令失败，请重试");
+                          }
+                        } else {
+                          alert("串口未连接，无法发送关泵命令");
+                        }
+                        resetAll();
+                      }}
+                      className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      关泵
+                    </button>
                   </div>
+                )}
+
+                {/* 低怠速检测面板 */}
+                {modalStatus === "releaseThrottleIdle" && (
+                  <div className="flex flex-col items-center justify-center space-y-6 text-center">
+                    {/* 高怠速检测历史值 */}
+                    <div>
+                      <h3 className="text-lg font-bold text-white mb-2">
+                        高怠速检测值（已采集）
+                      </h3>
+                      <div className="grid grid-cols-2 gap-2 text-left text-sm bg-[#18184a] rounded-lg p-4 mb-4">
+                        <div>CO：{highInputs.CO || "--"}</div>
+                        <div>HC：{highInputs.HC || "--"}</div>
+                        <div>NO：{highInputs.NO || "--"}</div>
+                        <div>CO₂：{highInputs.CO2 || "--"}</div>
+                        <div>O₂：{highInputs.O2 || "--"}</div>
+                        <div>λ：{highInputs.λ || "--"}</div>
+                      </div>
+                    </div>
+
+                    {/* 低怠速检测实时值 */}
+                    <div>
+                      <h3 className="text-lg font-bold text-white mb-2 ">
+                        低怠速检测中
+                      </h3>
+                      <div className="grid grid-cols-2 gap-2 text-left text-sm bg-[#18184a] rounded-lg  p-4">
+                        <div>CO：{lowInputs.CO || "--"}</div>
+                        <div>HC：{lowInputs.HC || "--"}</div>
+                        <div>NO：{lowInputs.NO || "--"}</div>
+                        <div>CO₂：{lowInputs.CO2 || "--"}</div>
+                        <div>O₂：{lowInputs.O2 || "--"}</div>
+                        <div>λ：{lowInputs.λ || "--"}</div>
+                      </div>
+                      <div className="text-6xl font-bold text-blue-600 mt-4">
+                        {countdown}
+                      </div>
+                      <button
+                        onClick={async () => {
+                          if (serialPort) {
+                            try {
+                              const writer = serialPort.writable.getWriter();
+                              await writer.write(new Uint8Array([0x02]));
+                              writer.releaseLock();
+                              console.log("已发送关泵命令 0x02");
+                            } catch (error) {
+                              console.error("发送关泵命令失败:", error);
+                              alert("发送关泵命令失败，请重试");
+                            }
+                          } else {
+                            alert("串口未连接，无法发送关泵命令");
+                          }
+                          resetAll();
+                        }}
+                        className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                      >
+                        关泵
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 准备高怠速倒计时 */}
+                {modalStatus === "prepareHighIdle" && (
+                  <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <h3 className="text-2xl font-bold">
+                      <span className="text-base text-white mt-2 text-center">
+                        请准备高怠速检测，根据不同车型将转速保持在2000~3500之间
+                      </span>
+                    </h3>
+                    <div className="text-6xl font-bold text-blue-600">
+                      {countdown}
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (serialPort) {
+                          try {
+                            const writer = serialPort.writable.getWriter();
+                            await writer.write(new Uint8Array([0x02]));
+                            writer.releaseLock();
+                            console.log("已发送关泵命令 0x02");
+                          } catch (error) {
+                            console.error("发送关泵命令失败:", error);
+                            alert("发送关泵命令失败，请重试");
+                          }
+                        } else {
+                          alert("串口未连接，无法发送关泵命令");
+                        }
+                        resetAll();
+                      }}
+                      className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    >
+                      关泵
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {/* 操作按钮 */}
+            <div className="flex flex-col space-y-4 w-[200px] ">
+              {!startedDetection && (
+                <>
                   <button
                     onClick={async () => {
-                      if (serialPort) {
-                        try {
-                          const writer = serialPort.writable.getWriter();
-                          await writer.write(new Uint8Array([0x02]));
-                          writer.releaseLock();
-                          console.log("已发送关泵命令 0x02");
-                        } catch (error) {
-                          console.error("发送关泵命令失败:", error);
-                          alert("发送关泵命令失败，请重试");
-                        }
-                      } else {
-                        alert("串口未连接，无法发送关泵命令");
+                      if (!selectedPlate) {
+                        alert("请选择车牌号后再开始检测");
+                        return;
                       }
-                      resetAll();
+                      setStartedDetection(true);
+                      try {
+                        // 设置开始检测状态为true
+
+                        // 如果已有打开的串口，先关闭并释放资源
+                        if (serialPort) {
+                          try {
+                            await releaseReader();
+                            await releaseWriter();
+                            await serialPort.close();
+                            console.log("已关闭之前打开的串口");
+                          } catch (closeError) {
+                            console.warn("关闭之前串口失败:", closeError);
+                          }
+                          setSerialPort(null);
+                        }
+
+                        // 请求用户选择串口
+                        const port = await navigator.serial.requestPort();
+                        // 打开串口，设置波特率等参数
+                        await port.open({ baudRate: 9600 });
+                        console.log("串口已打开:", port);
+                        setSerialPort(port); // 新增：保存串口对象，供后续读取使用
+                        // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
+
+                        const energy =
+                          selectedTab === "before"
+                            ? fieldsBefore.energy
+                            : fieldsAfter.energy;
+                        if (
+                          energy === "柴油车" ||
+                          energy === "汽油车" ||
+                          energy === "天然气车"
+                        ) {
+                          if (energy === "汽油车") {
+                            // 汽油车发送数据 02 到串口
+                            //     const writer = port.writable.getWriter();
+                            //     const data = new Uint8Array([0x02]);
+                            //     await writer.write(data);
+                            //     writer.releaseLock();
+
+                            setShowModal(true);
+                            setModalStatus("prepSafety");
+                            setCurrentStep(0);
+                          } else if (energy === "柴油车") {
+                            setCountdown(3);
+                            const countdownInterval = setInterval(() => {
+                              setCountdown((prev) => {
+                                if (prev <= 1) {
+                                  clearInterval(countdownInterval);
+                                  setCountdown(0);
+                                  handleDieselStartDetection();
+                                  return 0;
+                                }
+                                return prev - 1;
+                              });
+                            }, 1000);
+                          } else {
+                            setShowModal(true);
+                            setCurrentStep(0);
+                          }
+                        } else {
+                          // 其他能源类型可在此扩展
+                        }
+                      } catch (error) {
+                        console.error("串口选择或打开失败:", error);
+                        const errorMessage = error?.message || "未知错误";
+                        let userMessage = "串口选择或打开失败。";
+
+                        if (errorMessage.includes("NotFoundError")) {
+                          userMessage +=
+                            " 未检测到串口设备，请确认设备已连接。";
+                        } else if (errorMessage.includes("SecurityError")) {
+                          userMessage +=
+                            " 权限被拒绝，请允许浏览器访问串口设备。";
+                        } else if (errorMessage.includes("NetworkError")) {
+                          userMessage +=
+                            " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                        } else if (errorMessage.includes("InvalidStateError")) {
+                          userMessage += " 串口设备状态无效，可能已被占用。";
+                        } else if (
+                          errorMessage.includes(
+                            "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                          )
+                        ) {
+                          userMessage +=
+                            " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
+                        } else {
+                          userMessage += ` 错误信息：${errorMessage}`;
+                        }
+
+                        alert(userMessage);
+                        resetAll();
+                      }
                     }}
-                    className="w-full mt-4 bg-gradient-to-br from-cyan-500 to-cyan-700 text-white px-6 py-3 rounded-lg hover:brightness-125 transition"
+                    className="flex flex-col items-center justify-center bg-gradient-to-br from-[#3ED4F3] to-[#38A4F3] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                   >
-                    关泵
+                    尾气检测
                   </button>
-                </div>
+                  <button
+                    onClick={async () => {
+                      if (!selectedPlate) {
+                        alert("请选择车牌号后再开始检测");
+                        return;
+                      }
+                      // 这里可以添加“OBD检测”按钮的逻辑
+                      alert("OBD检测功能尚未实现");
+                    }}
+                    className="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFCB52] to-[#FFB200] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
+                  >
+                    OBD检测
+                  </button>
+                </>
+              )}
+
+              {!startedDetection && (
+                <button
+                  onClick={() =>
+                    window.history.length > 1
+                      ? window.history.back()
+                      : (window.location.href = "/")
+                  }
+                  className="px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white rounded-xl font-semibold hover:bg-white  transition duration-300 flex-shrink-0"
+                >
+                  返回
+                </button>
               )}
             </div>
-          )}
-          {/* 操作按钮 */}
-          <div className="flex flex-col space-y-4 mt-8">
-            {!startedDetection && (
-              <>
-                <button
-                  onClick={async () => {
-                    if (!selectedPlate) {
-                      alert("请选择车牌号后再开始检测");
-                      return;
-                    }
-                    setStartedDetection(true);
-                    try {
-                      // 设置开始检测状态为true
-
-                      // 如果已有打开的串口，先关闭并释放资源
-                      if (serialPort) {
-                        try {
-                          await releaseReader();
-                          await releaseWriter();
-                          await serialPort.close();
-                          console.log("已关闭之前打开的串口");
-                        } catch (closeError) {
-                          console.warn("关闭之前串口失败:", closeError);
-                        }
-                        setSerialPort(null);
-                      }
-
-                      // 请求用户选择串口
-                      const port = await navigator.serial.requestPort();
-                      // 打开串口，设置波特率等参数
-                      await port.open({ baudRate: 9600 });
-                      console.log("串口已打开:", port);
-                      setSerialPort(port); // 新增：保存串口对象，供后续读取使用
-                      // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
-
-                      const energy =
-                        selectedTab === "before"
-                          ? fieldsBefore.energy
-                          : fieldsAfter.energy;
-                      if (
-                        energy === "柴油车" ||
-                        energy === "汽油车" ||
-                        energy === "天然气车"
-                      ) {
-                        if (energy === "汽油车") {
-                          // 汽油车发送数据 02 到串口
-                          //     const writer = port.writable.getWriter();
-                          //     const data = new Uint8Array([0x02]);
-                          //     await writer.write(data);
-                          //     writer.releaseLock();
-
-                          setShowModal(true);
-                          setModalStatus("prepSafety");
-                          setCurrentStep(0);
-                        } else if (energy === "柴油车") {
-                          setCountdown(3);
-                          const countdownInterval = setInterval(() => {
-                            setCountdown((prev) => {
-                              if (prev <= 1) {
-                                clearInterval(countdownInterval);
-                                setCountdown(0);
-                                handleDieselStartDetection();
-                                return 0;
-                              }
-                              return prev - 1;
-                            });
-                          }, 1000);
-                        } else {
-                          setShowModal(true);
-                          setCurrentStep(0);
-                        }
-                      } else {
-                        // 其他能源类型可在此扩展
-                      }
-                    } catch (error) {
-                      console.error("串口选择或打开失败:", error);
-                      const errorMessage = error?.message || "未知错误";
-                      let userMessage = "串口选择或打开失败。";
-
-                      if (errorMessage.includes("NotFoundError")) {
-                        userMessage += " 未检测到串口设备，请确认设备已连接。";
-                      } else if (errorMessage.includes("SecurityError")) {
-                        userMessage +=
-                          " 权限被拒绝，请允许浏览器访问串口设备。";
-                      } else if (errorMessage.includes("NetworkError")) {
-                        userMessage +=
-                          " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
-                      } else if (errorMessage.includes("InvalidStateError")) {
-                        userMessage += " 串口设备状态无效，可能已被占用。";
-                      } else if (
-                        errorMessage.includes(
-                          "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
-                        )
-                      ) {
-                        userMessage +=
-                          " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
-                      } else {
-                        userMessage += ` 错误信息：${errorMessage}`;
-                      }
-
-                      alert(userMessage);
-                      resetAll();
-                    }
-                  }}
-                  className="px-8 py-3 bg-gradient-to-br from-[#00C6FF] to-[#0072FF] text-white rounded-xl font-semibold  hover:brightness-110 transition duration-300 flex-shrink-0"
-                >
-                  尾气检测
-                </button>
-                <button
-                  onClick={async () => {
-                    if (!selectedPlate) {
-                      alert("请选择车牌号后再开始检测");
-                      return;
-                    }
-                    // 这里可以添加“OBD检测”按钮的逻辑
-                    alert("OBD检测功能尚未实现");
-                  }}
-                  className="px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded-xl font-semibold hover:brightness-110 transition duration-300 flex-shrink-0 mt-4"
-                >
-                  OBD检测
-                </button>
-              </>
-            )}
-
-            {!startedDetection && (
-              <button
-                onClick={() =>
-                  window.history.length > 1
-                    ? window.history.back()
-                    : (window.location.href = "/")
-                }
-                className="px-8 py-3 bg-gradient-to-br from-[#4FD1C5] to-[#319795]  text-white rounded-xl font-semibold hover:bg-white  transition duration-300 flex-shrink-0"
-              >
-                返回
-              </button>
-            )}
           </div>
         </div>
       </div>
