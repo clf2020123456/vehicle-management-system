@@ -93,7 +93,7 @@ const AiDiagnosis = () => {
                     key: "backBtn",
                     onClick: () => window.history.back(),
                     className:
-                      "text-white mr-4 px-3 py-1 rounded border border-white hover:bg-white hover:text-[#080532] transition duration-200",
+                      "w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2",
                   },
                   "返回"
                 ),
