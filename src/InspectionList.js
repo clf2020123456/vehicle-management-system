@@ -1467,13 +1467,25 @@ const InspectionList = () => {
           {/* tab 内容 */}
 
           <div className="flex flex-col sm:flex-row gap-4 w-full">
-            <div className="rounded-xl bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6">
+            <div
+              className="rounded-xl bg-[#101040] border border-[#4c4cff] rounded-b-lg p-6"
+              style={{ display: startedDetection ? "none" : "flex" }}
+            >
               {selectedTab === "before"
                 ? renderFields(fieldsBefore, "before")
                 : renderFields(fieldsAfter, "after")}
             </div>
             {startedDetection && (
-              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6">
+              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6 min-w-[400px]">
+                <div className="flex items-center ">
+                  <label className=" text-white font-medium">车牌号：</label>
+                  <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+                    {/* 推荐直接用 fieldsBefore/fieldsAfter，确保始终有值 */}
+                    {selectedTab === "before"
+                      ? fieldsBefore.plate
+                      : fieldsAfter.plate}
+                  </div>
+                </div>
                 {modalStatus === "preheating" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -1659,7 +1671,6 @@ const InspectionList = () => {
                     </button>
                   </>
                 )}
-
                 {modalStatus === "SelfInspectionCompleted" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -1741,7 +1752,6 @@ const InspectionList = () => {
                     </div>
                   </>
                 )}
-
                 {/* === 新增：设备数值查看与OBD选择 页面内显示 === */}
                 {deviceValueStep === "viewing" && (
                   <div className="flex flex-col items-center">
@@ -1990,7 +2000,6 @@ const InspectionList = () => {
                     </div>
                   </div>
                 )}
-
                 {modalStatus === "prepSafety" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -2129,7 +2138,6 @@ const InspectionList = () => {
                     </div>
                   </>
                 )}
-
                 {modalStatus === "afterLowIdleWaitClosePump" ? (
                   afterDetectionCountdown > 0 ? (
                     <div className="w-full flex flex-col items-center justify-center text-white p-8">
@@ -2402,7 +2410,6 @@ const InspectionList = () => {
                     </div>
                   )
                 ) : null}
-
                 {/* 高怠速检测面板 */}
                 {modalStatus === "highIdleThrottle" && (
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2445,7 +2452,6 @@ const InspectionList = () => {
                     </button>
                   </div>
                 )}
-
                 {/* 准备低怠速倒计时 */}
                 {modalStatus === "prepareLowIdle" && (
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2480,7 +2486,6 @@ const InspectionList = () => {
                     </button>
                   </div>
                 )}
-
                 {/* 低怠速检测面板 */}
                 {modalStatus === "releaseThrottleIdle" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center">
@@ -2539,7 +2544,6 @@ const InspectionList = () => {
                     </div>
                   </div>
                 )}
-
                 {/* 准备高怠速倒计时 */}
                 {modalStatus === "prepareHighIdle" && (
                   <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -2577,7 +2581,10 @@ const InspectionList = () => {
               </div>
             )}
             {/* 操作按钮 */}
-            <div className="flex flex-col space-y-4 w-[200px] ">
+            <div
+              className="flex flex-col space-y-4 w-[200px]"
+              style={{ display: startedDetection ? "none" : "flex" }}
+            >
               {!startedDetection && (
                 <>
                   <button
