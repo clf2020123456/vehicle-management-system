@@ -81,12 +81,31 @@ const AiDiagnosis = () => {
           { className: "p-6 flex flex-col max-h-[80vh] bg-transparent" },
           [
             React.createElement(
-              "h1",
+              "div",
               {
-                key: "title",
-                className: "text-xl font-bold mb-4 flex-shrink-0 text-white",
+                key: "header",
+                className: "flex items-center justify-center mb-4",
               },
-              "AI诊断结果"
+              [
+                React.createElement(
+                  "button",
+                  {
+                    key: "backBtn",
+                    onClick: () => window.history.back(),
+                    className:
+                      "text-white mr-4 px-3 py-1 rounded border border-white hover:bg-white hover:text-[#080532] transition duration-200",
+                  },
+                  "返回"
+                ),
+                React.createElement(
+                  "h1",
+                  {
+                    key: "title",
+                    className: "text-xl font-bold flex-shrink-0 text-white",
+                  },
+                  "车辆查询"
+                ),
+              ]
             ),
             React.createElement(
               "div",
