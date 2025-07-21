@@ -88,16 +88,6 @@ const AiDiagnosis = () => {
               },
               [
                 React.createElement(
-                  "button",
-                  {
-                    key: "backBtn",
-                    onClick: () => window.history.back(),
-                    className:
-                      "w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2",
-                  },
-                  "返回"
-                ),
-                React.createElement(
                   "h1",
                   {
                     key: "title",
@@ -324,6 +314,16 @@ const AiDiagnosis = () => {
                   ">"
                 ),
               ]
+            ),
+            React.createElement(
+              "button",
+              {
+                key: "backBtn",
+                onClick: () => window.history.back(),
+                className:
+                  "w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2",
+              },
+              "返回"
             ),
           ]
         )
