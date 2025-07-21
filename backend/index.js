@@ -1335,6 +1335,7 @@ const aiChatDiagnosisPdfSchema = new mongoose.Schema({
   },
   pdfContent: { type: Buffer, required: true }, // 存储PDF内容，改为二进制Buffer
   plate: { type: String },
+  energyType: { type: String }, // 新增燃油类型字段
   filename: { type: String },
   createdAt: { type: Date, default: Date.now },
 });
@@ -1369,11 +1370,23 @@ app.post("/api/ai-chat-diagnosis-pdf", async (req, res) => {
     // 将 PDF Buffer 写入文件
     await fs.writeFile(pdfPath, pdfBuffer);
 
+    // 查询对应车牌的燃油类型
+    let energyType = "";
+    if (plate) {
+      const repairRecord = await RepairLevel.findOne({
+        plate: plate.trim(),
+      }).sort({ createdAt: -1 });
+      if (repairRecord && repairRecord.energyType) {
+        energyType = repairRecord.energyType;
+      }
+    }
+
     // 保存到 MongoDB
     const newRecord = new AiChatDiagnosisPdf({
       userId,
       pdfContent: pdfBuffer,
       plate,
+      energyType,
       filename,
       createdAt: createdAt ? new Date(createdAt) : new Date(),
     });
