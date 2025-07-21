@@ -1476,7 +1476,7 @@ const InspectionList = () => {
                 : renderFields(fieldsAfter, "after")}
             </div>
             {startedDetection && (
-              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6 min-w-[400px]">
+              <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6 w-[80vw]">
                 <div className="flex items-center ">
                   <label className=" text-white font-medium">车牌号：</label>
                   <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
