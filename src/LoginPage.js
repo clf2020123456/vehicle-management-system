@@ -70,7 +70,13 @@ const LoginPage = () => {
       {/* 登陆框和图片容器 */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex w-[840px] max-w-full h-[600px] bg-[#0a0a3a] rounded-2xl shadow-lg overflow-hidden">
         {/* 左边图片div，占1/2 */}
-        <div className="w-1/2 bg-gray-700">{/* 这里未来放图片 */}</div>
+        <div className="w-1/2">
+          <img
+            src={require("./assets/background.png")}
+            alt="background"
+            className="w-full h-full object-cover"
+          />
+        </div>
         {/* 右边登陆框，占1/2 */}
         <div className="w-1/2 p-10 overflow-auto">
           <div className="mb-4 text-center text-lg font-semibold text-white">
