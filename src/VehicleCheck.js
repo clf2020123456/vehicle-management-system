@@ -318,6 +318,16 @@ const AiDiagnosis = () => {
             React.createElement(
               "button",
               {
+                key: "exportBtn",
+                onClick: () => console.log("导出按钮点击"),
+                className:
+                  "w-full bg-gradient-to-r from-yellow-400 to-yellow-600 text-white py-3 rounded-lg hover:brightness-110 transition duration-300 mt-2 mb-2",
+              },
+              "导出"
+            ),
+            React.createElement(
+              "button",
+              {
                 key: "backBtn",
                 onClick: () => window.history.back(),
                 className:
