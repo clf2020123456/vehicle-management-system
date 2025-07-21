@@ -60,118 +60,256 @@ const AiDiagnosis = () => {
     fetchPdfList();
   }, []);
 
-  return (
-    <div className="p-6 flex flex-col max-h-[80vh]">
-      <h1 className="text-xl font-bold mb-4 flex-shrink-0 text-[black] ">
-        AI诊断结果
-      </h1>
-
-      <div className="mb-4 flex justify-between flex-shrink-0 space-x-4">
-        <div>
-          <input
-            type="text"
-            placeholder="用户名"
-            value={usernameInput}
-            onChange={(e) => setUsernameInput(e.target.value)}
-            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
-          />
-        </div>
-        <div>
-          <input
-            type="text"
-            placeholder="车牌号"
-            value={plateInput}
-            onChange={(e) => setPlateInput(e.target.value)}
-            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
-          />
-        </div>
-        <div>
-          <input
-            type="text"
-            placeholder="车辆所在地"
-            value={locationInput}
-            onChange={(e) => setLocationInput(e.target.value)}
-            className="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
-          />
-        </div>
-        <button
-          onClick={() => {
-            setUsernameFilter(usernameInput);
-            setPlateFilter(plateInput);
-            setLocationFilter(locationInput);
-          }}
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-        >
-          查询
-        </button>
-        <button
-          onClick={fetchPdfList}
-          className="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
-        >
-          刷新
-        </button>
-      </div>
-
-      <div className="bg-white shadow rounded p-4 overflow-x-auto overflow-y-auto flex-grow">
-        <table className="w-full text-sm text-left text-gray-700">
-          <thead>
-            <tr className="bg-gray-100 text-gray-800 font-semibold">
-              <th className="p-2">序号</th>
-              <th className="p-2">用户名</th>
-              <th className="p-2">车牌号</th>
-              <th className="p-2">车辆所在地</th>
-              <th className="p-2">文件名</th>
-              <th className="p-2">创建时间</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredPdfList.length === 0 ? (
-              <tr>
-                <td colSpan="6" className="text-center py-4 text-gray-500">
-                  暂无数据
-                </td>
-              </tr>
-            ) : (
-              filteredPdfList.map((pdf, index) => (
-                <tr key={pdf._id} className="border-b">
-                  <td className="p-2">{index + 1}</td>
-                  <td className="p-2">{pdf.userId || "-"}</td>
-                  <td className="p-2">{pdf.plate || "-"}</td>
-                  <td className="p-2">{formatLocation(pdf)}</td>
-                  <td className="p-2">
-                    {pdf.filename ? (
-                      <a
-                        href={`/generated-pdfs/${pdf.filename}`}
-                        download={pdf.filename}
-                        className="text-blue-600 hover:underline"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {pdf.filename}
-                      </a>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-                  <td className="p-2">
-                    {new Date(pdf.createdAt).toLocaleString()}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 分页静态模拟 */}
-      <div className="flex justify-end mt-4 text-sm text-gray-500 space-x-2 flex-shrink-0">
-        <button className="px-2 border rounded">{"<"}</button>
-        <button className="px-3 border rounded bg-blue-100 text-blue-600">
-          1
-        </button>
-        <button className="px-2 border rounded">{">"}</button>
-      </div>
-    </div>
+  return React.createElement(
+    "div",
+    { className: "flex flex-col h-screen bg-[#080532] text-white" },
+    [
+      React.createElement("div", {
+        key: "topbg",
+        className:
+          "bg-gradient-to-b from-[#101040] to-[#080532] h-[40%] w-full",
+      }),
+      React.createElement(
+        "div",
+        {
+          key: "center",
+          className:
+            "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2",
+        },
+        React.createElement(
+          "div",
+          { className: "p-6 flex flex-col max-h-[80vh] bg-transparent" },
+          [
+            React.createElement(
+              "h1",
+              {
+                key: "title",
+                className: "text-xl font-bold mb-4 flex-shrink-0 text-white",
+              },
+              "AI诊断结果"
+            ),
+            React.createElement(
+              "div",
+              {
+                className: "mb-4 flex justify-between flex-shrink-0 space-x-4",
+              },
+              [
+                React.createElement("div", { key: "usernameInput" }, [
+                  React.createElement("input", {
+                    key: "input",
+                    type: "text",
+                    placeholder: "用户名",
+                    value: usernameInput,
+                    onChange: (e) => setUsernameInput(e.target.value),
+                    className:
+                      "border border-[#4c4cff] rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-[#4c4cff] transition duration-200 bg-transparent text-white",
+                  }),
+                ]),
+                React.createElement("div", { key: "plateInput" }, [
+                  React.createElement("input", {
+                    key: "input",
+                    type: "text",
+                    placeholder: "车牌号",
+                    value: plateInput,
+                    onChange: (e) => setPlateInput(e.target.value),
+                    className:
+                      "border border-[#4c4cff] rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-[#4c4cff] transition duration-200 bg-transparent text-white",
+                  }),
+                ]),
+                React.createElement("div", { key: "locationInput" }, [
+                  React.createElement("input", {
+                    key: "input",
+                    type: "text",
+                    placeholder: "车辆所在地",
+                    value: locationInput,
+                    onChange: (e) => setLocationInput(e.target.value),
+                    className:
+                      "border border-[#4c4cff] rounded px-3 py-2 w-48 focus:outline-none focus:ring-2 focus:ring-[#4c4cff] transition duration-200 bg-transparent text-white",
+                  }),
+                ]),
+                React.createElement(
+                  "button",
+                  {
+                    key: "searchBtn",
+                    onClick: () => {
+                      setUsernameFilter(usernameInput);
+                      setPlateFilter(plateInput);
+                      setLocationFilter(locationInput);
+                    },
+                    className:
+                      "bg-gradient-to-r from-[#4c4cff] to-[#4c4cff] text-white px-4 py-2 rounded hover:brightness-110",
+                  },
+                  "查询"
+                ),
+                React.createElement(
+                  "button",
+                  {
+                    key: "refreshBtn",
+                    onClick: fetchPdfList,
+                    className:
+                      "bg-gradient-to-r from-[#6b7280] to-[#6b7280] text-white px-4 py-2 rounded hover:brightness-110",
+                  },
+                  "刷新"
+                ),
+              ]
+            ),
+            React.createElement(
+              "div",
+              {
+                className:
+                  "shadow rounded p-4 overflow-x-auto overflow-y-auto flex-grow",
+              },
+              [
+                React.createElement(
+                  "table",
+                  { className: "w-full text-sm text-left text-white" },
+                  [
+                    React.createElement(
+                      "thead",
+                      {},
+                      React.createElement(
+                        "tr",
+                        { className: "bg-[#4c4cff] font-semibold" },
+                        [
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "序号"
+                          ),
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "用户名"
+                          ),
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "车牌号"
+                          ),
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "车辆所在地"
+                          ),
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "文件名"
+                          ),
+                          React.createElement(
+                            "th",
+                            { className: "p-2" },
+                            "创建时间"
+                          ),
+                        ]
+                      )
+                    ),
+                    React.createElement(
+                      "tbody",
+                      {},
+                      filteredPdfList.length === 0
+                        ? React.createElement(
+                            "tr",
+                            {},
+                            React.createElement(
+                              "td",
+                              {
+                                colSpan: 6,
+                                className: "text-center py-4 text-gray-400",
+                              },
+                              "暂无数据"
+                            )
+                          )
+                        : filteredPdfList.map((pdf, index) =>
+                            React.createElement(
+                              "tr",
+                              {
+                                key: pdf._id,
+                                className: "border-b border-[#4c4cff]",
+                              },
+                              [
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  index + 1
+                                ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  pdf.userId || "-"
+                                ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  pdf.plate || "-"
+                                ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  formatLocation(pdf)
+                                ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  pdf.filename
+                                    ? React.createElement(
+                                        "a",
+                                        {
+                                          href: `/generated-pdfs/${pdf.filename}`,
+                                          download: pdf.filename,
+                                          className:
+                                            "text-[#4c4cff] hover:underline",
+                                          target: "_blank",
+                                          rel: "noreferrer",
+                                        },
+                                        pdf.filename
+                                      )
+                                    : "-"
+                                ),
+                                React.createElement(
+                                  "td",
+                                  { className: "p-2" },
+                                  new Date(pdf.createdAt).toLocaleString()
+                                ),
+                              ]
+                            )
+                          )
+                    ),
+                  ]
+                ),
+              ]
+            ),
+            React.createElement(
+              "div",
+              {
+                className:
+                  "flex justify-end mt-4 text-sm text-gray-400 space-x-2 flex-shrink-0",
+              },
+              [
+                React.createElement(
+                  "button",
+                  { className: "px-2 border border-[#4c4cff] rounded" },
+                  "<"
+                ),
+                React.createElement(
+                  "button",
+                  {
+                    className:
+                      "px-3 border border-[#4c4cff] rounded bg-[#4c4cff] text-white",
+                  },
+                  "1"
+                ),
+                React.createElement(
+                  "button",
+                  { className: "px-2 border border-[#4c4cff] rounded" },
+                  ">"
+                ),
+              ]
+            ),
+          ]
+        )
+      ),
+    ]
   );
 };
 
