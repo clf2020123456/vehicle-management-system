@@ -17,7 +17,7 @@
 #include <signal.h>
 #include <math.h>
 
-#define DEFAULT_PORT "/dev/cu.wchusbserial31140"  // 默认端口，可通过命令行参数覆盖
+#define DEFAULT_PORT "/dev/cu.wchusbserial31240"  // 默认端口，可通过命令行参数覆盖
 #define BAUD_RATE B9600                        // 9600 bps 没问题
 #define READ_TIMEOUT_SEC 1
 
