@@ -1418,7 +1418,7 @@ app.get("/api/ai-chat-diagnosis-pdfs-with-location", async (req, res) => {
     // 查询所有AI诊断PDF记录
     const pdfs = await AiChatDiagnosisPdf.find(
       {},
-      "userId plate filename createdAt"
+      "userId plate energyType filename createdAt"
     ).sort({ createdAt: -1 });
 
     // 获取所有车牌号
@@ -1441,7 +1441,7 @@ app.get("/api/ai-chat-diagnosis-pdfs-with-location", async (req, res) => {
       };
     });
 
-    // 合并车辆所在地和燃油类型到pdf数据
+    // 合并车辆所在地和燃油类型到pdf数据，优先使用pdfs中的energyType
     const dataWithLocation = pdfs.map((pdf) => {
       const info = plateInfoMap[pdf.plate] || {
         province: "",
@@ -1454,7 +1454,7 @@ app.get("/api/ai-chat-diagnosis-pdfs-with-location", async (req, res) => {
         province: info.province,
         city: info.city,
         district: info.district,
-        energyType: info.energyType,
+        energyType: pdf.energyType || info.energyType,
       };
     });
 
