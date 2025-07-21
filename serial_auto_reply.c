@@ -1,12 +1,8 @@
 /* serial_auto_reply.c  —— macOS/Linux 监听串口并自动应答
+ * 支持命令行参数指定串口端口
  *
- * 规则（按需求修改）：
- *   RX 0x14 -> TX 0x48   （前 100 次发送 0x48，第 101 次及之后发送 0x57）
- *   RX 0x0E -> TX 0x06
- *   RX 0x01 -> TX 0x06
- *   RX 0x03 -> TX 19 字节动态帧（06 + 8×int16 + 2B 校验）
- *
- * 串口配置：9600 bps, 8 data bits, no parity, 1 stop
+ * 用法举例：gcc -o serial_auto_reply serial_auto_reply.c
+ *         sudo ./serial_auto_reply /dev/cu.wchusbserial31230
  */
 
 #include <stdio.h>
@@ -21,7 +17,7 @@
 #include <signal.h>
 #include <math.h>
 
-#define PORT_NAME "/dev/cu.wchusbserial31140"  // ← 改成实际端口
+#define DEFAULT_PORT "/dev/cu.wchusbserial31140"  // 默认端口，可通过命令行参数覆盖
 #define BAUD_RATE B9600                        // 9600 bps 没问题
 #define READ_TIMEOUT_SEC 1
 
@@ -62,7 +58,7 @@ static uint16_t checksum16(const uint16_t *word) {
 
 static void build_reply03(uint8_t frame[FRAME_LEN]) {
     int16_t raw[FIELD_CNT];
-    int16_t val = 10; // 所有字段都为1000
+    int16_t val = 10; // 所有字段都为10
     for (int i = 0; i < FIELD_CNT; ++i) {
         raw[i] = val;
     }
@@ -101,11 +97,15 @@ static int configure_port(int fd) {
     return 0;
 }
 
-int main(void) {
+int main(int argc, char *argv[]) {
+    const char* port_name = DEFAULT_PORT;
+    if (argc >= 2) {
+        port_name = argv[1];
+    }
     signal(SIGINT, intHandler);
     srand((unsigned)time(NULL));
-    printf("[INFO] Opening %s ...\n", PORT_NAME);
-    int fd = open(PORT_NAME, O_RDWR | O_NOCTTY | O_SYNC);
+    printf("[INFO] Opening %s ...\n", port_name);
+    int fd = open(port_name, O_RDWR | O_NOCTTY | O_SYNC);
     if (fd < 0) {
         perror("[ERR] Cannot open port");
         return 1;
@@ -114,7 +114,7 @@ int main(void) {
         close(fd);
         return 1;
     }
-    printf("[INFO] Listening on %s @9600 8N1, Ctrl+C to quit.\n", PORT_NAME);
+    printf("[INFO] Listening on %s @9600 8N1, Ctrl+C to quit.\n", port_name);
     while (keep_running) {
         uint8_t rx;
         ssize_t nRead = read(fd, &rx, 1);
