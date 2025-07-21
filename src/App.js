@@ -69,19 +69,19 @@ function MobileScreenTip() {
     "div",
     {
       className:
-        "fixed inset-0 flex items-center justify-center bg-white z-50 p-4 font-sans",
+        "fixed inset-0 flex items-center justify-center  z-50 p-4 font-sans bg-[#080532]",
     },
     React.createElement(
       "div",
-      { className: "text-center max-w-xs mx-auto" },
+      { className: "text-center max-w-xs mx-auto " },
       React.createElement(
         "p",
-        { className: "text-2xl font-extrabold mb-4 text-gray-800" },
+        { className: "text-2xl font-extrabold mb-4 text-white" },
         "请使用台式电脑或者笔记本打开"
       ),
       React.createElement(
         "p",
-        { className: "text-base text-gray-600" },
+        { className: "text-base text-white" },
         "本系统不支持手机屏幕访问"
       )
     )
