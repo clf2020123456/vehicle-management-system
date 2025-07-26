@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import InspectionDetailModal from "./components/InspectionDetailModal"; // 确保路径正确
-import axios from "axios";
 import API_BASE from "./env/apiBase";
 
 const Inspection = () => {
@@ -10,6 +9,8 @@ const Inspection = () => {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
+
+
 
   const fetchData = async (plate = "", pageNum = 1) => {
     try {
