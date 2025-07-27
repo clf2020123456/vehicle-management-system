@@ -1333,12 +1333,6 @@ const InspectionList = () => {
 
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
-      <div className="flex items-center">
-        <label className="w-24 text-white font-medium">车牌号：</label>
-        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-          {fields.plate}
-        </div>
-      </div>
       {!startedDetection && (
         <>
           <div className="flex items-center">
@@ -1477,13 +1471,32 @@ const InspectionList = () => {
             </div>
             {startedDetection && (
               <div className="bg-[#101040] min-h-[300px] rounded-xl border border-[#4c4cff] p-6 mx-auto  text-white z-[10] flex flex-col items-center justify-center space-y-6 w-[80vw]">
-                <div className="flex items-center ">
-                  <label className=" text-white font-medium">车牌号：</label>
-                  <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
-                    {/* 推荐直接用 fieldsBefore/fieldsAfter，确保始终有值 */}
-                    {selectedTab === "before"
-                      ? fieldsBefore.plate
-                      : fieldsAfter.plate}
+                <div className="flex flex-col">
+                  <div className="flex items-center ">
+                    <label className=" text-white font-medium">车牌号：</label>
+                    <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+                      {/* 推荐直接用 fieldsBefore/fieldsAfter，确保始终有值 */}
+                      {selectedTab === "before"
+                        ? fieldsBefore.plate
+                        : fieldsAfter.plate}
+                    </div>
+                  </div>
+                  <div className="flex space-x-2 mt-2 justify-center">
+                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                      开泵
+                    </span>
+                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                      自检
+                    </span>
+                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                      高怠速检测
+                    </span>
+                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                      低怠速检测
+                    </span>
+                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                      完成
+                    </span>
                   </div>
                 </div>
                 {modalStatus === "preheating" && (
