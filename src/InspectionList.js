@@ -1726,8 +1726,8 @@ const InspectionList = () => {
 
                     {/* 操作按钮 */}
                     <div className="flex justify-center mt-6">
-                      {/* 合格才显示调零 */}
-                      {isSelfCheckQualified() && (
+                      {/* 不合格才显示调零 */}
+                      {!isSelfCheckQualified() && (
                         <button
                           onClick={handleDeviceZeroing}
                           className="mr-4 px-6 py-2 bg-gradient-to-br from-orange-400 to-yellow-500 text-white rounded hover:brightness-110 transition"
