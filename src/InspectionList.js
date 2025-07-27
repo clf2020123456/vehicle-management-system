@@ -1489,55 +1489,117 @@ const InspectionList = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2 mt-2 justify-center">
-                    <span
-                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "pumpOpening" ||
-                        modalStatus === "pumpOpenConfirm"
-                          ? "bg-blue-800 ring-2 ring-blue-400"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      开泵
-                    </span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "SelfInspection" ||
-                        modalStatus === "SelfInspectionCompleted"
-                          ? "bg-blue-800 ring-2 ring-blue-400"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      自检
-                    </span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "prepareHighIdle" ||
-                        modalStatus === "highIdleThrottle"
-                          ? "bg-blue-800 ring-2 ring-blue-400"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      高怠速检测
-                    </span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "prepareLowIdle" ||
-                        modalStatus === "releaseThrottleIdle"
-                          ? "bg-blue-800 ring-2 ring-blue-400"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      低怠速检测
-                    </span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "afterLowIdleWaitClosePump"
-                          ? "bg-blue-800 ring-2 ring-blue-400"
-                          : "bg-blue-600"
-                      }`}
-                    >
-                      完成
-                    </span>
+                    {(selectedTab === "before"
+                      ? fieldsBefore.energy
+                      : fieldsAfter.energy) === "柴油车" ? (
+                      <>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            ["dieselPreCheck"].includes(modalStatus)
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          开始
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            ["dieselStandardComplete"].includes(modalStatus)
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          校准
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            ["preheating", "preheatDone"].includes(modalStatus)
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          测量
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            ["afterLowIdleWaitClosePump"].includes(modalStatus)
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          完成
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            modalStatus === "pumpOpening" || modalStatus === "pumpOpenConfirm"
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          开泵
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            modalStatus === "SelfInspection" ||
+            modalStatus === "SelfInspectionCompleted"
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          自检
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            modalStatus === "prepareHighIdle" ||
+            modalStatus === "highIdleThrottle"
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          高怠速检测
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            modalStatus === "prepareLowIdle" ||
+            modalStatus === "releaseThrottleIdle"
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          低怠速检测
+                        </span>
+                        <span
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
+          ${
+            modalStatus === "afterLowIdleWaitClosePump"
+              ? "bg-blue-800 ring-2 ring-blue-400"
+              : "bg-blue-600"
+          }
+        `}
+                        >
+                          完成
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
                 {modalStatus === "preheating" && (
