@@ -1803,7 +1803,7 @@ const InspectionList = () => {
                         onClick={resetAll}
                         className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
                       >
-                        重新检测
+                        返回
                       </button>
                     </div>
                   </>
