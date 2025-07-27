@@ -1489,7 +1489,13 @@ const InspectionList = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2 mt-2 justify-center">
-                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                    <span
+                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
+                        modalStatus === "pumpOpening"
+                          ? "bg-blue-800 ring-2 ring-blue-400"
+                          : "bg-blue-600"
+                      }`}
+                    >
                       开泵
                     </span>
                     <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
