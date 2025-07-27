@@ -1789,14 +1789,16 @@ const InspectionList = () => {
                           调零
                         </button>
                       )}
-                      <button
-                        onClick={() =>
-                          setModalStatus("insertSamplingGunConfirm")
-                        }
-                        className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                      >
-                        下一步
-                      </button>
+                      {isSelfCheckQualified() && (
+                        <button
+                          onClick={() =>
+                            setModalStatus("insertSamplingGunConfirm")
+                          }
+                          className="mr-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        >
+                          下一步
+                        </button>
+                      )}
                       <button
                         onClick={resetAll}
                         className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-110 transition"
