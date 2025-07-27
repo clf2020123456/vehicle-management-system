@@ -2630,6 +2630,26 @@ const InspectionList = () => {
                     </button>
                   </div>
                 )}
+                {modalStatus === "dieselPreCheck" && (
+                  <div className="flex flex-col items-center justify-center space-y-4 text-center p-6">
+                    <h3 className="text-xl font-bold mb-4 text-white">
+                      检测准备
+                    </h3>
+                    <div className="whitespace-pre-line text-white text-base leading-relaxed">
+                      一. 确得车辆处于热状态{"\n"}二. 将取样枪放置于清洁环境中
+                    </div>
+                    <button
+                      onClick={() => {
+                        setModalStatus("normal");
+                        setShowModal(false);
+                        handleDieselStartDetection();
+                      }}
+                      className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                    >
+                      校准
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             {/* 操作按钮 */}
@@ -2696,7 +2716,8 @@ const InspectionList = () => {
                                 if (prev <= 1) {
                                   clearInterval(countdownInterval);
                                   setCountdown(0);
-                                  handleDieselStartDetection();
+                                  setModalStatus("dieselPreCheck");
+                                  setShowModal(true);
                                   return 0;
                                 }
                                 return prev - 1;
