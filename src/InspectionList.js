@@ -2720,13 +2720,31 @@ const InspectionList = () => {
                     </div>
                     <button
                       onClick={() => {
-                        setModalStatus("normal");
-                        setShowModal(false);
-                        handleDieselStartDetection();
+                        setModalStatus("dieselMeasurementComplete");
                       }}
                       className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                     >
                       测量
+                    </button>
+                  </div>
+                )}
+                {modalStatus === "dieselMeasurementComplete" && (
+                  <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
+                    <h3 className="text-2xl font-bold text-white">检测完成</h3>
+                    <button
+                      onClick={() => {
+                        resetAll();
+                        setModalStatus("dieselPreCheck");
+                      }}
+                      className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-125 transition"
+                    >
+                      重新检测
+                    </button>
+                    <button
+                      onClick={handleSubmitDiagnosis}
+                      className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                    >
+                      AI诊断
                     </button>
                   </div>
                 )}
