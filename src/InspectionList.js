@@ -1333,6 +1333,13 @@ const InspectionList = () => {
 
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
+      <div className="flex items-center">
+        <label className="w-24 text-white font-medium">车牌号：</label>
+        <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+          {fields.plate}
+        </div>
+      </div>
+
       {!startedDetection && (
         <>
           <div className="flex items-center">
@@ -2028,11 +2035,7 @@ const InspectionList = () => {
                     <div className="flex justify-center space-x-4">
                       <button
                         onClick={() => {
-                          setModalStatus("preheat");
-                          setCountdown(10);
-                          setTimeout(() => {
-                            setModalStatus("pumpOpening");
-                          }, 10000);
+                          setModalStatus("pumpOpening");
                         }}
                         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                       >
