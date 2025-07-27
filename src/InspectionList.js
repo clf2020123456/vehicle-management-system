@@ -2808,19 +2808,8 @@ const InspectionList = () => {
                             setModalStatus("prepSafety");
                             setCurrentStep(0);
                           } else if (energy === "柴油车") {
-                            setCountdown(3);
-                            const countdownInterval = setInterval(() => {
-                              setCountdown((prev) => {
-                                if (prev <= 1) {
-                                  clearInterval(countdownInterval);
-                                  setCountdown(0);
-                                  setModalStatus("dieselPreCheck");
-                                  setShowModal(true);
-                                  return 0;
-                                }
-                                return prev - 1;
-                              });
-                            }, 1000);
+                            setModalStatus("dieselPreCheck");
+                            setShowModal(true);
                           } else {
                             setShowModal(true);
                             setCurrentStep(0);
