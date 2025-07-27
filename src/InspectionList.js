@@ -1501,14 +1501,22 @@ const InspectionList = () => {
                     </span>
                     <span
                       className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "SelfInspection"
+                        modalStatus === "SelfInspection" ||
+                        modalStatus === "SelfInspectionCompleted"
                           ? "bg-blue-800 ring-2 ring-blue-400"
                           : "bg-blue-600"
                       }`}
                     >
                       自检
                     </span>
-                    <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
+                    <span
+                      className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
+                        modalStatus === "prepareHighIdle" ||
+                        modalStatus === "highIdleThrottle"
+                          ? "bg-blue-800 ring-2 ring-blue-400"
+                          : "bg-blue-600"
+                      }`}
+                    >
                       高怠速检测
                     </span>
                     <span className="px-3 py-1 bg-blue-600 rounded-full text-white text-sm cursor-default select-none">
