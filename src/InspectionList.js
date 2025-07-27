@@ -1491,7 +1491,8 @@ const InspectionList = () => {
                   <div className="flex space-x-2 mt-2 justify-center">
                     <span
                       className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
-                        modalStatus === "pumpOpening"
+                        modalStatus === "pumpOpening" ||
+                        modalStatus === "pumpOpenConfirm"
                           ? "bg-blue-800 ring-2 ring-blue-400"
                           : "bg-blue-600"
                       }`}
