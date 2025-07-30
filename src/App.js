@@ -202,6 +202,14 @@ function App() {
       React.createElement(Route, {
         path: "vehicle-check",
         element: React.createElement(VehicleCheck),
+      }),
+      React.createElement(Route, {
+        path: "diesel-ai-diagnosis",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(
+            require("./DieselAIDiagnosisReport").default
+          ),
+        }),
       })
     )
   );

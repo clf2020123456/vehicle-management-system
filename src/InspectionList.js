@@ -2806,7 +2806,7 @@ const InspectionList = () => {
                       onClick={handleSubmitDiagnosis}
                       className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                     >
-                      AI诊断
+                      柴油车AI诊断
                     </button>
                   </div>
                 )}
