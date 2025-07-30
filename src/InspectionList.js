@@ -1524,6 +1524,10 @@ const InspectionList = () => {
                       </label>
                     </div>
                   </div>
+                  <div className="flex mt-2 space-x-6 text-white font-medium">
+                    <div>烟度检测</div>
+                    <div>氮氧物检测</div>
+                  </div>
                   <div className="flex space-x-2 mt-2 justify-center">
                     {(selectedTab === "before"
                       ? fieldsBefore.energy
