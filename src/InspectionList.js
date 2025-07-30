@@ -1637,12 +1637,13 @@ const InspectionList = () => {
                       </>
                     )}
                   </div>
-                  {modalStatus !== "dieselStandardComplete" && (
-                    <div className="flex mt-4 space-x-6 text-white font-medium">
-                      <div>烟度检测</div>
-                      <div>氮氧物检测</div>
-                    </div>
-                  )}
+                  {modalStatus !== "dieselStandardComplete" &&
+                    modalStatus !== "dieselMeasurementComplete" && (
+                      <div className="flex mt-4 space-x-6 text-white font-medium">
+                        <div>烟度检测</div>
+                        <div>氮氧物检测</div>
+                      </div>
+                    )}
                 </div>
                 {modalStatus === "preheating" && (
                   <>
