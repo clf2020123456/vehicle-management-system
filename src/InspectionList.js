@@ -2772,7 +2772,7 @@ const InspectionList = () => {
                 )}
                 {modalStatus === "dieselMeasurementComplete" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
-                    <h3 className="text-2xl font-bold text-white">检测完成</h3>
+                    <h3 className="text-2xl font-bold text-white">实时数值</h3>
 
                     <button
                       onClick={() => {
