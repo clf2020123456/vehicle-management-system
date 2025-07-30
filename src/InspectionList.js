@@ -1527,13 +1527,7 @@ const InspectionList = () => {
                           测量
                         </span>
                         <span
-                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none
-          ${
-            ["afterLowIdleWaitClosePump"].includes(modalStatus)
-              ? "bg-blue-800 ring-2 ring-blue-400"
-              : "bg-blue-600"
-          }
-        `}
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none bg-blue-800 ring-2 ring-blue-400`}
                         >
                           完成
                         </span>
@@ -2731,6 +2725,7 @@ const InspectionList = () => {
                 {modalStatus === "dieselMeasurementComplete" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
                     <h3 className="text-2xl font-bold text-white">检测完成</h3>
+
                     <button
                       onClick={() => {
                         resetAll();
