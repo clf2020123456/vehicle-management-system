@@ -1488,7 +1488,7 @@ const InspectionList = () => {
                         : fieldsAfter.plate}
                     </div>
                     <div className="ml-4 text-white font-medium">
-                      能源美型:{" "}
+                      能源类型:{" "}
                       {selectedTab === "before"
                         ? fieldsBefore.energy
                         : fieldsAfter.energy}
