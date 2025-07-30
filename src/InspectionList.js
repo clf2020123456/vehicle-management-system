@@ -1487,6 +1487,12 @@ const InspectionList = () => {
                         ? fieldsBefore.plate
                         : fieldsAfter.plate}
                     </div>
+                    <div className="ml-4 text-white font-medium">
+                      能源美型:{" "}
+                      {selectedTab === "before"
+                        ? fieldsBefore.energy
+                        : fieldsAfter.energy}
+                    </div>
                   </div>
                   <div className="flex space-x-2 mt-2 justify-center">
                     {(selectedTab === "before"
