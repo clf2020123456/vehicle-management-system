@@ -1398,7 +1398,10 @@ const InspectionList = () => {
         <div className="   rounded-2xl p-10  max-h-[80vh] overflow-y-auto text-white">
           <h2 className="text-center text-2xl font-bold mb-8">AI检测诊断</h2>
           {/* 选择车牌，改为输入框+下拉提示 */}
-          <div className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto">
+          <div
+            className="mb-6 flex flex-col items-center justify-center relative w-72 mx-auto"
+            style={{ display: startedDetection ? "none" : "flex" }}
+          >
             <label
               className="text-white text-base font-medium mb-1 self-center text-center w-full"
               htmlFor="plate-input"
@@ -1443,7 +1446,10 @@ const InspectionList = () => {
             )}
           </div>
           {/* tab 切换 */}
-          <div className="flex justify-center mb-6">
+          <div
+            className="flex justify-center mb-6"
+            style={{ display: startedDetection ? "none" : "flex" }}
+          >
             <button
               className={`px-6 py-2 rounded-t-lg font-semibold text-base ${
                 selectedTab === "before"
