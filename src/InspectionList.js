@@ -2755,7 +2755,7 @@ const InspectionList = () => {
                       校准完成
                     </h3>
                     <div className="whitespace-pre-line text-white text-base leading-relaxed">
-                      将取样枪插入
+                      将取样枪插入排气管
                     </div>
                     <button
                       onClick={() => {
