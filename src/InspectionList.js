@@ -1567,7 +1567,12 @@ const InspectionList = () => {
                           测量
                         </span>
                         <span
-                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none bg-blue-800 ring-2 ring-blue-400`}
+                          className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
+                            modalStatus === "dieselMeasurementComplete" ||
+                            modalStatus === "afterLowIdleWaitClosePump"
+                              ? "bg-blue-800 ring-2 ring-blue-400"
+                              : "bg-blue-600"
+                          }`}
                         >
                           完成
                         </span>
