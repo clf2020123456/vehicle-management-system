@@ -1372,7 +1372,7 @@ const InspectionList = () => {
               {fields.mileage}
             </div>
           </div>
-          <div className="flex items-center">
+          <div className="flex items-center space-x-4">
             <label className="w-24 text-white font-medium">能源类型：</label>
             <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
               {fields.energy}
@@ -1481,7 +1481,7 @@ const InspectionList = () => {
                 <div className="flex flex-col">
                   <div className="flex items-center ">
                     <label className=" text-white font-medium">车牌号：</label>
-                    <div className="w-64 px-4 py-2 rounded-lg bg-transparent text-white select-none">
+                    <div className=" px-4 py-2 rounded-lg bg-transparent text-white select-none">
                       {/* 推荐直接用 fieldsBefore/fieldsAfter，确保始终有值 */}
                       {selectedTab === "before"
                         ? fieldsBefore.plate
@@ -1492,6 +1492,30 @@ const InspectionList = () => {
                       {selectedTab === "before"
                         ? fieldsBefore.energy
                         : fieldsAfter.energy}
+                    </div>
+                    <div className="ml-4 text-white font-medium">
+                      <label className="text-white font-medium cursor-pointer">
+                        <input
+                          type="radio"
+                          name="treatmentStatus"
+                          value="治理前"
+                          checked={selectedTab === "before"}
+                          onChange={() => {}}
+                          className="mr-1"
+                        />
+                        治理前
+                      </label>
+                      <label className="text-white font-medium cursor-pointer">
+                        <input
+                          type="radio"
+                          name="treatmentStatus"
+                          value="治理后"
+                          checked={selectedTab === "after"}
+                          onChange={() => {}}
+                          className="mr-1"
+                        />
+                        治理后
+                      </label>
                     </div>
                   </div>
                   <div className="flex space-x-2 mt-2 justify-center">
