@@ -2759,9 +2759,10 @@ const InspectionList = () => {
                     <div className="flex space-x-4 justify-center mt-6">
                       <button
                         onClick={() => {
+                          resetAll();
                           navigate("/inspection-list");
                         }}
-                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                        className="px-6 py-2 bg-blue-500 text-white rounded hover:bg-gray-600 transition duration-300"
                       >
                         返回
                       </button>
