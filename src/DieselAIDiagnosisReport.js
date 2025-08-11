@@ -185,7 +185,16 @@ const DieselAIDiagnosisReport = () => {
           <p className="text-blue-200">{aiDiagnosis || "无诊断结果"}</p>
         </section>
 
-        <div className="text-center">
+        <div className="text-center flex justify-center space-x-4">
+          <button
+            onClick={() => {
+              // 这里可以添加生成报告单的逻辑
+              alert("生成报告单功能待实现");
+            }}
+            className="px-8 py-3 bg-gradient-to-r from-green-500 via-green-600 to-green-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
+          >
+            生成报告单
+          </button>
           <button
             onClick={() => navigate(-1)}
             className="px-8 py-3 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
