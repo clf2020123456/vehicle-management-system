@@ -2813,13 +2813,19 @@ const InspectionList = () => {
                     <div className="whitespace-pre-line text-white text-base leading-relaxed">
                       将取样枪插入排气管
                     </div>
+                    {/* 新增倒计时显示 */}
+                    <div className="text-6xl font-bold text-blue-400">
+                      {dieselCompleteCountdown > 0
+                        ? dieselCompleteCountdown
+                        : null}
+                    </div>
                     <button
                       onClick={() => {
                         setModalStatus("dieselMeasurementComplete");
                       }}
                       className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                     >
-                      测量
+                      烟度测量
                     </button>
                   </div>
                 )}
