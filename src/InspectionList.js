@@ -2768,13 +2768,13 @@ const InspectionList = () => {
                       </button>
                       <button
                         onClick={async () => {
-                          setModalStatus("dieselStandardComplete");
                           if (serialPort) {
                             try {
                               const writer = serialPort.writable.getWriter();
                               await writer.write(new Uint8Array([0xa1, 0x5f]));
                               writer.releaseLock();
                               console.log("已发送 A1 5F 到串口设备");
+                              setModalStatus("dieselStandardComplete");
                             } catch (error) {
                               console.error("发送 A1 5F 失败:", error);
                             }
@@ -2788,6 +2788,7 @@ const InspectionList = () => {
                               await writer.write(new Uint8Array([0xa1, 0x5f]));
                               writer.releaseLock();
                               console.log("已发送 A1 5F 到新选择的串口设备");
+                              setModalStatus("dieselStandardComplete");
                             } catch (error) {
                               alert("串口未连接，无法发送校准命令");
                               console.error(
