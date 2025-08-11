@@ -2948,30 +2948,36 @@ const InspectionList = () => {
                   >
                     OBD检测
                   </button>
-                  <button
-                    onClick={async () => {
-                      if (!selectedPlate) {
-                        alert("请选择车牌号后再开始检测");
-                        return;
-                      }
-                      alert("烟度检测功能尚未实现");
-                    }}
-                    className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                  >
-                    烟度检测
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if (!selectedPlate) {
-                        alert("请选择车牌号后再开始检测");
-                        return;
-                      }
-                      alert("氮氧检测功能尚未实现");
-                    }}
-                    className="flex flex-col items-center justify-center bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                  >
-                    氮氧检测
-                  </button>
+                  {(selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy) === "柴油车" && (
+                    <>
+                      <button
+                        onClick={async () => {
+                          if (!selectedPlate) {
+                            alert("请选择车牌号后再开始检测");
+                            return;
+                          }
+                          alert("烟度检测功能尚未实现");
+                        }}
+                        className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
+                      >
+                        烟度检测
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!selectedPlate) {
+                            alert("请选择车牌号后再开始检测");
+                            return;
+                          }
+                          alert("氮氧检测功能尚未实现");
+                        }}
+                        className="flex flex-col items-center justify-center bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
+                      >
+                        氮氧检测
+                      </button>
+                    </>
+                  )}
                 </>
               )}
 
