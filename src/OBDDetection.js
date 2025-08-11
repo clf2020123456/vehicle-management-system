@@ -1,6 +1,24 @@
-import React from "react";
-
+import React, { useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import html2canvas from "html2canvas";
 export default function OBDForm() {
+  const navigate = useNavigate();
+  const captureRef = useRef(null); // 点击保存时截图并下载
+  const handleSave = async () => {
+    if (captureRef.current) {
+      const canvas = await html2canvas(captureRef.current, {
+        scale: 2, // 提高清晰度
+        backgroundColor: null, // 保留透明背景
+        useCORS: true, // 允许跨域图片
+      });
+
+      const image = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = `OBD检测表单_${Date.now()}.png`;
+      link.click();
+    }
+  };
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-8 py-6"
@@ -15,7 +33,25 @@ export default function OBDForm() {
         `,
       }}
     >
+      <h2
+        className="text-3xl font-bold mb-8 text-center"
+        style={{
+          background:
+            "linear-gradient(135deg, #ffffff 0%, #3b82f6 25%, #8b5cf6 50%, #ec4899 75%, #ffffff 100%)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          backgroundClip: "text",
+          backgroundSize: "200% 200%",
+          animation: "gradientShift 3s ease-in-out infinite",
+          textShadow:
+            "0 0 30px rgba(59, 130, 246, 0.8), 0 0 60px rgba(59, 130, 246, 0.4)",
+          letterSpacing: "1px",
+        }}
+      >
+        OBD检测表单
+      </h2>
       <div
+        ref={captureRef}
         className="w-full max-w-6xl p-8 rounded-2xl"
         style={{
           background: `
@@ -31,24 +67,6 @@ export default function OBDForm() {
           border: "1px solid rgba(59, 130, 246, 0.2)",
         }}
       >
-        <h2
-          className="text-3xl font-bold mb-8 text-center"
-          style={{
-            background:
-              "linear-gradient(135deg, #ffffff 0%, #3b82f6 25%, #8b5cf6 50%, #ec4899 75%, #ffffff 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-            backgroundSize: "200% 200%",
-            animation: "gradientShift 3s ease-in-out infinite",
-            textShadow:
-              "0 0 30px rgba(59, 130, 246, 0.8), 0 0 60px rgba(59, 130, 246, 0.4)",
-            letterSpacing: "1px",
-          }}
-        >
-          OBD检测表单
-        </h2>
-
         <div className="grid grid-cols-2 gap-6">
           {/* 左侧 - 汽油车 */}
           <div
@@ -371,98 +389,98 @@ export default function OBDForm() {
             </div>
           </div>
         </div>
-
-        {/* 底部按钮 */}
-        <div className="flex justify-center mt-8 space-x-8">
-          <button
-            className="w-32 py-3 rounded-2xl font-bold text-lg text-white transition-all duration-400 relative overflow-hidden group"
-            style={{
-              background: `
-                linear-gradient(135deg,
-                  rgba(59, 130, 246, 0.95) 0%,
-                  rgba(37, 99, 235, 1) 25%,
-                  rgba(29, 78, 216, 1) 50%,
-                  rgba(37, 99, 235, 1) 75%,
-                  rgba(59, 130, 246, 0.95) 100%)
-              `,
-              boxShadow: `
-                0 15px 40px rgba(59, 130, 246, 0.5),
-                0 0 0 2px rgba(100, 116, 139, 0.4),
-                inset 0 2px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                0 0 50px rgba(59, 130, 246, 0.3)
-              `,
-              textShadow:
-                "0 2px 4px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.3)",
-              letterSpacing: "1px",
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.transform = "translateY(-2px) scale(1.02)";
-              e.target.style.boxShadow = `
-                0 20px 50px rgba(59, 130, 246, 0.6),
-                0 0 60px rgba(59, 130, 246, 0.4),
-                0 0 0 1px rgba(59, 130, 246, 0.5)
-              `;
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.transform = "translateY(0) scale(1)";
-              e.target.style.boxShadow = `
-                0 15px 40px rgba(59, 130, 246, 0.5),
-                0 0 0 2px rgba(100, 116, 139, 0.4),
-                inset 0 2px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                0 0 50px rgba(59, 130, 246, 0.3)
-              `;
-            }}
-          >
-            返回
-          </button>
-          <button
-            className="w-32 py-3 rounded-2xl font-bold text-lg text-white transition-all duration-400 relative overflow-hidden group"
-            style={{
-              background: `
-                linear-gradient(135deg,
-                  rgba(59, 130, 246, 0.95) 0%,
-                  rgba(37, 99, 235, 1) 25%,
-                  rgba(29, 78, 216, 1) 50%,
-                  rgba(37, 99, 235, 1) 75%,
-                  rgba(59, 130, 246, 0.95) 100%)
-              `,
-              boxShadow: `
-                0 15px 40px rgba(59, 130, 246, 0.5),
-                0 0 0 2px rgba(100, 116, 139, 0.4),
-                inset 0 2px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                0 0 50px rgba(59, 130, 246, 0.3)
-              `,
-              textShadow:
-                "0 2px 4px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.3)",
-              letterSpacing: "1px",
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.transform = "translateY(-2px) scale(1.02)";
-              e.target.style.boxShadow = `
-                0 20px 50px rgba(59, 130, 246, 0.6),
-                0 0 60px rgba(59, 130, 246, 0.4),
-                0 0 0 1px rgba(59, 130, 246, 0.5)
-              `;
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.transform = "translateY(0) scale(1)";
-              e.target.style.boxShadow = `
-                0 15px 40px rgba(59, 130, 246, 0.5),
-                0 0 0 2px rgba(100, 116, 139, 0.4),
-                inset 0 2px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-                0 0 50px rgba(59, 130, 246, 0.3)
-              `;
-            }}
-          >
-            保存
-          </button>
-        </div>
       </div>
-
+      {/* 底部按钮 */}
+      <div className="flex justify-center mt-8 space-x-8">
+        <button
+          className="w-32 py-3 rounded-2xl font-bold text-lg text-white transition-all duration-400 relative overflow-hidden group"
+          style={{
+            background: `
+                linear-gradient(135deg,
+                  rgba(59, 130, 246, 0.95) 0%,
+                  rgba(37, 99, 235, 1) 25%,
+                  rgba(29, 78, 216, 1) 50%,
+                  rgba(37, 99, 235, 1) 75%,
+                  rgba(59, 130, 246, 0.95) 100%)
+              `,
+            boxShadow: `
+                0 15px 40px rgba(59, 130, 246, 0.5),
+                0 0 0 2px rgba(100, 116, 139, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                0 0 50px rgba(59, 130, 246, 0.3)
+              `,
+            textShadow:
+              "0 2px 4px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.3)",
+            letterSpacing: "1px",
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = "translateY(-2px) scale(1.02)";
+            e.target.style.boxShadow = `
+                0 20px 50px rgba(59, 130, 246, 0.6),
+                0 0 60px rgba(59, 130, 246, 0.4),
+                0 0 0 1px rgba(59, 130, 246, 0.5)
+              `;
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = "translateY(0) scale(1)";
+            e.target.style.boxShadow = `
+                0 15px 40px rgba(59, 130, 246, 0.5),
+                0 0 0 2px rgba(100, 116, 139, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                0 0 50px rgba(59, 130, 246, 0.3)
+              `;
+          }}
+          onClick={() => navigate("/inspection-list")}
+        >
+          返回
+        </button>
+        <button
+          className="w-32 py-3 rounded-2xl font-bold text-lg text-white transition-all duration-400 relative overflow-hidden group"
+          style={{
+            background: `
+                linear-gradient(135deg,
+                  rgba(59, 130, 246, 0.95) 0%,
+                  rgba(37, 99, 235, 1) 25%,
+                  rgba(29, 78, 216, 1) 50%,
+                  rgba(37, 99, 235, 1) 75%,
+                  rgba(59, 130, 246, 0.95) 100%)
+              `,
+            boxShadow: `
+                0 15px 40px rgba(59, 130, 246, 0.5),
+                0 0 0 2px rgba(100, 116, 139, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                0 0 50px rgba(59, 130, 246, 0.3)
+              `,
+            textShadow:
+              "0 2px 4px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.3)",
+            letterSpacing: "1px",
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = "translateY(-2px) scale(1.02)";
+            e.target.style.boxShadow = `
+                0 20px 50px rgba(59, 130, 246, 0.6),
+                0 0 60px rgba(59, 130, 246, 0.4),
+                0 0 0 1px rgba(59, 130, 246, 0.5)
+              `;
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = "translateY(0) scale(1)";
+            e.target.style.boxShadow = `
+                0 15px 40px rgba(59, 130, 246, 0.5),
+                0 0 0 2px rgba(100, 116, 139, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                0 0 50px rgba(59, 130, 246, 0.3)
+              `;
+          }}
+          onClick={handleSave}
+        >
+          保存
+        </button>
+      </div>
       {/* 添加CSS动画样式 */}
       <style jsx>{`
         @keyframes gradientShift {
