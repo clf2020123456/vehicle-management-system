@@ -39,6 +39,9 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 新增：保存上一个modalStatus
+  const [previousModalStatus, setPreviousModalStatus] = useState(null);
+
   // 新增：dieselStandardComplete倒计时状态
   const [dieselCompleteCountdown, setDieselCompleteCountdown] = useState(15);
 
@@ -588,6 +591,16 @@ const InspectionList = () => {
 
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
+
+  // 监听modalStatus变化，保存上一个状态
+  useEffect(() => {
+    setPreviousModalStatus((prev) => {
+      if (modalStatus !== prev) {
+        return modalStatus;
+      }
+      return prev;
+    });
+  }, [modalStatus]);
 
   // 新增：dieselStandardComplete倒计时逻辑
   useEffect(() => {
@@ -2931,15 +2944,26 @@ const InspectionList = () => {
                       <div>_</div>
                     </div>
 
-                    <button
-                      onClick={() => {
-                        resetAll();
-                        setModalStatus("dieselPreCheck");
-                      }}
-                      className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-125 transition"
-                    >
-                      重新检测
-                    </button>
+                    <div className="flex space-x-4">
+                      <button
+                        onClick={() => {
+                          setModalStatus("dieselStandardComplete");
+                        }}
+                        className="px-6 py-2 bg-gradient-to-br from-gray-400 to-gray-600 text-white rounded hover:brightness-125 transition"
+                      >
+                        返回
+                      </button>
+                      <button
+                        onClick={() => {
+                          resetAll();
+                          setModalStatus("dieselPreCheck");
+                        }}
+                        className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-125 transition"
+                      >
+                        重新检测
+                      </button>
+                    </div>
+
                     <button
                       onClick={() => {
                         if (!selectedPlate) {
