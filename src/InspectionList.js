@@ -3099,8 +3099,7 @@ const InspectionList = () => {
                         alert("请选择车牌号后再开始检测");
                         return;
                       }
-                      // 这里可以添加“OBD检测”按钮的逻辑
-                      alert("OBD检测功能尚未实现");
+                      navigate("/obd-detection");
                     }}
                     className="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFCB52] to-[#FFB200] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                   >
@@ -3130,7 +3129,9 @@ const InspectionList = () => {
                             alert("请选择车牌号后再开始检测");
                             return;
                           }
-                          alert("氮氧检测功能尚未实现");
+                          setStartedDetection(true);
+                          setModalStatus("dieselPreCheck");
+                          setShowModal(true);
                         }}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                       >

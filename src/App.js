@@ -25,7 +25,7 @@ import RepairLevelRegister from "./RepairLevelRegister";
 import UserHomePagePersonal from "./user-home/UserHomePagePersonal";
 import UserHomePageEnterprise from "./user-home/UserHomePageEnterprise";
 import VehicleCheck from "./VehicleCheck";
-
+import OBDDetection from "./OBDDetection";
 function isAuthenticated() {
   // 这里简单示例，实际项目中应根据认证状态判断
   const token = localStorage.getItem("token");
@@ -209,6 +209,12 @@ function App() {
           element: React.createElement(
             require("./DieselAIDiagnosisReport").default
           ),
+        }),
+      }),
+      React.createElement(Route, {
+        path: "obd-detection",
+        element: React.createElement(PrivateRoute, {
+          element: React.createElement(OBDDetection),
         }),
       })
     )
