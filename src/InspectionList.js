@@ -39,6 +39,9 @@ const InspectionList = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
+  // 新增：dieselStandardComplete倒计时状态
+  const [dieselCompleteCountdown, setDieselCompleteCountdown] = useState(15);
+
   const [selfInspectData, setSelfInspectData] = useState({
     CO: "--",
     HC: "--",
@@ -2841,14 +2844,25 @@ const InspectionList = () => {
                         ? dieselCompleteCountdown
                         : null}
                     </div>
-                    <button
-                      onClick={() => {
-                        setModalStatus("dieselMeasurementComplete");
-                      }}
-                      className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                    >
-                      烟度测量
-                    </button>
+                    <div className="flex space-x-4">
+                      {" "}
+                      <button
+                        onClick={() => {
+                          setModalStatus("dieselPreCheck");
+                        }}
+                        className="mt-6 px-6 py-2 bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded hover:bg-gray-800 transition duration-300"
+                      >
+                        返回
+                      </button>
+                      <button
+                        onClick={() => {
+                          setModalStatus("dieselMeasurementComplete");
+                        }}
+                        className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                      >
+                        烟度测量
+                      </button>
+                    </div>
                   </div>
                 )}
                 {modalStatus === "dieselMeasurementComplete" && (
