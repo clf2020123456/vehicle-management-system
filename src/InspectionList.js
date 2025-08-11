@@ -611,6 +611,31 @@ const InspectionList = () => {
     }
   }, [modalStatus, dieselCompleteCountdown]);
 
+  // 新增：dieselMeasurementComplete倒计时状态
+  const [dieselMeasurementCountdown, setDieselMeasurementCountdown] =
+    useState(3);
+
+  // 新增：dieselMeasurementComplete倒计时逻辑
+  useEffect(() => {
+    if (
+      modalStatus === "dieselMeasurementComplete" &&
+      dieselMeasurementCountdown > 0
+    ) {
+      const timer = setInterval(() => {
+        setDieselMeasurementCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    } else if (modalStatus !== "dieselMeasurementComplete") {
+      setDieselMeasurementCountdown(3);
+    }
+  }, [modalStatus, dieselMeasurementCountdown]);
+
   useEffect(() => {
     // 只要进入倒计时为0且在等待关泵阶段，自动发一次
     if (
@@ -2855,7 +2880,19 @@ const InspectionList = () => {
                         返回
                       </button>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
+                          if (serialPort) {
+                            try {
+                              const writer = serialPort.writable.getWriter();
+                              await writer.write(new Uint8Array([0xa8, 0x58]));
+                              writer.releaseLock();
+                              console.log("已发送 A8 58 到串口设备");
+                            } catch (error) {
+                              console.error("发送 A8 58 失败:", error);
+                            }
+                          } else {
+                            console.warn("串口未打开，无法发送 A8 58");
+                          }
                           setModalStatus("dieselMeasurementComplete");
                         }}
                         className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
@@ -2867,7 +2904,14 @@ const InspectionList = () => {
                 )}
                 {modalStatus === "dieselMeasurementComplete" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
-                    <h3 className="text-2xl font-bold text-white">实时数值</h3>
+                    <h3 className="text-2xl font-bold text-white">
+                      油门踩到底
+                    </h3>
+                    <div className="text-6xl font-bold text-blue-400">
+                      {dieselMeasurementCountdown > 0
+                        ? dieselMeasurementCountdown
+                        : null}
+                    </div>
                     {/* 新增2列3行文案 */}
                     <div className="grid grid-cols-3 gap-8 mt-4 text-white text-left w-full max-w-md">
                       <div className="font-semibold text-lg"></div>
