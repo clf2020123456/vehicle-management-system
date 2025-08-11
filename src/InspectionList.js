@@ -586,6 +586,28 @@ const InspectionList = () => {
   // 新增：下一页 modal 显示控制
   const [showNextPageModal, setShowNextPageModal] = useState(false);
 
+  // 新增：dieselStandardComplete倒计时逻辑
+  useEffect(() => {
+    if (
+      modalStatus === "dieselStandardComplete" &&
+      dieselCompleteCountdown > 0
+    ) {
+      const timer = setInterval(() => {
+        setDieselCompleteCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    } else if (modalStatus !== "dieselStandardComplete") {
+      // 重置倒计时
+      setDieselCompleteCountdown(15);
+    }
+  }, [modalStatus, dieselCompleteCountdown]);
+
   useEffect(() => {
     // 只要进入倒计时为0且在等待关泵阶段，自动发一次
     if (
