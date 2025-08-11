@@ -1392,6 +1392,15 @@ const InspectionList = () => {
     </div>
   );
 
+  useEffect(() => {
+    console.log(
+      "当前 startedDetection:",
+      startedDetection,
+      "selectedTab:",
+      selectedTab
+    );
+  }, [startedDetection, selectedTab]);
+
   return (
     <div className="flex flex-col h-screen bg-[#080532] text-white">
       {/* 顶部背景 */}
@@ -1678,11 +1687,12 @@ const InspectionList = () => {
                     <div className="flex justify-center">
                       <button
                         onClick={() => {
-                          setModalStatus("normal");
+                          resetAll();
+                          navigate("/inspection-list");
                         }}
-                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
                       >
-                        取消
+                        返回
                       </button>
                     </div>
                   </>
@@ -2746,14 +2756,24 @@ const InspectionList = () => {
                     <div className="whitespace-pre-line text-white text-base leading-relaxed">
                       一. 确得车辆处于热状态{"\n"}二. 将取样枪放置于清洁环境中
                     </div>
-                    <button
-                      onClick={() => {
-                        setModalStatus("dieselStandardComplete");
-                      }}
-                      className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                    >
-                      校准
-                    </button>
+                    <div className="flex space-x-4 justify-center mt-6">
+                      <button
+                        onClick={() => {
+                          navigate("/inspection-list");
+                        }}
+                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                      >
+                        返回
+                      </button>
+                      <button
+                        onClick={() => {
+                          setModalStatus("dieselStandardComplete");
+                        }}
+                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                      >
+                        校准
+                      </button>
+                    </div>
                   </div>
                 )}
                 {modalStatus === "dieselStandardComplete" && (
@@ -2958,7 +2978,9 @@ const InspectionList = () => {
                             alert("请选择车牌号后再开始检测");
                             return;
                           }
+                          setStartedDetection(true);
                           setModalStatus("dieselPreCheck");
+                          setShowModal(true);
                         }}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                       >
