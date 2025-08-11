@@ -2962,32 +2962,31 @@ const InspectionList = () => {
                       >
                         重新检测
                       </button>
+                      <button
+                        onClick={() => {
+                          if (!selectedPlate) {
+                            alert("请选择车牌号后再开始检测");
+                            return;
+                          }
+                          // 组装传递给新页面的诊断数据
+                          const reportData = {
+                            obdResult: "合格/不合格", // 这里可根据实际数据替换
+                            exhaustResult: "合格/不合格", // 这里可根据实际数据替换
+                            highSmokeValue: highInputs.CO || "--",
+                            highSmokeLimit: "<=0.8",
+                            noxValue: highInputs.NO || "--",
+                            noxLimit: "<=1200",
+                            aiDiagnosis: result || "无诊断结果",
+                          };
+                          navigate("/diesel-ai-diagnosis", {
+                            state: { reportData },
+                          });
+                        }}
+                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                      >
+                        柴油车AI诊断
+                      </button>
                     </div>
-
-                    <button
-                      onClick={() => {
-                        if (!selectedPlate) {
-                          alert("请选择车牌号后再开始检测");
-                          return;
-                        }
-                        // 组装传递给新页面的诊断数据
-                        const reportData = {
-                          obdResult: "合格/不合格", // 这里可根据实际数据替换
-                          exhaustResult: "合格/不合格", // 这里可根据实际数据替换
-                          highSmokeValue: highInputs.CO || "--",
-                          highSmokeLimit: "<=0.8",
-                          noxValue: highInputs.NO || "--",
-                          noxLimit: "<=1200",
-                          aiDiagnosis: result || "无诊断结果",
-                        };
-                        navigate("/diesel-ai-diagnosis", {
-                          state: { reportData },
-                        });
-                      }}
-                      className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                    >
-                      柴油车AI诊断
-                    </button>
                   </div>
                 )}
               </div>
