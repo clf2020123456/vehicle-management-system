@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import html2canvas from "html2canvas";
 
 const DieselAIDiagnosisReport = () => {
   const location = useLocation();
   const navigate = useNavigate();
-
+  // 截图目标：绑定到报告容器
+  const captureRef = useRef(null);
   // 新增状态管理
   const [selectedTab, setSelectedTab] = useState("before");
   const [modalStatus, setModalStatus] = useState("normal");
@@ -63,11 +65,48 @@ const DieselAIDiagnosisReport = () => {
     noxLimit,
     aiDiagnosis,
   } = reportData;
+  // 点击“生成报告单”——截图并下载
+  const handleGenerateReport = async () => {
+    const node = captureRef.current;
+    if (!node) return;
 
+    // 可选：暂停动画，避免动态渐变导致截图拖影
+    const prevAnimation = node.style.animationPlayState;
+    node.style.animationPlayState = "paused";
+
+    // 确保截图完整尺寸
+    const canvas = await html2canvas(node, {
+      scale: 2, // 高清
+      backgroundColor: null, // 保留透明
+      useCORS: true, // 跨域图片
+      logging: false,
+      windowWidth: node.scrollWidth,
+      windowHeight: node.scrollHeight,
+    });
+
+    node.style.animationPlayState = prevAnimation || "";
+
+    // 用 toBlob 更省内存
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const plate =
+        (selectedTab === "before" ? fieldsBefore.plate : fieldsAfter.plate) ||
+        "未命名";
+      a.download = `柴油车AI诊断报告_${plate}_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, "image/png");
+  };
   return (
     <>
       <div
-        className="max-w-3xl mx-auto p-8 rounded-2xl shadow-lg text-white"
+        ref={captureRef}
+        className=" mx-auto   p-8 rounded-2xl shadow-lg text-white"
         style={{
           background:
             "linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.7) 50%, rgba(15, 23, 42, 0.9) 100%)",
@@ -184,24 +223,20 @@ const DieselAIDiagnosisReport = () => {
           <h3 className="font-semibold mb-3">AI诊断结果</h3>
           <p className="text-blue-200">{aiDiagnosis || "无诊断结果"}</p>
         </section>
-
-        <div className="text-center flex justify-center space-x-4">
-          <button
-            onClick={() => {
-              // 这里可以添加生成报告单的逻辑
-              alert("生成报告单功能待实现");
-            }}
-            className="px-8 py-3 bg-gradient-to-r from-green-500 via-green-600 to-green-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
-          >
-            生成报告单
-          </button>
-          <button
-            onClick={() => navigate(-1)}
-            className="px-8 py-3 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
-          >
-            返回
-          </button>
-        </div>
+      </div>
+      <div className="text-center flex justify-center space-x-4 mt-10">
+        <button
+          onClick={handleGenerateReport}
+          className="px-8 py-3 bg-gradient-to-r from-green-500 via-green-600 to-green-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
+        >
+          生成报告单
+        </button>
+        <button
+          onClick={() => navigate(-1)}
+          className="px-8 py-3 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105"
+        >
+          返回
+        </button>
       </div>
     </>
   );
