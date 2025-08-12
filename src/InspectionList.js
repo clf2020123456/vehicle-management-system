@@ -2998,101 +2998,107 @@ const InspectionList = () => {
             >
               {!startedDetection && (
                 <>
-                  <button
-                    onClick={async () => {
-                      if (!selectedPlate) {
-                        alert("请选择车牌号后再开始检测");
-                        return;
-                      }
-                      setStartedDetection(true);
-                      try {
-                        // 设置开始检测状态为true
-
-                        // 如果已有打开的串口，先关闭并释放资源
-                        if (serialPort) {
-                          try {
-                            await releaseReader();
-                            await releaseWriter();
-                            await serialPort.close();
-                            console.log("已关闭之前打开的串口");
-                          } catch (closeError) {
-                            console.warn("关闭之前串口失败:", closeError);
-                          }
-                          setSerialPort(null);
+                  {(selectedTab === "before"
+                    ? fieldsBefore.energy
+                    : fieldsAfter.energy) !== "柴油车" && (
+                    <button
+                      onClick={async () => {
+                        if (!selectedPlate) {
+                          alert("请选择车牌号后再开始检测");
+                          return;
                         }
+                        setStartedDetection(true);
+                        try {
+                          // 设置开始检测状态为true
 
-                        // 请求用户选择串口
-                        const port = await navigator.serial.requestPort();
-                        // 打开串口，设置波特率等参数
-                        await port.open({ baudRate: 9600 });
-                        console.log("串口已打开:", port);
-                        setSerialPort(port); // 新增：保存串口对象，供后续读取使用
-                        // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
+                          // 如果已有打开的串口，先关闭并释放资源
+                          if (serialPort) {
+                            try {
+                              await releaseReader();
+                              await releaseWriter();
+                              await serialPort.close();
+                              console.log("已关闭之前打开的串口");
+                            } catch (closeError) {
+                              console.warn("关闭之前串口失败:", closeError);
+                            }
+                            setSerialPort(null);
+                          }
 
-                        const energy =
-                          selectedTab === "before"
-                            ? fieldsBefore.energy
-                            : fieldsAfter.energy;
-                        if (
-                          energy === "柴油车" ||
-                          energy === "汽油车" ||
-                          energy === "天然气车"
-                        ) {
-                          if (energy === "汽油车") {
-                            // 汽油车发送数据 02 到串口
-                            //     const writer = port.writable.getWriter();
-                            //     const data = new Uint8Array([0x02]);
-                            //     await writer.write(data);
-                            //     writer.releaseLock();
+                          // 请求用户选择串口
+                          const port = await navigator.serial.requestPort();
+                          // 打开串口，设置波特率等参数
+                          await port.open({ baudRate: 9600 });
+                          console.log("串口已打开:", port);
+                          setSerialPort(port); // 新增：保存串口对象，供后续读取使用
+                          // 这里可以添加后续的 TCP 通讯逻辑，示例先打印串口信息
 
-                            setShowModal(true);
-                            setModalStatus("prepSafety");
-                            setCurrentStep(0);
-                          } else if (energy === "柴油车") {
-                            setModalStatus("dieselPreCheck");
-                            setShowModal(true);
+                          const energy =
+                            selectedTab === "before"
+                              ? fieldsBefore.energy
+                              : fieldsAfter.energy;
+                          if (
+                            energy === "柴油车" ||
+                            energy === "汽油车" ||
+                            energy === "天然气车"
+                          ) {
+                            if (energy === "汽油车") {
+                              // 汽油车发送数据 02 到串口
+                              //     const writer = port.writable.getWriter();
+                              //     const data = new Uint8Array([0x02]);
+                              //     await writer.write(data);
+                              //     writer.releaseLock();
+
+                              setShowModal(true);
+                              setModalStatus("prepSafety");
+                              setCurrentStep(0);
+                            } else if (energy === "柴油车") {
+                              setModalStatus("dieselPreCheck");
+                              setShowModal(true);
+                            } else {
+                              setShowModal(true);
+                              setCurrentStep(0);
+                            }
                           } else {
-                            setShowModal(true);
-                            setCurrentStep(0);
+                            // 其他能源类型可在此扩展
                           }
-                        } else {
-                          // 其他能源类型可在此扩展
-                        }
-                      } catch (error) {
-                        console.error("串口选择或打开失败:", error);
-                        const errorMessage = error?.message || "未知错误";
-                        let userMessage = "串口选择或打开失败。";
+                        } catch (error) {
+                          console.error("串口选择或打开失败:", error);
+                          const errorMessage = error?.message || "未知错误";
+                          let userMessage = "串口选择或打开失败。";
 
-                        if (errorMessage.includes("NotFoundError")) {
-                          userMessage +=
-                            " 未检测到串口设备，请确认设备已连接。";
-                        } else if (errorMessage.includes("SecurityError")) {
-                          userMessage +=
-                            " 权限被拒绝，请允许浏览器访问串口设备。";
-                        } else if (errorMessage.includes("NetworkError")) {
-                          userMessage +=
-                            " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
-                        } else if (errorMessage.includes("InvalidStateError")) {
-                          userMessage += " 串口设备状态无效，可能已被占用。";
-                        } else if (
-                          errorMessage.includes(
-                            "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
-                          )
-                        ) {
-                          userMessage +=
-                            " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
-                        } else {
-                          userMessage += ` 错误信息：${errorMessage}`;
-                        }
+                          if (errorMessage.includes("NotFoundError")) {
+                            userMessage +=
+                              " 未检测到串口设备，请确认设备已连接。";
+                          } else if (errorMessage.includes("SecurityError")) {
+                            userMessage +=
+                              " 权限被拒绝，请允许浏览器访问串口设备。";
+                          } else if (errorMessage.includes("NetworkError")) {
+                            userMessage +=
+                              " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                          } else if (
+                            errorMessage.includes("InvalidStateError")
+                          ) {
+                            userMessage += " 串口设备状态无效，可能已被占用。";
+                          } else if (
+                            errorMessage.includes(
+                              "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                            )
+                          ) {
+                            userMessage +=
+                              " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
+                          } else {
+                            userMessage += ` 错误信息：${errorMessage}`;
+                          }
 
-                        alert(userMessage);
-                        resetAll();
-                      }
-                    }}
-                    className="flex flex-col items-center justify-center bg-gradient-to-br from-[#3ED4F3] to-[#38A4F3] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                  >
-                    尾气检测
-                  </button>
+                          alert(userMessage);
+                          resetAll();
+                        }
+                      }}
+                      className="flex flex-col items-center justify-center bg-gradient-to-br from-[#3ED4F3] to-[#38A4F3] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
+                    >
+                      尾气检测
+                    </button>
+                  )}
                   <button
                     onClick={async () => {
                       if (!selectedPlate) {
