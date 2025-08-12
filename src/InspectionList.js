@@ -633,27 +633,47 @@ const InspectionList = () => {
   // 新增：dieselMeasurementComplete倒计时状态
   const [dieselMeasurementCountdown, setDieselMeasurementCountdown] =
     useState(3);
+  // 新增：检测完成提示
+  const [dieselMeasurementDone, setDieselMeasurementDone] = useState(false);
 
-  // 新增：dieselMeasurementComplete倒计时逻辑
+  // 新增：dieselMeasurementComplete倒计时逻辑（支持两阶段切换和完成提示）
   useEffect(() => {
-    if (
-      modalStatus === "dieselMeasurementComplete" &&
-      dieselMeasurementCountdown > 0
-    ) {
-      const timer = setInterval(() => {
-        setDieselMeasurementCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    } else if (modalStatus !== "dieselMeasurementComplete") {
+    if (modalStatus === "dieselMeasurementComplete") {
+      if (dieselMeasurementDone) return; // 已完成则不再倒计时
+      if (dieselMeasurementCountdown > 0) {
+        const timer = setInterval(() => {
+          setDieselMeasurementCountdown((prev) => {
+            if (prev <= 1) {
+              clearInterval(timer);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      } else {
+        // 当前阶段倒计时结束
+        if (isThrottleDownPhase) {
+          // 从“油门踩到底”切到“松开油门”
+          setIsThrottleDownPhase(false);
+          setDieselMeasurementCountdown(3);
+        } else {
+          // “松开油门”倒计时结束，显示检测完成
+          setDieselMeasurementDone(true);
+        }
+      }
+    } else {
+      // 离开该页面时重置
       setDieselMeasurementCountdown(3);
+      setIsThrottleDownPhase(true);
+      setDieselMeasurementDone(false);
     }
-  }, [modalStatus, dieselMeasurementCountdown]);
+  }, [
+    modalStatus,
+    dieselMeasurementCountdown,
+    isThrottleDownPhase,
+    dieselMeasurementDone,
+  ]);
 
   useEffect(() => {
     // 只要进入倒计时为0且在等待关泵阶段，自动发一次
@@ -2898,81 +2918,144 @@ const InspectionList = () => {
                       >
                         返回
                       </button>
-                      <button
-                        onClick={async () => {
-                          if (serialPort) {
-                            try {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa8, 0x58]));
-                              writer.releaseLock();
-                              console.log("已发送 A8 58 到串口设备");
+                      {detectionType === "nox" ? (
+                        <button
+                          onClick={async () => {
+                            if (serialPort) {
+                              try {
+                                const writer = serialPort.writable.getWriter();
+                                await writer.write(
+                                  new Uint8Array([0xa8, 0x58])
+                                );
+                                writer.releaseLock();
+                                console.log("已发送 A8 58 到串口设备");
 
-                              // 监听返回 A8 58
-                              const reader = serialPort.readable.getReader();
-                              let gotResponse = false;
-                              const timeoutId = setTimeout(() => {
-                                if (!gotResponse) {
-                                  console.warn("监听超时：未收到 A8 58 返回");
-                                  reader.releaseLock();
-                                }
-                              }, 5000);
+                                // 监听返回 A8 58
+                                const reader = serialPort.readable.getReader();
+                                let gotResponse = false;
+                                const timeoutId = setTimeout(() => {
+                                  if (!gotResponse) {
+                                    console.warn("监听超时：未收到 A8 58 返回");
+                                    reader.releaseLock();
+                                  }
+                                }, 5000);
 
-                              while (!gotResponse) {
-                                const { value, done } = await reader.read();
-                                if (done) break;
-                                if (value && value.length > 1) {
-                                  for (let i = 0; i < value.length - 1; i++) {
-                                    if (
-                                      value[i] === 0xa8 &&
-                                      value[i + 1] === 0x58
-                                    ) {
-                                      gotResponse = true;
-                                      clearTimeout(timeoutId);
-                                      console.log("收到 A8 58 返回");
-                                      break;
+                                while (!gotResponse) {
+                                  const { value, done } = await reader.read();
+                                  if (done) break;
+                                  if (value && value.length > 1) {
+                                    for (let i = 0; i < value.length - 1; i++) {
+                                      if (
+                                        value[i] === 0xa8 &&
+                                        value[i + 1] === 0x58
+                                      ) {
+                                        gotResponse = true;
+                                        clearTimeout(timeoutId);
+                                        console.log("收到 A8 58 返回");
+                                        break;
+                                      }
                                     }
                                   }
                                 }
+                                reader.releaseLock();
+                              } catch (error) {
+                                console.error("发送或监听 A8 58 失败:", error);
                               }
-                              reader.releaseLock();
-                            } catch (error) {
-                              console.error("发送或监听 A8 58 失败:", error);
+                            } else {
+                              console.warn("串口未打开，无法发送 A8 58");
                             }
-                          } else {
-                            console.warn("串口未打开，无法发送 A8 58");
-                          }
-                          setModalStatus("dieselMeasurementComplete");
-                        }}
-                        className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                      >
-                        烟度测量
-                      </button>
+                            setModalStatus("dieselMeasurementComplete");
+                          }}
+                          className="mt-6 px-6 py-2 bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white rounded hover:bg-white transition duration-300"
+                        >
+                          氮氧检测
+                        </button>
+                      ) : (
+                        <button
+                          onClick={async () => {
+                            if (serialPort) {
+                              try {
+                                const writer = serialPort.writable.getWriter();
+                                await writer.write(
+                                  new Uint8Array([0xa8, 0x58])
+                                );
+                                writer.releaseLock();
+                                console.log("已发送 A8 58 到串口设备");
+
+                                // 监听返回 A8 58
+                                const reader = serialPort.readable.getReader();
+                                let gotResponse = false;
+                                const timeoutId = setTimeout(() => {
+                                  if (!gotResponse) {
+                                    console.warn("监听超时：未收到 A8 58 返回");
+                                    reader.releaseLock();
+                                  }
+                                }, 5000);
+
+                                while (!gotResponse) {
+                                  const { value, done } = await reader.read();
+                                  if (done) break;
+                                  if (value && value.length > 1) {
+                                    for (let i = 0; i < value.length - 1; i++) {
+                                      if (
+                                        value[i] === 0xa8 &&
+                                        value[i + 1] === 0x58
+                                      ) {
+                                        gotResponse = true;
+                                        clearTimeout(timeoutId);
+                                        console.log("收到 A8 58 返回");
+                                        break;
+                                      }
+                                    }
+                                  }
+                                }
+                                reader.releaseLock();
+                              } catch (error) {
+                                console.error("发送或监听 A8 58 失败:", error);
+                              }
+                            } else {
+                              console.warn("串口未打开，无法发送 A8 58");
+                            }
+                            setModalStatus("dieselMeasurementComplete");
+                          }}
+                          className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                        >
+                          烟度测量
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
                 {modalStatus === "dieselMeasurementComplete" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
                     <h3 className="text-2xl font-bold text-white">
-                      {isThrottleDownPhase ? "油门踩到底" : "松开油门"}
+                      {dieselMeasurementDone
+                        ? "检测完成:请拔出取样枪"
+                        : isThrottleDownPhase
+                        ? "油门踩到底"
+                        : "松开油门"}
                     </h3>
-                    <div className="text-6xl font-bold text-blue-400">
-                      {dieselMeasurementCountdown > 0
-                        ? dieselMeasurementCountdown
-                        : null}
-                    </div>
+                    {!dieselMeasurementDone && (
+                      <div className="text-6xl font-bold text-blue-400">
+                        {dieselMeasurementCountdown > 0
+                          ? dieselMeasurementCountdown
+                          : null}
+                      </div>
+                    )}
                     {/* 新增2列3行文案 */}
                     {detectionType === "smoke" && (
                       <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
                         <div className="font-semibold text-lg"></div>
                         <div className="font-semibold text-lg">烟度检测</div>
-
                         <div className="font-semibold">第一次取值</div>
-                        <div>_</div>
-
+                        <div>{smokeKValues[0] ?? "_"}</div>
                         <div className="font-semibold">第二次取值</div>
-                        <div>_</div>
-
+                        <div>{smokeKValues[1] ?? "_"}</div>
                         <div className="font-semibold">第三次取值</div>
+                        <div>{smokeKValues[2] ?? "_"}</div>{" "}
+                        <div className="font-semibold">检测结果</div>
+                        <div>合格/不合格</div>
+                        <div className="font-semibold">检测限值</div>
                         <div>_</div>
                       </div>
                     )}
@@ -2988,6 +3071,10 @@ const InspectionList = () => {
                         <div>_</div>
 
                         <div className="font-semibold">第三次取值</div>
+                        <div>_</div>
+                        <div className="font-semibold">检测结果</div>
+                        <div>合格/不合格</div>
+                        <div className="font-semibold">检测限值</div>
                         <div>_</div>
                       </div>
                     )}
