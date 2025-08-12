@@ -60,6 +60,9 @@ const InspectionList = () => {
   // 新增：是否处于“油门踩到底”阶段，true为踩到底，false为松开油门
   const [isThrottleDownPhase, setIsThrottleDownPhase] = useState(true);
 
+  // 新增：柴油车烟度检测三次取值
+  const [smokeKValues, setSmokeKValues] = useState([null, null, null]);
+
   const handleDeviceZeroing = async () => {
     if (serialPort) {
       try {
@@ -3048,11 +3051,11 @@ const InspectionList = () => {
                         <div className="font-semibold text-lg"></div>
                         <div className="font-semibold text-lg">烟度检测</div>
                         <div className="font-semibold">第一次取值</div>
-                        <div>{smokeKValues[0] ?? "_"}</div>
+                        <div>{smokeKValues?.[0] ?? "_"}</div>
                         <div className="font-semibold">第二次取值</div>
-                        <div>{smokeKValues[1] ?? "_"}</div>
+                        <div>{smokeKValues?.[1] ?? "_"}</div>
                         <div className="font-semibold">第三次取值</div>
-                        <div>{smokeKValues[2] ?? "_"}</div>{" "}
+                        <div>{smokeKValues?.[2] ?? "_"}</div>{" "}
                         <div className="font-semibold">检测结果</div>
                         <div>合格/不合格</div>
                         <div className="font-semibold">检测限值</div>
