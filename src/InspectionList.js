@@ -1636,7 +1636,7 @@ const InspectionList = () => {
           }
         `}
                         >
-                          测量
+                          烟度测量
                         </span>
                         <span
                           className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
@@ -1646,7 +1646,7 @@ const InspectionList = () => {
                               : "bg-blue-600"
                           }`}
                         >
-                          完成
+                          AI诊断
                         </span>
                       </>
                     ) : (
