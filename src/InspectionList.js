@@ -54,6 +54,12 @@ const InspectionList = () => {
     λ: "--",
   });
 
+  // 新增：检测类型状态，"smoke"或"nox"
+  const [detectionType, setDetectionType] = useState(null);
+
+  // 新增：是否处于“油门踩到底”阶段，true为踩到底，false为松开油门
+  const [isThrottleDownPhase, setIsThrottleDownPhase] = useState(true);
+
   const handleDeviceZeroing = async () => {
     if (serialPort) {
       try {
@@ -2947,7 +2953,7 @@ const InspectionList = () => {
                 {modalStatus === "dieselMeasurementComplete" && (
                   <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
                     <h3 className="text-2xl font-bold text-white">
-                      油门踩到底
+                      {isThrottleDownPhase ? "油门踩到底" : "松开油门"}
                     </h3>
                     <div className="text-6xl font-bold text-blue-400">
                       {dieselMeasurementCountdown > 0
@@ -2955,23 +2961,36 @@ const InspectionList = () => {
                         : null}
                     </div>
                     {/* 新增2列3行文案 */}
-                    <div className="grid grid-cols-3 gap-8 mt-4 text-white text-left w-full max-w-md">
-                      <div className="font-semibold text-lg"></div>
-                      <div className="font-semibold text-lg">烟度检测</div>
-                      <div className="font-semibold text-lg">氮氧物检测</div>
+                    {detectionType === "smoke" && (
+                      <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
+                        <div className="font-semibold text-lg"></div>
+                        <div className="font-semibold text-lg">烟度检测</div>
 
-                      <div className="font-semibold">第一次取值</div>
-                      <div>_</div>
-                      <div>_</div>
+                        <div className="font-semibold">第一次取值</div>
+                        <div>_</div>
 
-                      <div className="font-semibold">第二次取值</div>
-                      <div>_</div>
-                      <div>_</div>
+                        <div className="font-semibold">第二次取值</div>
+                        <div>_</div>
 
-                      <div className="font-semibold">第三次取值</div>
-                      <div>_</div>
-                      <div>_</div>
-                    </div>
+                        <div className="font-semibold">第三次取值</div>
+                        <div>_</div>
+                      </div>
+                    )}
+                    {detectionType === "nox" && (
+                      <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
+                        <div className="font-semibold text-lg"></div>
+                        <div className="font-semibold text-lg">氮氧物检测</div>
+
+                        <div className="font-semibold">第一次取值</div>
+                        <div>_</div>
+
+                        <div className="font-semibold">第二次取值</div>
+                        <div>_</div>
+
+                        <div className="font-semibold">第三次取值</div>
+                        <div>_</div>
+                      </div>
+                    )}
 
                     <div className="flex space-x-4">
                       <button
@@ -3153,6 +3172,7 @@ const InspectionList = () => {
                           setStartedDetection(true);
                           setModalStatus("dieselPreCheck");
                           setShowModal(true);
+                          setDetectionType("smoke");
                         }}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                       >
@@ -3167,6 +3187,7 @@ const InspectionList = () => {
                           setStartedDetection(true);
                           setModalStatus("dieselPreCheck");
                           setShowModal(true);
+                          setDetectionType("nox");
                         }}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                       >
