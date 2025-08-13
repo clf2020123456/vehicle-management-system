@@ -58,6 +58,40 @@ const DieselMeasurementCompletePanel = ({
         await portRef.open({ baudRate: 9600 });
         writerRef = portRef.writable.getWriter();
 
+        // 监听串口返回
+        const reader = portRef.readable.getReader();
+        let readActive = true;
+        (async function readLoop() {
+          try {
+            while (readActive) {
+              const { value, done } = await reader.read();
+              if (done || !value) break;
+              // 检查A6开头
+              if (value[0] === 0xa6) {
+                // 打印16进制
+                const hexStr = Array.from(value)
+                  .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+                  .join(" ");
+                console.log("Recv: " + hexStr);
+                // 打印第2、3字节
+                if (value.length >= 3) {
+                  const b2 = value[1]
+                    .toString(16)
+                    .toUpperCase()
+                    .padStart(2, "0");
+                  const b3 = value[2]
+                    .toString(16)
+                    .toUpperCase()
+                    .padStart(2, "0");
+                  console.log(`${b2} ${b3}`);
+                }
+              }
+            }
+          } catch (e) {
+            // 读取异常
+          }
+        })();
+
         // 指令 A6 5A
         const command = new Uint8Array([0xa6, 0x5a]);
 
@@ -69,11 +103,15 @@ const DieselMeasurementCompletePanel = ({
             sendCount += 1;
             if (sendCount >= 6) {
               clearInterval(timerRef);
+              readActive = false;
+              reader.releaseLock();
               writerRef.releaseLock();
               await portRef.close();
             }
           } catch (err) {
             clearInterval(timerRef);
+            readActive = false;
+            reader.releaseLock();
             alert("串口写入失败: " + err.message);
           }
         }, 500);
@@ -87,6 +125,8 @@ const DieselMeasurementCompletePanel = ({
     return () => {
       isUnmounted = true;
       if (timerRef) clearInterval(timerRef);
+      // 关闭读取
+      // 由于readActive和reader在作用域内，已在上面处理
       if (writerRef) writerRef.releaseLock();
       if (portRef) portRef.close();
     };
