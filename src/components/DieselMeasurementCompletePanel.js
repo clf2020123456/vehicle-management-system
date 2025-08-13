@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 /**
  * 柴油检测完成阶段面板
@@ -45,6 +45,8 @@ const DieselMeasurementCompletePanel = ({
   const [a9Values, setA9Values] = useState([null, null, null]);
   // 阶段流程轮数
   const [phaseRound, setPhaseRound] = useState(1);
+  // 记录A9返回计数
+  const a9CountRef = useRef(0);
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
@@ -115,13 +117,18 @@ const DieselMeasurementCompletePanel = ({
                   console.log(`A9数据高低位: ${b2} ${b3}`);
                   const b2Dec = value[1] * 256 + value[2];
                   console.log(`A9十进制：${b2Dec}`);
-                  // 依次填入a9Values
-                  setA9Values((prev) => {
-                    const next = [...prev];
-                    const idx = next.findIndex((v) => v === null);
-                    if (idx !== -1) next[idx] = b2Dec;
-                    return next;
-                  });
+                  // 跳过第一个A9返回值
+                  if (a9CountRef.current === 0) {
+                    a9CountRef.current += 1;
+                  } else {
+                    setA9Values((prev) => {
+                      const next = [...prev];
+                      const idx = next.findIndex((v) => v === null);
+                      if (idx !== -1) next[idx] = b2Dec;
+                      return next;
+                    });
+                    a9CountRef.current += 1;
+                  }
                 }
               }
             }
