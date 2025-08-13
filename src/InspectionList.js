@@ -1859,15 +1859,15 @@ const InspectionList = () => {
                     ) : (
                       <div className="flex justify-center space-x-4">
                         <button
-                          onClick={() => {
-                            setModalStatus("insertSamplingGunConfirm");
-                          }}
-                          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                        >
-                          请插入取样枪
-                        </button>
-                      </div>
-                    )}
+onClick={() => {
+                          resetAll();
+                          navigate("/inspection-list");
+                        }}
+                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                      >
+                        返回
+                      </button>
+                    </div>
                   </>
                 )}
                 {modalStatus === "preheatDone" && (
@@ -1880,16 +1880,20 @@ const InspectionList = () => {
                         onClick={async () => {
                           try {
                             setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
-                            // 发送 A0 01 5F，等待 A060
+                            // 先发送 A2 5E，再紧接着发送 A0 01 5F
                             if (serialPort) {
-                              // 1. 发送 A0 01 5F
+                              // 1. 发送 A2 5E
                               const writer = serialPort.writable.getWriter();
+                              await writer.write(
+                                new Uint8Array([0xa2, 0x5e])
+                              );
+                              // 2. 紧接着发送 A0 01 5F
                               await writer.write(
                                 new Uint8Array([0xa0, 0x01, 0x5f])
                               );
                               writer.releaseLock();
 
-                              // 2. 至少等待3秒，期间监听A060回包
+                              // 3. 至少等待3秒，期间监听A060回包
                               const reader = serialPort.readable.getReader();
                               let gotA060 = false;
                               let timerResolved = false;
@@ -1935,11 +1939,7 @@ const InspectionList = () => {
                               );
 
                               // 进入“校准设备”页面
-                              // 发送A2 5E
                               setModalStatus("calibrating");
-                              const writer2 = serialPort.writable.getWriter();
-                              await writer2.write(new Uint8Array([0xa2, 0x5e]));
-                              writer2.releaseLock();
                             } else {
                             }
                           } catch (err) {
