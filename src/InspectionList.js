@@ -615,12 +615,9 @@ const InspectionList = () => {
   useEffect(() => {
     let sendInterval = null;
     let sendTimeout = null;
+    let timer = null;
 
-    if (
-      modalStatus === "dieselStandardComplete" &&
-      dieselCompleteCountdown > 0 &&
-      serialPort
-    ) {
+    if (modalStatus === "dieselStandardComplete" && serialPort) {
       // 20毫秒发送一次"A6 5A"
       sendInterval = setInterval(async () => {
         try {
@@ -642,8 +639,8 @@ const InspectionList = () => {
         }
       }, 3000);
 
-      // 现有倒计时逻辑
-      const timer = setInterval(() => {
+      // 修复：只依赖 modalStatus 和 serialPort，定时器只创建一次
+      timer = setInterval(() => {
         setDieselCompleteCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
@@ -663,7 +660,7 @@ const InspectionList = () => {
       }, 1000);
 
       return () => {
-        clearInterval(timer);
+        if (timer) clearInterval(timer);
         if (sendInterval) clearInterval(sendInterval);
         if (sendTimeout) clearTimeout(sendTimeout);
       };
@@ -671,7 +668,7 @@ const InspectionList = () => {
       // 重置倒计时
       setDieselCompleteCountdown(15);
     }
-  }, [modalStatus, dieselCompleteCountdown, serialPort]);
+  }, [modalStatus, serialPort]);
 
   // 新增：dieselMeasurementComplete倒计时状态
   const [dieselMeasurementCountdown, setDieselMeasurementCountdown] =
@@ -2917,9 +2914,7 @@ const InspectionList = () => {
                     </div>
                     {/* 新增倒计时显示 */}
                     <div className="text-6xl font-bold text-blue-400">
-                      {dieselCompleteCountdown > 0
-                        ? dieselCompleteCountdown
-                        : null}
+                      {dieselCompleteCountdown}
                     </div>
                     <div className="flex space-x-4">
                       <button
