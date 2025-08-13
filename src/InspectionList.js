@@ -2899,36 +2899,6 @@ const InspectionList = () => {
                       <button
                         onClick={async () => {
                           setModalStatus("dieselStandardComplete");
-                          // 以下串口操作可选保留（如需异步发送命令），不影响页面跳转
-                          /*
-    if (serialPort) {
-      try {
-        const writer = serialPort.writable.getWriter();
-        await writer.write(new Uint8Array([0xa1, 0x5f]));
-        writer.releaseLock();
-        console.log("已发送 A1 5F 到串口设备");
-      } catch (error) {
-        console.error("发送 A1 5F 失败:", error);
-      }
-    } else {
-      try {
-        // 请求用户选择串口
-        const port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 9600 });
-        setSerialPort(port);
-        const writer = port.writable.getWriter();
-        await writer.write(new Uint8Array([0xa1, 0x5f]));
-        writer.releaseLock();
-        console.log("已发送 A1 5F 到新选择的串口设备");
-      } catch (error) {
-        alert("串口未连接，无法发送校准命令");
-        console.error(
-          "选择串口或发送校准命令失败:",
-          error
-        );
-      }
-    }
-    */
                         }}
                         className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                       >
