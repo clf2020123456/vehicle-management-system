@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 /**
  * 柴油检测完成阶段面板
@@ -39,6 +39,9 @@ const DieselMeasurementCompletePanel = ({
   lowInputs,
   repairLevelDetails,
 }) => {
+  // 十进制显示
+  const [b2Dec, setB2Dec] = useState(null);
+
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
     let portRef = null;
@@ -84,6 +87,10 @@ const DieselMeasurementCompletePanel = ({
                     .toUpperCase()
                     .padStart(2, "0");
                   console.log(`${b2} ${b3}`);
+                  // 打印十进制
+                  const b2Dec = value[1] * 256 + value[2];
+                  console.log(`十进制：${b2Dec}`);
+                  setB2Dec(b2Dec);
                 }
               }
             }
@@ -116,7 +123,7 @@ const DieselMeasurementCompletePanel = ({
           }
         }, 500);
       } catch (err) {
-        alert("串口连接失败: " + err.message);
+        console.log("串口连接失败: " + err.message);
       }
     }
 
@@ -176,9 +183,16 @@ const DieselMeasurementCompletePanel = ({
           : "松开油门"}
       </h3>
       {!dieselMeasurementDone && (
-        <div className="text-6xl font-bold text-blue-400">
-          {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
-        </div>
+        <>
+          <div className="text-6xl font-bold text-blue-400">
+            {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+          </div>
+          {b2Dec !== null && (
+            <div className="text-5xl font-bold text-red-500 mt-2">
+              十进制：{b2Dec}
+            </div>
+          )}
+        </>
       )}
       {/* 新增2列3行文案 */}
       {detectionType === "smoke" && (
