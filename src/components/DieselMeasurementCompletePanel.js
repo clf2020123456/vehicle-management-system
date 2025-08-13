@@ -1,0 +1,172 @@
+import React, { useEffect } from "react";
+
+/**
+ * 柴油检测完成阶段面板
+ * @param {{
+ *   dieselMeasurementCountdown: number,
+ *   dieselMeasurementDone: boolean,
+ *   isThrottleDownPhase: boolean,
+ *   detectionType: string,
+ *   smokeKValues: any[],
+ *   resetAll: Function,
+ *   setModalStatus: Function,
+ *   setDieselMeasurementCountdown: Function,
+ *   setIsThrottleDownPhase: Function,
+ *   setDieselMeasurementDone: Function,
+ *   selectedPlate: string,
+ *   navigate: Function,
+ *   result: string,
+ *   highInputs: any,
+ *   lowInputs: any,
+ *   repairLevelDetails: any
+ * }} props
+ */
+const DieselMeasurementCompletePanel = ({
+  dieselMeasurementCountdown,
+  setDieselMeasurementCountdown,
+  dieselMeasurementDone,
+  setDieselMeasurementDone,
+  isThrottleDownPhase,
+  setIsThrottleDownPhase,
+  detectionType,
+  smokeKValues,
+  resetAll,
+  setModalStatus,
+  selectedPlate,
+  navigate,
+  result,
+  highInputs,
+  lowInputs,
+  repairLevelDetails,
+}) => {
+  // 迁移倒计时与阶段切换逻辑
+  useEffect(() => {
+    if (dieselMeasurementDone) return; // 已完成则不再倒计时
+    if (dieselMeasurementCountdown > 0) {
+      const timer = setInterval(() => {
+        setDieselMeasurementCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    } else {
+      // 当前阶段倒计时结束
+      if (isThrottleDownPhase) {
+        // 从“油门踩到底”切到“松开油门”
+        setIsThrottleDownPhase(false);
+        setDieselMeasurementCountdown(3);
+      } else {
+        // “松开油门”倒计时结束，显示检测完成
+        setDieselMeasurementDone(true);
+      }
+    }
+    // eslint-disable-next-line
+  }, [
+    dieselMeasurementCountdown,
+    isThrottleDownPhase,
+    dieselMeasurementDone,
+    setDieselMeasurementCountdown,
+    setIsThrottleDownPhase,
+    setDieselMeasurementDone,
+  ]);
+
+  return (
+    <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
+      <h3 className="text-2xl font-bold text-white">
+        {dieselMeasurementDone
+          ? "检测完成:请拔出取样枪"
+          : isThrottleDownPhase
+          ? "油门踩到底"
+          : "松开油门"}
+      </h3>
+      {!dieselMeasurementDone && (
+        <div className="text-6xl font-bold text-blue-400">
+          {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+        </div>
+      )}
+      {/* 新增2列3行文案 */}
+      {detectionType === "smoke" && (
+        <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
+          <div className="font-semibold text-lg"></div>
+          <div className="font-semibold text-lg">烟度检测</div>
+          <div className="font-semibold">第一次取值</div>
+          <div>{smokeKValues?.[0] ?? "_"}</div>
+          <div className="font-semibold">第二次取值</div>
+          <div>{smokeKValues?.[1] ?? "_"}</div>
+          <div className="font-semibold">第三次取值</div>
+          <div>{smokeKValues?.[2] ?? "_"}</div>
+          <div className="font-semibold">检测结果</div>
+          <div>合格/不合格</div>
+          <div className="font-semibold">检测限值</div>
+          <div>_</div>
+        </div>
+      )}
+      {detectionType === "nox" && (
+        <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
+          <div className="font-semibold text-lg"></div>
+          <div className="font-semibold text-lg">氮氧物检测</div>
+          <div className="font-semibold">第一次取值</div>
+          <div>_</div>
+          <div className="font-semibold">第二次取值</div>
+          <div>_</div>
+          <div className="font-semibold">第三次取值</div>
+          <div>_</div>
+          <div className="font-semibold">检测结果</div>
+          <div>合格/不合格</div>
+          <div className="font-semibold">检测限值</div>
+          <div>_</div>
+        </div>
+      )}
+
+      <div className="flex space-x-4">
+        <button
+          onClick={() => {
+            setModalStatus("dieselStandardComplete");
+          }}
+          className="px-6 py-2 bg-gradient-to-br from-gray-400 to-gray-600 text-white rounded hover:brightness-125 transition"
+        >
+          返回
+        </button>
+        <button
+          onClick={() => {
+            resetAll();
+            setModalStatus("dieselPreCheck");
+          }}
+          className="px-6 py-2 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded hover:brightness-125 transition"
+        >
+          重新检测
+        </button>
+        <button
+          onClick={() => {
+            if (!selectedPlate) {
+              alert("请选择车牌号后再开始检测");
+              return;
+            }
+            // 组装传递给新页面的诊断数据
+            const reportData = {
+              obdResult: "合格/不合格", // 这里可根据实际数据替换
+              exhaustResult: "合格/不合格", // 这里可根据实际数据替换
+              highSmokeValue: highInputs?.CO || "--",
+              highSmokeLimit: "<=0.8",
+              noxValue: highInputs?.NO || "--",
+              noxLimit: "<=1200",
+              aiDiagnosis: result || "无诊断结果",
+            };
+            navigate("/diesel-ai-diagnosis", {
+              state: { reportData },
+            });
+          }}
+          className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+        >
+          柴油车AI诊断
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default DieselMeasurementCompletePanel;
