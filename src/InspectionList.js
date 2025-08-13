@@ -1873,7 +1873,7 @@ const InspectionList = () => {
                   </>
                 )}
 
-                {modalStatus === "preheatDone" && (
+                {/* {modalStatus === "preheatDone" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
                       已经完成预热，可以执行下一步操作
@@ -1953,7 +1953,7 @@ const InspectionList = () => {
                       </button>
                     </div>
                   </>
-                )}
+                )} */}
                 {modalStatus === "SelfInspection" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -2123,7 +2123,7 @@ const InspectionList = () => {
                     </div>
                   </div>
                 )}
-                {modalStatus === "realtimeDetecting" && (
+                {/* {modalStatus === "realtimeDetecting" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
                       进入实时检测模式
@@ -2132,7 +2132,7 @@ const InspectionList = () => {
                       正在等待设备反馈，请稍候…
                     </div>
                   </>
-                )}
+                )} */}
                 {modalStatus === "calibrating" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -2971,7 +2971,6 @@ const InspectionList = () => {
                         : null}
                     </div>
                     <div className="flex space-x-4">
-                      {" "}
                       <button
                         onClick={() => {
                           setModalStatus("dieselPreCheck");
@@ -3082,7 +3081,7 @@ const InspectionList = () => {
                           }}
                           className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                         >
-                          烟度测量
+                          烟度检测
                         </button>
                       )}
                     </div>
