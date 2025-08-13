@@ -631,7 +631,7 @@ const InspectionList = () => {
         } catch (error) {
           console.error("发送命令 A6 5A 失败:", error);
         }
-      }, 1000);
+      }, 20);
 
       // 3秒后停止发送
       sendTimeout = setTimeout(() => {
@@ -681,22 +681,8 @@ const InspectionList = () => {
 
   // 新增：dieselMeasurementComplete倒计时逻辑（支持两阶段切换和完成提示）
   useEffect(() => {
-    let sendInterval = null;
     if (modalStatus === "dieselMeasurementComplete") {
       if (dieselMeasurementDone) return; // 已完成则不再倒计时
-      // 新增：倒计时阶段定时发送A6 5A
-      if (dieselMeasurementCountdown > 0 && serialPort) {
-        sendInterval = setInterval(async () => {
-          try {
-            const writer = await serialPort.writable.getWriter();
-            await writer.write(new Uint8Array([0xa6, 0x5a]));
-            writer.releaseLock();
-            console.log("发送命令 A6 5A");
-          } catch (error) {
-            console.error("发送命令 A6 5A 失败:", error);
-          }
-        }, 1000);
-      }
       if (dieselMeasurementCountdown > 0) {
         const timer = setInterval(() => {
           setDieselMeasurementCountdown((prev) => {
@@ -707,10 +693,7 @@ const InspectionList = () => {
             return prev - 1;
           });
         }, 1000);
-        return () => {
-          clearInterval(timer);
-          if (sendInterval) clearInterval(sendInterval);
-        };
+        return () => clearInterval(timer);
       } else {
         // 当前阶段倒计时结束
         if (isThrottleDownPhase) {
@@ -733,7 +716,6 @@ const InspectionList = () => {
     dieselMeasurementCountdown,
     isThrottleDownPhase,
     dieselMeasurementDone,
-    serialPort,
   ]);
 
   useEffect(() => {
@@ -1005,7 +987,6 @@ const InspectionList = () => {
                 break;
               } else if (hex === "A1FF60") {
                 clearTimeout(timeoutId);
-                setModalStatus("preheatDone");
                 setShowModal(true);
                 gotResponse = true;
                 break;
@@ -1462,7 +1443,6 @@ const InspectionList = () => {
               setModalStatus("preheating");
               setShowModal(true);
             } else if (hexStr.includes("A1FF60")) {
-              setModalStatus("preheatDone");
               setShowModal(true);
             }
           }
@@ -1852,7 +1832,6 @@ const InspectionList = () => {
                     <h3 className="text-xl font-bold mb-4 text-center">
                       自检模式已经结束
                     </h3>
-
                     {selfCheckCountdown > 0 ? (
                       <div className="text-center text-6xl font-bold text-blue-600 mb-4">
                         {selfCheckCountdown}
@@ -1861,19 +1840,17 @@ const InspectionList = () => {
                       <div className="flex justify-center space-x-4">
                         <button
                           onClick={() => {
-                            resetAll();
-                            navigate("/inspection-list");
+                            setModalStatus("insertSamplingGunConfirm");
                           }}
-                          className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                         >
-                          返回
+                          请插入取样枪
                         </button>
                       </div>
                     )}
                   </>
                 )}
-
-                {/* {modalStatus === "preheatDone" && (
+                {modalStatus === "preheatDone" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
                       已经完成预热，可以执行下一步操作
@@ -1883,18 +1860,16 @@ const InspectionList = () => {
                         onClick={async () => {
                           try {
                             setModalStatus("realtimeDetecting"); // 显示进入实时检测模式
-                            // 先发送 A2 5E，再紧接着发送 A0 01 5F
+                            // 发送 A0 01 5F，等待 A060
                             if (serialPort) {
-                              // 1. 发送 A2 5E
+                              // 1. 发送 A0 01 5F
                               const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa2, 0x5e]));
-                              // 2. 紧接着发送 A0 01 5F
                               await writer.write(
                                 new Uint8Array([0xa0, 0x01, 0x5f])
                               );
                               writer.releaseLock();
 
-                              // 3. 至少等待3秒，期间监听A060回包
+                              // 2. 至少等待3秒，期间监听A060回包
                               const reader = serialPort.readable.getReader();
                               let gotA060 = false;
                               let timerResolved = false;
@@ -1940,7 +1915,11 @@ const InspectionList = () => {
                               );
 
                               // 进入“校准设备”页面
+                              // 发送A2 5E
                               setModalStatus("calibrating");
+                              const writer2 = serialPort.writable.getWriter();
+                              await writer2.write(new Uint8Array([0xa2, 0x5e]));
+                              writer2.releaseLock();
                             } else {
                             }
                           } catch (err) {
@@ -1953,7 +1932,7 @@ const InspectionList = () => {
                       </button>
                     </div>
                   </>
-                )} */}
+                )}
                 {modalStatus === "SelfInspection" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -2123,7 +2102,7 @@ const InspectionList = () => {
                     </div>
                   </div>
                 )}
-                {/* {modalStatus === "realtimeDetecting" && (
+                {modalStatus === "realtimeDetecting" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
                       进入实时检测模式
@@ -2132,7 +2111,7 @@ const InspectionList = () => {
                       正在等待设备反馈，请稍候…
                     </div>
                   </>
-                )} */}
+                )}
                 {modalStatus === "calibrating" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -2919,35 +2898,37 @@ const InspectionList = () => {
                       </button>
                       <button
                         onClick={async () => {
-                          if (serialPort) {
-                            try {
-                              const writer = serialPort.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa1, 0x5f]));
-                              writer.releaseLock();
-                              console.log("已发送 A1 5F 到串口设备");
-                              setModalStatus("dieselStandardComplete");
-                            } catch (error) {
-                              console.error("发送 A1 5F 失败:", error);
-                            }
-                          } else {
-                            try {
-                              // 请求用户选择串口
-                              const port = await navigator.serial.requestPort();
-                              await port.open({ baudRate: 9600 });
-                              setSerialPort(port);
-                              const writer = port.writable.getWriter();
-                              await writer.write(new Uint8Array([0xa1, 0x5f]));
-                              writer.releaseLock();
-                              console.log("已发送 A1 5F 到新选择的串口设备");
-                              setModalStatus("dieselStandardComplete");
-                            } catch (error) {
-                              alert("串口未连接，无法发送校准命令");
-                              console.error(
-                                "选择串口或发送校准命令失败:",
-                                error
-                              );
-                            }
-                          }
+                          setModalStatus("dieselStandardComplete");
+                          // 以下串口操作可选保留（如需异步发送命令），不影响页面跳转
+                          /*
+    if (serialPort) {
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0xa1, 0x5f]));
+        writer.releaseLock();
+        console.log("已发送 A1 5F 到串口设备");
+      } catch (error) {
+        console.error("发送 A1 5F 失败:", error);
+      }
+    } else {
+      try {
+        // 请求用户选择串口
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        setSerialPort(port);
+        const writer = port.writable.getWriter();
+        await writer.write(new Uint8Array([0xa1, 0x5f]));
+        writer.releaseLock();
+        console.log("已发送 A1 5F 到新选择的串口设备");
+      } catch (error) {
+        alert("串口未连接，无法发送校准命令");
+        console.error(
+          "选择串口或发送校准命令失败:",
+          error
+        );
+      }
+    }
+    */
                         }}
                         className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                       >
@@ -3081,7 +3062,7 @@ const InspectionList = () => {
                           }}
                           className="mt-6 px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
                         >
-                          烟度检测
+                          烟度测量
                         </button>
                       )}
                     </div>
