@@ -189,7 +189,7 @@ const DieselMeasurementCompletePanel = ({
           </div>
           {b2Dec !== null && (
             <div className="text-5xl font-bold text-red-500 mt-2">
-              十进制：{b2Dec}
+              实时值：{b2Dec}
             </div>
           )}
         </>
