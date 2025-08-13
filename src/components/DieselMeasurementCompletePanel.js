@@ -141,8 +141,8 @@ const DieselMeasurementCompletePanel = ({
         const command = new Uint8Array([0xa6, 0x5a]);
         const commandA9 = new Uint8Array([0xa9, 0x57]);
 
-        // 重复3次流程
-        for (let round = 0; round < 3; round++) {
+        // 重复4次流程
+        for (let round = 0; round < 4; round++) {
           // 3秒内每500ms发A6 5A
           for (let i = 0; i < 12; i++) {
             if (isUnmounted) break;
