@@ -631,7 +631,7 @@ const InspectionList = () => {
         } catch (error) {
           console.error("发送命令 A6 5A 失败:", error);
         }
-      }, 20);
+      }, 1000);
 
       // 3秒后停止发送
       sendTimeout = setTimeout(() => {
@@ -681,8 +681,22 @@ const InspectionList = () => {
 
   // 新增：dieselMeasurementComplete倒计时逻辑（支持两阶段切换和完成提示）
   useEffect(() => {
+    let sendInterval = null;
     if (modalStatus === "dieselMeasurementComplete") {
       if (dieselMeasurementDone) return; // 已完成则不再倒计时
+      // 新增：倒计时阶段定时发送A6 5A
+      if (dieselMeasurementCountdown > 0 && serialPort) {
+        sendInterval = setInterval(async () => {
+          try {
+            const writer = await serialPort.writable.getWriter();
+            await writer.write(new Uint8Array([0xa6, 0x5a]));
+            writer.releaseLock();
+            console.log("发送命令 A6 5A");
+          } catch (error) {
+            console.error("发送命令 A6 5A 失败:", error);
+          }
+        }, 1000);
+      }
       if (dieselMeasurementCountdown > 0) {
         const timer = setInterval(() => {
           setDieselMeasurementCountdown((prev) => {
@@ -693,7 +707,10 @@ const InspectionList = () => {
             return prev - 1;
           });
         }, 1000);
-        return () => clearInterval(timer);
+        return () => {
+          clearInterval(timer);
+          if (sendInterval) clearInterval(sendInterval);
+        };
       } else {
         // 当前阶段倒计时结束
         if (isThrottleDownPhase) {
@@ -716,6 +733,7 @@ const InspectionList = () => {
     dieselMeasurementCountdown,
     isThrottleDownPhase,
     dieselMeasurementDone,
+    serialPort,
   ]);
 
   useEffect(() => {
