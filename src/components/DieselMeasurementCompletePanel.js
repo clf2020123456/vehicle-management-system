@@ -39,6 +39,58 @@ const DieselMeasurementCompletePanel = ({
   lowInputs,
   repairLevelDetails,
 }) => {
+  // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
+  useEffect(() => {
+    let portRef = null;
+    let writerRef = null;
+    let timerRef = null;
+    let sendCount = 0;
+    let isUnmounted = false;
+
+    async function connectAndSend() {
+      if (!("serial" in navigator)) {
+        alert("当前浏览器不支持 Web Serial API，请使用最新版 Chrome 或 Edge。");
+        return;
+      }
+      try {
+        // 用户授权串口
+        portRef = await navigator.serial.requestPort();
+        await portRef.open({ baudRate: 9600 });
+        writerRef = portRef.writable.getWriter();
+
+        // 指令 A6 5A
+        const command = new Uint8Array([0xa6, 0x5a]);
+
+        timerRef = setInterval(async () => {
+          if (isUnmounted) return;
+          try {
+            await writerRef.write(command);
+            console.log("已发送: A6 5A");
+            sendCount += 1;
+            if (sendCount >= 6) {
+              clearInterval(timerRef);
+              writerRef.releaseLock();
+              await portRef.close();
+            }
+          } catch (err) {
+            clearInterval(timerRef);
+            alert("串口写入失败: " + err.message);
+          }
+        }, 500);
+      } catch (err) {
+        alert("串口连接失败: " + err.message);
+      }
+    }
+
+    connectAndSend();
+
+    return () => {
+      isUnmounted = true;
+      if (timerRef) clearInterval(timerRef);
+      if (writerRef) writerRef.releaseLock();
+      if (portRef) portRef.close();
+    };
+  }, []);
   // 迁移倒计时与阶段切换逻辑
   useEffect(() => {
     if (dieselMeasurementDone) return; // 已完成则不再倒计时
