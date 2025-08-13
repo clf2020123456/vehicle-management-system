@@ -44,7 +44,15 @@ const InspectionList = () => {
 
   // 新增：dieselStandardComplete倒计时状态
   const [dieselCompleteCountdown, setDieselCompleteCountdown] = useState(15);
-
+  useEffect(() => {
+    if (dieselCompleteCountdown > 0) {
+      const timer = setTimeout(
+        () => setDieselCompleteCountdown(dieselCompleteCountdown - 1),
+        1000
+      );
+      return () => clearTimeout(timer);
+    }
+  }, [dieselCompleteCountdown]);
   const [selfInspectData, setSelfInspectData] = useState({
     CO: "--",
     HC: "--",
