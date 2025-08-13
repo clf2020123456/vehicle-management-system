@@ -43,6 +43,8 @@ const DieselMeasurementCompletePanel = ({
   const [b2Dec, setB2Dec] = useState(null);
   // A9十进制值依次填入
   const [a9Values, setA9Values] = useState([null, null, null]);
+  // 阶段流程轮数
+  const [phaseRound, setPhaseRound] = useState(1);
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
@@ -135,7 +137,7 @@ const DieselMeasurementCompletePanel = ({
         // 重复3次流程
         for (let round = 0; round < 3; round++) {
           // 3秒内每500ms发A6 5A
-          for (let i = 0; i < 6; i++) {
+          for (let i = 0; i < 12; i++) {
             if (isUnmounted) break;
             await writerRef.write(command);
             console.log("已发送: A6 5A");
@@ -193,8 +195,14 @@ const DieselMeasurementCompletePanel = ({
         setIsThrottleDownPhase(false);
         setDieselMeasurementCountdown(3);
       } else {
-        // “松开油门”倒计时结束，显示检测完成
-        setDieselMeasurementDone(true);
+        // “松开油门”倒计时结束
+        if (phaseRound < 3) {
+          setPhaseRound((r) => r + 1);
+          setIsThrottleDownPhase(true);
+          setDieselMeasurementCountdown(3);
+        } else {
+          setDieselMeasurementDone(true);
+        }
       }
     }
     // eslint-disable-next-line
@@ -205,6 +213,8 @@ const DieselMeasurementCompletePanel = ({
     setDieselMeasurementCountdown,
     setIsThrottleDownPhase,
     setDieselMeasurementDone,
+    phaseRound,
+    setPhaseRound,
   ]);
 
   return (
