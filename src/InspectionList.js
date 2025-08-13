@@ -611,27 +611,67 @@ const InspectionList = () => {
     });
   }, [modalStatus]);
 
-  // 新增：dieselStandardComplete倒计时逻辑
+  // 新增：dieselStandardComplete倒计时逻辑及发送"A6 5A"命令
   useEffect(() => {
+    let sendInterval = null;
+    let sendTimeout = null;
+
     if (
       modalStatus === "dieselStandardComplete" &&
-      dieselCompleteCountdown > 0
+      dieselCompleteCountdown > 0 &&
+      serialPort
     ) {
+      // 20毫秒发送一次"A6 5A"
+      sendInterval = setInterval(async () => {
+        try {
+          const writer = await serialPort.writable.getWriter();
+          await writer.write(new Uint8Array([0xa6, 0x5a]));
+          writer.releaseLock();
+          console.log("发送命令 A6 5A");
+        } catch (error) {
+          console.error("发送命令 A6 5A 失败:", error);
+        }
+      }, 20);
+
+      // 3秒后停止发送
+      sendTimeout = setTimeout(() => {
+        if (sendInterval) {
+          clearInterval(sendInterval);
+          sendInterval = null;
+          console.log("停止发送命令 A6 5A");
+        }
+      }, 3000);
+
+      // 现有倒计时逻辑
       const timer = setInterval(() => {
         setDieselCompleteCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
+            if (sendInterval) {
+              clearInterval(sendInterval);
+              sendInterval = null;
+              console.log("倒计时结束，停止发送命令 A6 5A");
+            }
+            if (sendTimeout) {
+              clearTimeout(sendTimeout);
+              sendTimeout = null;
+            }
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
-      return () => clearInterval(timer);
+
+      return () => {
+        clearInterval(timer);
+        if (sendInterval) clearInterval(sendInterval);
+        if (sendTimeout) clearTimeout(sendTimeout);
+      };
     } else if (modalStatus !== "dieselStandardComplete") {
       // 重置倒计时
       setDieselCompleteCountdown(15);
     }
-  }, [modalStatus, dieselCompleteCountdown]);
+  }, [modalStatus, dieselCompleteCountdown, serialPort]);
 
   // 新增：dieselMeasurementComplete倒计时状态
   const [dieselMeasurementCountdown, setDieselMeasurementCountdown] =
