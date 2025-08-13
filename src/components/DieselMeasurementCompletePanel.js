@@ -41,6 +41,8 @@ const DieselMeasurementCompletePanel = ({
 }) => {
   // 十进制显示
   const [b2Dec, setB2Dec] = useState(null);
+  // A9十进制值依次填入
+  const [a9Values, setA9Values] = useState([null, null, null]);
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
@@ -93,6 +95,33 @@ const DieselMeasurementCompletePanel = ({
                   setB2Dec(b2Dec);
                 }
               }
+              // 检查A9开头
+              if (value[0] === 0xa9) {
+                const hexStr = Array.from(value)
+                  .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+                  .join(" ");
+                console.log("Recv: " + hexStr);
+                if (value.length >= 3) {
+                  const b2 = value[1]
+                    .toString(16)
+                    .toUpperCase()
+                    .padStart(2, "0");
+                  const b3 = value[2]
+                    .toString(16)
+                    .toUpperCase()
+                    .padStart(2, "0");
+                  console.log(`A9数据高低位: ${b2} ${b3}`);
+                  const b2Dec = value[1] * 256 + value[2];
+                  console.log(`A9十进制：${b2Dec}`);
+                  // 依次填入a9Values
+                  setA9Values((prev) => {
+                    const next = [...prev];
+                    const idx = next.findIndex((v) => v === null);
+                    if (idx !== -1) next[idx] = b2Dec;
+                    return next;
+                  });
+                }
+              }
             }
           } catch (e) {
             // 读取异常
@@ -101,37 +130,32 @@ const DieselMeasurementCompletePanel = ({
 
         // 指令 A6 5A
         const command = new Uint8Array([0xa6, 0x5a]);
+        const commandA9 = new Uint8Array([0xa9, 0x57]);
 
-        // 发送A6 5A，每500ms一次，持续3秒
-        timerRef = setInterval(async () => {
-          if (isUnmounted) return;
-          try {
+        // 重复3次流程
+        for (let round = 0; round < 3; round++) {
+          // 3秒内每500ms发A6 5A
+          for (let i = 0; i < 6; i++) {
+            if (isUnmounted) break;
             await writerRef.write(command);
             console.log("已发送: A6 5A");
-            sendCount += 1;
-          } catch (err) {
-            clearInterval(timerRef);
-            readActive = false;
-            reader.releaseLock();
-            alert("串口写入失败: " + err.message);
+            await new Promise((res) => setTimeout(res, 500));
           }
-        }, 500);
-
-        // 3秒后停止A6 5A并发送A9 57
-        setTimeout(async () => {
-          clearInterval(timerRef);
-          // 发送A9 57
+          // 发A9 57
+          if (isUnmounted) break;
           try {
-            await writerRef.write(new Uint8Array([0xa9, 0x57]));
+            await writerRef.write(commandA9);
             console.log("已发送: A9 57");
           } catch (e) {
             console.log("A9 57发送失败", e);
           }
-          readActive = false;
-          reader.releaseLock();
-          writerRef.releaseLock();
-          await portRef.close();
-        }, 3000);
+        }
+
+        // 关闭串口
+        readActive = false;
+        reader.releaseLock();
+        writerRef.releaseLock();
+        await portRef.close();
       } catch (err) {
         console.log("串口连接失败: " + err.message);
       }
@@ -210,11 +234,11 @@ const DieselMeasurementCompletePanel = ({
           <div className="font-semibold text-lg"></div>
           <div className="font-semibold text-lg">烟度检测</div>
           <div className="font-semibold">第一次取值</div>
-          <div>{smokeKValues?.[0] ?? "_"}</div>
+          <div>{a9Values[0] !== null ? a9Values[0] : "_"}</div>
           <div className="font-semibold">第二次取值</div>
-          <div>{smokeKValues?.[1] ?? "_"}</div>
+          <div>{a9Values[1] !== null ? a9Values[1] : "_"}</div>
           <div className="font-semibold">第三次取值</div>
-          <div>{smokeKValues?.[2] ?? "_"}</div>
+          <div>{a9Values[2] !== null ? a9Values[2] : "_"}</div>
           <div className="font-semibold">检测结果</div>
           <div>合格/不合格</div>
           <div className="font-semibold">检测限值</div>
