@@ -102,19 +102,13 @@ const DieselMeasurementCompletePanel = ({
         // 指令 A6 5A
         const command = new Uint8Array([0xa6, 0x5a]);
 
+        // 发送A6 5A，每500ms一次，持续3秒
         timerRef = setInterval(async () => {
           if (isUnmounted) return;
           try {
             await writerRef.write(command);
             console.log("已发送: A6 5A");
             sendCount += 1;
-            if (sendCount >= 6) {
-              clearInterval(timerRef);
-              readActive = false;
-              reader.releaseLock();
-              writerRef.releaseLock();
-              await portRef.close();
-            }
           } catch (err) {
             clearInterval(timerRef);
             readActive = false;
@@ -122,6 +116,22 @@ const DieselMeasurementCompletePanel = ({
             alert("串口写入失败: " + err.message);
           }
         }, 500);
+
+        // 3秒后停止A6 5A并发送A9 57
+        setTimeout(async () => {
+          clearInterval(timerRef);
+          // 发送A9 57
+          try {
+            await writerRef.write(new Uint8Array([0xa9, 0x57]));
+            console.log("已发送: A9 57");
+          } catch (e) {
+            console.log("A9 57发送失败", e);
+          }
+          readActive = false;
+          reader.releaseLock();
+          writerRef.releaseLock();
+          await portRef.close();
+        }, 3000);
       } catch (err) {
         console.log("串口连接失败: " + err.message);
       }
