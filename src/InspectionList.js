@@ -1852,6 +1852,7 @@ const InspectionList = () => {
                     <h3 className="text-xl font-bold mb-4 text-center">
                       自检模式已经结束
                     </h3>
+
                     {selfCheckCountdown > 0 ? (
                       <div className="text-center text-6xl font-bold text-blue-600 mb-4">
                         {selfCheckCountdown}
@@ -1859,17 +1860,19 @@ const InspectionList = () => {
                     ) : (
                       <div className="flex justify-center space-x-4">
                         <button
-onClick={() => {
-                          resetAll();
-                          navigate("/inspection-list");
-                        }}
-                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
-                      >
-                        返回
-                      </button>
-                    </div>
+                          onClick={() => {
+                            resetAll();
+                            navigate("/inspection-list");
+                          }}
+                          className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                        >
+                          返回
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
+
                 {modalStatus === "preheatDone" && (
                   <>
                     <h3 className="text-xl font-bold mb-4 text-center">
@@ -1884,9 +1887,7 @@ onClick={() => {
                             if (serialPort) {
                               // 1. 发送 A2 5E
                               const writer = serialPort.writable.getWriter();
-                              await writer.write(
-                                new Uint8Array([0xa2, 0x5e])
-                              );
+                              await writer.write(new Uint8Array([0xa2, 0x5e]));
                               // 2. 紧接着发送 A0 01 5F
                               await writer.write(
                                 new Uint8Array([0xa0, 0x01, 0x5f])
