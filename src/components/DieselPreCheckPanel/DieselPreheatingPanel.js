@@ -61,9 +61,12 @@ const DieselPreheatingPanel = ({
               console.log("收到数据:", value);
               for (let i = 0; i < value.length - 2; i++) {
                 if (
-                  value[i] === 0xa1 &&
-                  value[i + 1] === 0xff &&
-                  value[i + 2] === 0x60
+                  (value[i] === 0xa1 &&
+                    value[i + 1] === 0x00 &&
+                    value[i + 2] === 0x5f) ||
+                  (value[i] === 0xa1 &&
+                    value[i + 1] === 0xff &&
+                    value[i + 2] === 0x60)
                 ) {
                   gotResponse = true;
                   clearTimeout(timeoutId);
