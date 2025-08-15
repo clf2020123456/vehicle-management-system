@@ -19,6 +19,10 @@ const DieselPreheatingPanel = ({
     console.log("useEffect triggered with serialPort:", serialPort);
     const sendPreheatCommand = async () => {
       if (serialPort && serialPort.writable) {
+        if (serialPort.writable.locked) {
+          console.warn("WritableStream 已锁定，跳过本次写入，防止并发冲突");
+          return;
+        }
         try {
           const writer = serialPort.writable.getWriter();
           console.log("准备写入命令 A1 5F");
