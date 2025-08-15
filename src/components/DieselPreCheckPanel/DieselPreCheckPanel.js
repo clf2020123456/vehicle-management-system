@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import DieselPreheatingPanel from "./DieselPreheatingPanel";
+import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
 
 /**
  * 柴油车检测准备面板
@@ -9,11 +10,11 @@ import DieselPreheatingPanel from "./DieselPreheatingPanel";
  * @param {Function} props.setModalStatus
  */
 const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
-  const [isPreheating, setIsPreheating] = useState(false);
+  const [step, setStep] = useState("init"); // init, preheating, standardComplete
   const [serialPort, setSerialPort] = useState(null);
 
   const handleBack = () => {
-    setIsPreheating(false);
+    setStep("init");
     setSerialPort(null);
   };
 
@@ -24,25 +25,30 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       await port.open({ baudRate: 9600 });
       console.log("Serial port opened with baudRate 9600");
       setSerialPort(port);
-      setIsPreheating(true);
+      setStep("preheating");
     } catch (error) {
       console.error("Serial port selection was cancelled or failed:", error);
     }
   };
 
   const handlePreheatSuccess = () => {
-    setIsPreheating(false);
+    setStep("init");
   };
 
-  if (isPreheating) {
+  if (step === "preheating") {
     return (
       <DieselPreheatingPanel
         onBack={handleBack}
         onCalibrate={handleCalibrate}
         serialPort={serialPort}
-        onPreheatSuccess={() => setIsPreheating(false)}
+        onPreheatSuccess={handlePreheatSuccess}
+        onStandardComplete={() => setStep("standardComplete")}
       />
     );
+  }
+
+  if (step === "standardComplete") {
+    return <DieselStandardCompletePanel serialPort={serialPort} />;
   }
 
   return (

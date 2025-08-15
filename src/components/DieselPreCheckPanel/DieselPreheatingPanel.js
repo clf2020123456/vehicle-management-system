@@ -11,6 +11,7 @@ const DieselPreheatingPanel = ({
   onCalibrate,
   serialPort,
   onPreheatSuccess,
+  onStandardComplete,
 }) => {
   const [preheatStatus, setPreheatStatus] = React.useState("preheating");
 
@@ -49,9 +50,52 @@ const DieselPreheatingPanel = ({
                 const writerA9 = serialPort.writable.getWriter();
                 try {
                   await writerA9.write(new Uint8Array([0xa9, 0x57]));
-                  console.log("已发送命令 A9 57");
+                  console.log("已发送命令 A9 57，开始监听A9开头的数据");
                 } finally {
                   writerA9.releaseLock();
+                }
+                // 监听A9开头的数据，打印第二和第三字节（16进制高位在前低位在后）
+                let gotA9 = false;
+                const a9TimeoutId = setTimeout(() => {
+                  if (!gotA9) {
+                    console.warn("监听超时：未收到 A9 开头的数据");
+                    try {
+                      reader.releaseLock();
+                    } catch (e) {
+                      console.warn("reader.releaseLock() 出错，可能已释放", e);
+                    }
+                  }
+                }, 2000);
+                while (!gotA9) {
+                  const { value: valA9, done: doneA9 } = await reader.read();
+                  if (doneA9) break;
+                  if (valA9 && valA9.length > 2) {
+                    for (let n = 0; n < valA9.length - 2; n++) {
+                      if (valA9[n] === 0xa9) {
+                        gotA9 = true;
+                        clearTimeout(a9TimeoutId);
+                        // 打印第二和第三字节（高位在前低位在后）
+                        const high = valA9[n + 1];
+                        const low = valA9[n + 2];
+                        const highHex = high
+                          .toString(16)
+                          .padStart(2, "0")
+                          .toUpperCase();
+                        const lowHex = low
+                          .toString(16)
+                          .padStart(2, "0")
+                          .toUpperCase();
+                        const decValue = (high << 8) + low;
+                        console.log(
+                          `收到A9开头数据，第二字节: 0x${highHex}，第三字节: 0x${lowHex}（高位在前低位在后），合成十进制: ${decValue}`
+                        );
+                        if (typeof onStandardComplete === "function") {
+                          onStandardComplete();
+                        }
+                        break;
+                      }
+                    }
+                  }
                 }
               }
             } catch (e) {
