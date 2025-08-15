@@ -22,13 +22,16 @@ const DieselPreheatingPanel = ({
         try {
           const writer = serialPort.writable.getWriter();
           console.log("准备写入命令 A1 5F");
-          await writer.write(new Uint8Array([0xa1, 0x5f]));
-          console.log("写入命令 A1 5F 完成");
           try {
-            writer.releaseLock();
-            console.log("WritableStream 锁已释放");
-          } catch (e) {
-            console.warn("释放 WritableStream 锁时出错，可能已释放", e);
+            await writer.write(new Uint8Array([0xa1, 0x5f]));
+            console.log("写入命令 A1 5F 完成");
+          } finally {
+            try {
+              writer.releaseLock();
+              console.log("WritableStream 锁已释放");
+            } catch (e) {
+              console.warn("释放 WritableStream 锁时出错，可能已释放", e);
+            }
           }
           console.log("Sent preheat command A1 5F to serial port");
 
@@ -68,9 +71,12 @@ const DieselPreheatingPanel = ({
                     }
                     const writer2 = serialPort.writable.getWriter();
                     console.log("准备写入命令 A0 01 5F");
-                    await writer2.write(new Uint8Array([0xa0, 0x01, 0x5f]));
-                    console.log("写入命令 A0 01 5F 完成");
-                    writer2.releaseLock();
+                    try {
+                      await writer2.write(new Uint8Array([0xa0, 0x01, 0x5f]));
+                      console.log("写入命令 A0 01 5F 完成");
+                    } finally {
+                      writer2.releaseLock();
+                    }
                     console.log("Sent command A0 01 5F to serial port");
 
                     // 继续监听 A0 60，超时10秒
@@ -79,7 +85,14 @@ const DieselPreheatingPanel = ({
                       if (!gotSecondResponse) {
                         console.warn("监听超时：未收到 A0 60 返回，预热失败");
                         setPreheatStatus("failed");
-                        reader.releaseLock();
+                        try {
+                          reader.releaseLock();
+                        } catch (e) {
+                          console.warn(
+                            "reader.releaseLock() 出错，可能已释放",
+                            e
+                          );
+                        }
                       }
                     }, 10000);
 
