@@ -58,7 +58,12 @@ const DieselPreheatingPanel = ({
             const { value, done } = await reader.read();
             if (done) break;
             if (value && value.length > 2) {
-              console.log("收到数据:", value);
+              console.log(
+                "收到数据:",
+                Array.from(value)
+                  .map((b) => b.toString(16).padStart(2, "0"))
+                  .join(" ")
+              );
               for (let i = 0; i < value.length - 2; i++) {
                 if (
                   (value[i] === 0xa1 &&
@@ -107,7 +112,12 @@ const DieselPreheatingPanel = ({
                       const { value: val2, done: done2 } = await reader.read();
                       if (done2) break;
                       if (val2 && val2.length > 1) {
-                        console.log("收到数据:", val2);
+                        console.log(
+                          "收到数据:",
+                          Array.from(val2)
+                            .map((b) => b.toString(16).padStart(2, "0"))
+                            .join(" ")
+                        );
                         for (let j = 0; j < val2.length - 1; j++) {
                           if (val2[j] === 0xa0 && val2[j + 1] === 0x60) {
                             gotSecondResponse = true;
