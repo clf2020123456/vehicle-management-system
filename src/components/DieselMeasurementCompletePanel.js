@@ -162,13 +162,17 @@ const DieselMeasurementCompletePanel = ({
 
         // 用循环压缩指令发送
         for (let round = 0; round < 3; round++) {
-          for (let i = 0; i < 1; i++) {
+          console.log(`第${round + 1}轮开始`);
+          for (let i = 0; i < 12; i++) {
             await writerRef.write(command);
             console.log("已发送: A6 5A");
-            await new Promise((res) => setTimeout(res, 500));
+            await new Promise((res) => setTimeout(res, 200));
           }
           await writerRef.write(commandA9);
           console.log("已发送: A9 57");
+          // 每轮A9 57后等待1秒，确保A9包能收到
+          await new Promise((res) => setTimeout(res, 1000));
+          console.log(`第${round + 1}轮结束`);
         }
 
         // 等待A9包返回
@@ -179,6 +183,7 @@ const DieselMeasurementCompletePanel = ({
         writerRef.releaseLock();
         await portRef.close();
       } catch (err) {
+        console.log("串口异常", err);
         console.log("串口连接失败: " + err.message);
       }
     }
