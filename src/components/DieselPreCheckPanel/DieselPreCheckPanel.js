@@ -9,10 +9,14 @@ import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
  * @param {Function} props.navigate
  * @param {Function} props.setModalStatus
  */
-const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
+const DieselPreCheckPanel = ({
+  resetAll,
+  navigate,
+  setModalStatus,
+  serialPort,
+  setSerialPort,
+}) => {
   const [step, setStep] = useState("init"); // init, preheating, standardComplete
-  const [serialPort, setSerialPort] = useState(null);
-
   const handleBack = () => {
     setStep("init");
     setSerialPort(null);
@@ -30,7 +34,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       console.log("Selected port:", port);
       await port.open({ baudRate: 9600 });
       console.log("Serial port opened with baudRate 9600");
-      setSerialPort(port);
+      setSerialPort(port); // 这里调用的是 props.setSerialPort
       setStep("preheating");
     } catch (error) {
       console.error("Serial port selection was cancelled或打开失败:", error);

@@ -2846,6 +2846,8 @@ const InspectionList = () => {
                     resetAll={resetAll}
                     navigate={navigate}
                     setModalStatus={setModalStatus}
+                    serialPort={serialPort}
+                    setSerialPort={setSerialPort}
                   />
                 )}
                 {modalStatus === "dieselStandardComplete" && (
@@ -2876,6 +2878,7 @@ const InspectionList = () => {
                     highInputs={highInputs}
                     lowInputs={lowInputs}
                     repairLevelDetails={repairLevelDetails}
+                    serialPort={serialPort}
                   />
                 )}
               </div>
