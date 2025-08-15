@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import DieselPreheatingPanel from "./DieselPreheatingPanel";
 
 /**
  * 柴油车检测准备面板
@@ -8,6 +9,32 @@ import React from "react";
  * @param {Function} props.setModalStatus
  */
 const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
+  const [isPreheating, setIsPreheating] = useState(false);
+
+  const handleBack = () => {
+    setIsPreheating(false);
+  };
+
+  const handleCalibrate = async () => {
+    try {
+      const port = await navigator.serial.requestPort();
+      console.log("Selected port:", port);
+      // 这里可以添加后续对端口的处理逻辑
+      setIsPreheating(true);
+    } catch (error) {
+      console.error("Serial port selection was cancelled or failed:", error);
+    }
+  };
+
+  if (isPreheating) {
+    return (
+      <DieselPreheatingPanel
+        onBack={handleBack}
+        onCalibrate={handleCalibrate}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col items-center justify-center space-y-4 text-center p-6">
       <h3 className="text-xl font-bold mb-4 text-white">检测准备</h3>
@@ -25,19 +52,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
           返回
         </button>
         <button
-          onClick={async () => {
-            try {
-              const port = await navigator.serial.requestPort();
-              console.log("Selected port:", port);
-              // 这里可以添加后续对端口的处理逻辑
-              setModalStatus("dieselStandardComplete");
-            } catch (error) {
-              console.error(
-                "Serial port selection was cancelled or failed:",
-                error
-              );
-            }
-          }}
+          onClick={handleCalibrate}
           className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
         >
           校准
