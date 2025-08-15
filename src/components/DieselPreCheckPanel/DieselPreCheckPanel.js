@@ -26,7 +26,17 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
         </button>
         <button
           onClick={async () => {
-            setModalStatus("dieselStandardComplete");
+            try {
+              const port = await navigator.serial.requestPort();
+              console.log("Selected port:", port);
+              // 这里可以添加后续对端口的处理逻辑
+              setModalStatus("dieselStandardComplete");
+            } catch (error) {
+              console.error(
+                "Serial port selection was cancelled or failed:",
+                error
+              );
+            }
           }}
           className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
         >
