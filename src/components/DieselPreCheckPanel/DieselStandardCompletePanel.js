@@ -16,10 +16,6 @@ const DieselStandardCompletePanel = ({
 }) => {
   // 烟度/氮氧检测按钮点击
   const handleDetectClick = async () => {
-    if (!serialPort) {
-      alert("请先点击校准按钮并选择串口后再进行烟度测量");
-      return;
-    }
     try {
       const writer = serialPort.writable.getWriter();
       await writer.write(new Uint8Array([0xa8, 0x58]));
