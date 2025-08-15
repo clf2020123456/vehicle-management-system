@@ -6,8 +6,13 @@ import React, { useEffect } from "react";
  * @param {Function} props.onBack 点击返回按钮的回调
  * @param {Function} props.onCalibrate 点击校准按钮的回调
  */
-const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
-  console.log("DieselPreheatingPanel received serialPort:", serialPort);
+const DieselPreheatingPanel = ({
+  onBack,
+  onCalibrate,
+  serialPort,
+  onPreheatSuccess,
+}) => {
+  // console.log("DieselPreheatingPanel received serialPort:", serialPort);
   const [preheatStatus, setPreheatStatus] = React.useState("preheating");
 
   React.useEffect(() => {
@@ -19,7 +24,12 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
           console.log("准备写入命令 A1 5F");
           await writer.write(new Uint8Array([0xa1, 0x5f]));
           console.log("写入命令 A1 5F 完成");
-          writer.releaseLock();
+          try {
+            writer.releaseLock();
+            console.log("WritableStream 锁已释放");
+          } catch (e) {
+            console.warn("释放 WritableStream 锁时出错，可能已释放", e);
+          }
           console.log("Sent preheat command A1 5F to serial port");
 
           // 监听返回 A1 FF 60
@@ -29,7 +39,11 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
             if (!gotResponse) {
               console.warn("监听超时：未收到 A1 FF 60 返回");
               setPreheatStatus("failed");
-              reader.releaseLock();
+              try {
+                reader.releaseLock();
+              } catch (e) {
+                console.warn("reader.releaseLock() 出错，可能已释放", e);
+              }
             }
           }, 10000);
 
@@ -48,6 +62,10 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
                   clearTimeout(timeoutId);
                   console.log("收到 A1 FF 60 返回");
                   try {
+                    if (serialPort.writable.locked) {
+                      console.warn("WritableStream 已锁定，等待解锁");
+                      await new Promise((resolve) => setTimeout(resolve, 100));
+                    }
                     const writer2 = serialPort.writable.getWriter();
                     console.log("准备写入命令 A0 01 5F");
                     await writer2.write(new Uint8Array([0xa0, 0x01, 0x5f]));
@@ -76,6 +94,9 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
                             clearTimeout(secondTimeoutId);
                             console.log("收到 A0 60 返回，预热成功");
                             setPreheatStatus("success");
+                            if (onPreheatSuccess) {
+                              onPreheatSuccess();
+                            }
                             break;
                           }
                         }

@@ -30,12 +30,17 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
     }
   };
 
+  const handlePreheatSuccess = () => {
+    setIsPreheating(false);
+  };
+
   if (isPreheating) {
     return (
       <DieselPreheatingPanel
         onBack={handleBack}
         onCalibrate={handleCalibrate}
         serialPort={serialPort}
+        onPreheatSuccess={() => setIsPreheating(false)}
       />
     );
   }
