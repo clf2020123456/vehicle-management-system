@@ -38,7 +38,6 @@ const DieselMeasurementCompletePanel = ({
   highInputs,
   lowInputs,
   repairLevelDetails,
-  serialPort,
 }) => {
   // 十进制显示
   const [b2Dec, setB2Dec] = useState(null);
@@ -51,20 +50,22 @@ const DieselMeasurementCompletePanel = ({
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
+    let portRef = null;
     let writerRef = null;
     let timerRef = null;
     let sendCount = 0;
     let isUnmounted = false;
 
     async function connectAndSend() {
-      // 必须通过 props.serialPort 获取串口对象
       if (!("serial" in navigator)) {
         alert("当前浏览器不支持 Web Serial API，请使用最新版 Chrome 或 Edge。");
         return;
       }
-
       try {
-        const portRef = serialPort;
+        // 用户授权串口
+        // 禁止在此选择串口，串口对象应通过 props 传递
+        // portRef = await navigator.serial.requestPort();
+        // await portRef.open({ baudRate: 9600 });
         writerRef = portRef.writable.getWriter();
 
         // 监听串口返回
@@ -178,7 +179,7 @@ const DieselMeasurementCompletePanel = ({
       // 关闭读取
       // 由于readActive和reader在作用域内，已在上面处理
       if (writerRef) writerRef.releaseLock();
-      // portRef 由外部管理，这里不再 close
+      if (portRef) portRef.close();
     };
   }, []);
   // 迁移倒计时与阶段切换逻辑
