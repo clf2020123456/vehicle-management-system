@@ -16,41 +16,41 @@ const DieselStandardCompletePanel = ({
 }) => {
   // 烟度/氮氧检测按钮点击
   const handleDetectClick = async () => {
-    if (!serialPort) {
-      alert("请先点击校准按钮并选择串口后再进行烟度测量");
-      return;
-    }
-    try {
-      const writer = serialPort.writable.getWriter();
-      await writer.write(new Uint8Array([0xa8, 0x58]));
-      writer.releaseLock();
-      // 监听返回 A8 58
-      const reader = serialPort.readable.getReader();
-      let gotResponse = false;
-      const timeoutId = setTimeout(() => {
-        if (!gotResponse) {
-          console.warn("监听超时：未收到 A8 58 返回");
-          reader.releaseLock();
-        }
-      }, 5000);
+    if (serialPort) {
+      try {
+        const writer = serialPort.writable.getWriter();
+        await writer.write(new Uint8Array([0xa8, 0x58]));
+        writer.releaseLock();
+        // 监听返回 A8 58
+        const reader = serialPort.readable.getReader();
+        let gotResponse = false;
+        const timeoutId = setTimeout(() => {
+          if (!gotResponse) {
+            console.warn("监听超时：未收到 A8 58 返回");
+            reader.releaseLock();
+          }
+        }, 5000);
 
-      while (!gotResponse) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (value && value.length > 1) {
-          for (let i = 0; i < value.length - 1; i++) {
-            if (value[i] === 0xa8 && value[i + 1] === 0x58) {
-              gotResponse = true;
-              clearTimeout(timeoutId);
-              console.log("收到 A8 58 返回");
-              break;
+        while (!gotResponse) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 1) {
+            for (let i = 0; i < value.length - 1; i++) {
+              if (value[i] === 0xa8 && value[i + 1] === 0x58) {
+                gotResponse = true;
+                clearTimeout(timeoutId);
+                console.log("收到 A8 58 返回");
+                break;
+              }
             }
           }
         }
+        reader.releaseLock();
+      } catch (error) {
+        console.error("发送或监听 A8 58 失败:", error);
       }
-      reader.releaseLock();
-    } catch (error) {
-      console.error("发送或监听 A8 58 失败:", error);
+    } else {
+      console.warn("串口未打开，无法发送 A8 58");
     }
     setModalStatus("dieselMeasurementComplete");
   };
