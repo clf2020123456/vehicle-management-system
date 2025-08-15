@@ -3010,6 +3010,7 @@ const InspectionList = () => {
                             alert("请选择车牌号后再开始检测");
                             return;
                           }
+
                           setStartedDetection(true);
                           setModalStatus("dieselPreCheck");
                           setShowModal(true);
