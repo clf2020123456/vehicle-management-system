@@ -15,7 +15,7 @@ const DieselPreheatingPanel = ({
   const [preheatStatus, setPreheatStatus] = React.useState("preheating");
 
   // 封装监听A8 58的异步函数
-  async function waitForA858(reader) {
+  async function waitForA858(reader, serialPort) {
     let gotA8Response = false;
     const a8TimeoutId = setTimeout(() => {
       if (!gotA8Response) {
@@ -38,7 +38,25 @@ const DieselPreheatingPanel = ({
             gotA8Response = true;
             clearTimeout(a8TimeoutId);
             setPreheatStatus("success");
-            console.log("收到 A8 58 返回");
+            console.log("收到 A8 58 返回，监听步骤完成，立即发送 A9 57");
+            // 立即发送A9 57
+            try {
+              if (serialPort && serialPort.writable) {
+                if (serialPort.writable.locked) {
+                  console.warn("WritableStream 已锁定，等待解锁");
+                  await new Promise((resolve) => setTimeout(resolve, 100));
+                }
+                const writerA9 = serialPort.writable.getWriter();
+                try {
+                  await writerA9.write(new Uint8Array([0xa9, 0x57]));
+                  console.log("已发送命令 A9 57");
+                } finally {
+                  writerA9.releaseLock();
+                }
+              }
+            } catch (e) {
+              console.error("发送 A9 57 失败：", e);
+            }
             return true;
           }
         }
@@ -244,12 +262,14 @@ const DieselPreheatingPanel = ({
                                           await writerA8.write(
                                             new Uint8Array([0xa8, 0x58])
                                           );
-                                          console.log("写入命令 A8 58 完成");
+                                          console.log(
+                                            "写入命令 A8 58 完成，开始监听返回 A8 58"
+                                          );
                                         } finally {
                                           writerA8.releaseLock();
                                         }
                                         // 监听A8 58
-                                        await waitForA858(reader);
+                                        await waitForA858(reader, serialPort);
                                       } catch (error) {
                                         console.error(
                                           "Failed to send command A8 58:",
@@ -288,12 +308,14 @@ const DieselPreheatingPanel = ({
                                 await writerA8.write(
                                   new Uint8Array([0xa8, 0x58])
                                 );
-                                console.log("写入命令 A8 58 完成");
+                                console.log(
+                                  "写入命令 A8 58 完成，开始监听返回 A8 58"
+                                );
                               } finally {
                                 writerA8.releaseLock();
                               }
                               // 监听A8 58
-                              await waitForA858(reader);
+                              await waitForA858(reader, serialPort);
                             } catch (error) {
                               console.error(
                                 "Failed to send command A8 58:",
@@ -384,12 +406,14 @@ const DieselPreheatingPanel = ({
                                 await writerA8.write(
                                   new Uint8Array([0xa8, 0x58])
                                 );
-                                console.log("写入命令 A8 58 完成");
+                                console.log(
+                                  "写入命令 A8 58 完成，开始监听返回 A8 58"
+                                );
                               } finally {
                                 writerA8.releaseLock();
                               }
                               // 监听A8 58
-                              await waitForA858(reader);
+                              await waitForA858(reader, serialPort);
                             } catch (error) {
                               console.error(
                                 "Failed to send command A8 58:",
