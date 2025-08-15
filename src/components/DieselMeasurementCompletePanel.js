@@ -141,18 +141,13 @@ const DieselMeasurementCompletePanel = ({
                   console.log(`A9数据高低位: ${b2} ${b3}`);
                   const b2Dec = value[1] * 256 + value[2];
                   console.log(`A9十进制：${b2Dec}`);
-                  // 跳过第一个A9返回值
-                  if (a9CountRef.current === 0) {
-                    a9CountRef.current += 1;
-                  } else {
-                    setA9Values((prev) => {
-                      const next = [...prev];
-                      const idx = next.findIndex((v) => v === null);
-                      if (idx !== -1) next[idx] = b2Dec;
-                      return next;
-                    });
-                    a9CountRef.current += 1;
-                  }
+                  // 每收到一次A9包，依次填写到a9Values
+                  setA9Values((prev) => {
+                    const next = [...prev];
+                    const idx = next.findIndex((v) => v === null);
+                    if (idx !== -1) next[idx] = b2Dec;
+                    return next;
+                  });
                 }
               }
             }
@@ -177,7 +172,7 @@ const DieselMeasurementCompletePanel = ({
         }
 
         // 等待A9包返回
-        await new Promise((res) => setTimeout(res, 1000));
+        await new Promise((res) => setTimeout(res, 200));
         // 关闭串口
         readActive = false;
         reader.releaseLock();
