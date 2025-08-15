@@ -10,9 +10,11 @@ import DieselPreheatingPanel from "./DieselPreheatingPanel";
  */
 const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
   const [isPreheating, setIsPreheating] = useState(false);
+  const [serialPort, setSerialPort] = useState(null);
 
   const handleBack = () => {
     setIsPreheating(false);
+    setSerialPort(null);
   };
 
   const handleCalibrate = async () => {
@@ -20,6 +22,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       const port = await navigator.serial.requestPort();
       console.log("Selected port:", port);
       // 这里可以添加后续对端口的处理逻辑
+      setSerialPort(port);
       setIsPreheating(true);
     } catch (error) {
       console.error("Serial port selection was cancelled or failed:", error);
@@ -31,6 +34,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       <DieselPreheatingPanel
         onBack={handleBack}
         onCalibrate={handleCalibrate}
+        serialPort={serialPort}
       />
     );
   }
