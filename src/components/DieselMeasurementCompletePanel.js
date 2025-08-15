@@ -63,8 +63,9 @@ const DieselMeasurementCompletePanel = ({
       }
       try {
         // 用户授权串口
-        portRef = await navigator.serial.requestPort();
-        await portRef.open({ baudRate: 9600 });
+        // 禁止在此选择串口，串口对象应通过 props 传递
+        // portRef = await navigator.serial.requestPort();
+        // await portRef.open({ baudRate: 9600 });
         writerRef = portRef.writable.getWriter();
 
         // 监听串口返回
