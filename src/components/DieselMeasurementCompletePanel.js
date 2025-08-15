@@ -98,6 +98,7 @@ const DieselMeasurementCompletePanel = ({
                 .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                 .join(" ");
               console.log("Raw Recv:", rawHexStr);
+              console.log("Raw Recv length:", value.length);
               // 检查A6开头
               if (value[0] === 0xa6) {
                 // 打印16进制
@@ -175,6 +176,8 @@ const DieselMeasurementCompletePanel = ({
           console.log("已发送: A9 57");
         }
 
+        // 等待A9包返回
+        await new Promise((res) => setTimeout(res, 1000));
         // 关闭串口
         readActive = false;
         reader.releaseLock();
