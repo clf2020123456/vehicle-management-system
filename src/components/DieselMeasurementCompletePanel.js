@@ -159,22 +159,132 @@ const DieselMeasurementCompletePanel = ({
         const command = new Uint8Array([0xa6, 0x5a]);
         const commandA9 = new Uint8Array([0xa9, 0x57]);
 
-        // 重复4次流程
+        // 用循环压缩指令发送
         for (let round = 0; round < 3; round++) {
-          // 3秒内每500ms发A6 5A
-          for (let i = 0; i < 12; i++) {
+          for (let i = 0; i < 5; i++) {
             await writerRef.write(command);
             console.log("已发送: A6 5A");
             await new Promise((res) => setTimeout(res, 500));
           }
-          // 发A9 57
-          try {
-            await writerRef.write(commandA9);
-            console.log("已发送: A9 57");
-          } catch (e) {
-            console.log("A9 57发送失败", e);
-          }
+          await writerRef.write(commandA9);
+          console.log("已发送: A9 57");
         }
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(commandA9);
+        console.log("已发送: A9 57");
+        // 第2轮
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(commandA9);
+        console.log("已发送: A9 57");
+        // 第3轮
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(command);
+        console.log("已发送: A6 5A");
+        await new Promise((res) => setTimeout(res, 500));
+        await writerRef.write(commandA9);
+        console.log("已发送: A9 57");
 
         // 关闭串口
         readActive = false;
