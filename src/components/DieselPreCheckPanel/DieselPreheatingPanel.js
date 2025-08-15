@@ -37,7 +37,7 @@ const DieselPreheatingPanel = ({
               console.warn("释放 WritableStream 锁时出错，可能已释放", e);
             }
           }
-          console.log("Sent preheat command A1 01 5E to serial port");
+          console.log("Sent preheat command A1 5E to serial port");
 
           // 监听返回 A1 FF 60
           const reader = serialPort.readable.getReader();
@@ -78,6 +78,7 @@ const DieselPreheatingPanel = ({
                   value[i + 1] === 0xff &&
                   value[i + 2] === 0x60;
                 if (isA1FF60) {
+                  console.log("收到 A1 FF 60 返回");
                   gotResponse = true;
                   clearTimeout(timeoutId);
                   console.log("收到 A1 FF 60 返回，发送 A0 01 5F");
@@ -523,6 +524,7 @@ const DieselPreheatingPanel = ({
                   }
                   break;
                 } else if (isA1015E) {
+                  console.log("收到 A1 01 5E 返回");
                   gotResponse = true;
                   clearTimeout(timeoutId);
                   console.log("收到 A1 01 5E 返回，发送 A2 5E");
@@ -595,6 +597,7 @@ const DieselPreheatingPanel = ({
                   }
                   break;
                 } else if (isA1005F) {
+                  console.log("收到 A1 00 5F 返回");
                   gotResponse = true;
                   clearTimeout(timeoutId);
                   console.log("收到 A1 00 5F 返回，无需发送命令");
