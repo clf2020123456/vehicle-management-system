@@ -21,7 +21,8 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
     try {
       const port = await navigator.serial.requestPort();
       console.log("Selected port:", port);
-      // 这里可以添加后续对端口的处理逻辑
+      await port.open({ baudRate: 9600 });
+      console.log("Serial port opened with baudRate 9600");
       setSerialPort(port);
       setIsPreheating(true);
     } catch (error) {
