@@ -20,12 +20,6 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
 
   const handleCalibrate = async () => {
     try {
-      // 如果已有串口且已打开，直接复用
-      if (serialPort && serialPort.readable && serialPort.writable) {
-        console.log("串口已打开，直接复用:", serialPort);
-        setStep("preheating");
-        return;
-      }
       const port = await navigator.serial.requestPort();
       console.log("Selected port:", port);
       await port.open({ baudRate: 9600 });
@@ -33,7 +27,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       setSerialPort(port);
       setStep("preheating");
     } catch (error) {
-      console.error("Serial port selection was cancelled或打开失败:", error);
+      console.error("Serial port selection was cancelled or failed:", error);
     }
   };
 
