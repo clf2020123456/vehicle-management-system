@@ -93,6 +93,11 @@ const DieselMeasurementCompletePanel = ({
             while (readActive) {
               const { value, done } = await reader.read();
               if (done || !value) break;
+              // 调试：打印所有收到的原始数据（16进制显示）
+              const rawHexStr = Array.from(value)
+                .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+                .join(" ");
+              console.log("Raw Recv:", rawHexStr);
               // 检查A6开头
               if (value[0] === 0xa6) {
                 // 打印16进制
