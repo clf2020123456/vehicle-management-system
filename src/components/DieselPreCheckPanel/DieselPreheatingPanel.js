@@ -100,10 +100,22 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
 
   return (
     <div className="flex flex-col items-center justify-center space-y-4 text-center p-6">
-      <h3 className="text-xl font-bold mb-4 text-white">
+      <h3
+        className={`text-xl font-bold mb-4 ${
+          preheatStatus === "failed"
+            ? "text-red-600 animate-pulse"
+            : "text-white"
+        }`}
+      >
         {preheatStatus === "preheating" ? "正在预热" : "预热失败"}
       </h3>
-      <div className="whitespace-pre-line text-white text-base leading-relaxed">
+      <div
+        className={`whitespace-pre-line text-base leading-relaxed ${
+          preheatStatus === "failed"
+            ? "text-red-600 animate-pulse"
+            : "text-white"
+        }`}
+      >
         {preheatStatus === "preheating"
           ? "仪器正在预热中，请稍后尝试"
           : "预热失败"}
