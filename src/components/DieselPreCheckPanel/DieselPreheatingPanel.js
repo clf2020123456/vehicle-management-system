@@ -580,7 +580,31 @@ const DieselPreheatingPanel = ({
                             found = true;
                             clearTimeout(a2TimeoutId);
                             setPreheatStatus("success");
-                            console.log("收到 A2 5E 返回，检测成功");
+                            console.log("收到 A2 5E 返回，立即发送 A8 58");
+                            // 发送A8 58
+                            console.log("准备发送命令 A8 58");
+                            try {
+                              if (serialPort.writable.locked) {
+                                console.warn("WritableStream 已锁定，等待解锁");
+                                await new Promise((resolve) =>
+                                  setTimeout(resolve, 100)
+                                );
+                              }
+                              const writerA8 = serialPort.writable.getWriter();
+                              try {
+                                await writerA8.write(
+                                  new Uint8Array([0xa8, 0x58])
+                                );
+                                console.log("写入命令 A8 58 完成");
+                              } finally {
+                                writerA8.releaseLock();
+                              }
+                            } catch (error) {
+                              console.error(
+                                "Failed to send command A8 58:",
+                                error
+                              );
+                            }
                             break;
                           }
                         }
