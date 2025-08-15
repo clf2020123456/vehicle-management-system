@@ -198,6 +198,7 @@ const DieselPreheatingPanel = ({
                                         "收到 A2 5E 返回，立即发送 A8 58"
                                       );
                                       // 发送A8 58
+                                      console.log("准备发送命令 A8 58");
                                       try {
                                         if (serialPort.writable.locked) {
                                           console.warn(
