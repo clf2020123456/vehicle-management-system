@@ -163,13 +163,11 @@ const DieselMeasurementCompletePanel = ({
         for (let round = 0; round < 3; round++) {
           // 3秒内每500ms发A6 5A
           for (let i = 0; i < 12; i++) {
-            if (isUnmounted) break;
             await writerRef.write(command);
             console.log("已发送: A6 5A");
             await new Promise((res) => setTimeout(res, 500));
           }
           // 发A9 57
-          if (isUnmounted) break;
           try {
             await writerRef.write(commandA9);
             console.log("已发送: A9 57");
