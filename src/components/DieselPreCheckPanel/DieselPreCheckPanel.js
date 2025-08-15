@@ -48,12 +48,7 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
   }
 
   if (step === "standardComplete") {
-    return (
-      <DieselStandardCompletePanel
-        serialPort={serialPort}
-        setModalStatus={setModalStatus}
-      />
-    );
+    return <DieselStandardCompletePanel serialPort={serialPort} />;
   }
 
   return (
