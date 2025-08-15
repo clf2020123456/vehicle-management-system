@@ -50,6 +50,24 @@ const DieselMeasurementCompletePanel = ({
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
+    // 进入页面先关闭所有已打开的串口，防止端口占用
+    (async () => {
+      if ("serial" in navigator) {
+        try {
+          const ports = await navigator.serial.getPorts();
+          for (const port of ports) {
+            try {
+              await port.close();
+            } catch (e) {
+              // 忽略关闭异常
+            }
+          }
+        } catch (e) {
+          // 忽略获取端口异常
+        }
+      }
+    })();
+
     let portRef = null;
     let writerRef = null;
     let timerRef = null;
@@ -142,7 +160,7 @@ const DieselMeasurementCompletePanel = ({
         const commandA9 = new Uint8Array([0xa9, 0x57]);
 
         // 重复4次流程
-        for (let round = 0; round < 4; round++) {
+        for (let round = 0; round < 3; round++) {
           // 3秒内每500ms发A6 5A
           for (let i = 0; i < 12; i++) {
             if (isUnmounted) break;
