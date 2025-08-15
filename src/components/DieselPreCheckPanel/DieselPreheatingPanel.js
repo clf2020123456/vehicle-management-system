@@ -28,9 +28,10 @@ const DieselPreheatingPanel = ({ onBack, onCalibrate, serialPort }) => {
           const timeoutId = setTimeout(() => {
             if (!gotResponse) {
               console.warn("监听超时：未收到 A1 FF 60 返回");
+              setPreheatStatus("failed");
               reader.releaseLock();
             }
-          }, 5000);
+          }, 10000);
 
           while (!gotResponse) {
             const { value, done } = await reader.read();
