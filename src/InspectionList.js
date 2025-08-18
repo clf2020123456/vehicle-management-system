@@ -2846,6 +2846,7 @@ const InspectionList = () => {
                     resetAll={resetAll}
                     navigate={navigate}
                     setModalStatus={setModalStatus}
+                    detectionType={detectionType}
                   />
                 )}
                 {modalStatus === "dieselStandardComplete" && (

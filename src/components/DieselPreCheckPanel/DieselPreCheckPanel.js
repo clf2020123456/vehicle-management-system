@@ -9,7 +9,12 @@ import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
  * @param {Function} props.navigate
  * @param {Function} props.setModalStatus
  */
-const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
+const DieselPreCheckPanel = ({
+  resetAll,
+  navigate,
+  setModalStatus,
+  detectionType,
+}) => {
   const [step, setStep] = useState("init"); // init, preheating, standardComplete
   const [serialPort, setSerialPort] = useState(null);
 
@@ -24,6 +29,17 @@ const DieselPreCheckPanel = ({ resetAll, navigate, setModalStatus }) => {
       console.log("Selected port:", port);
       await port.open({ baudRate: 9600 });
       console.log("Serial port opened with baudRate 9600");
+      // 新增：氮氧检测时发送 0x01 命令
+      if (detectionType === "nox") {
+        try {
+          const writer = port.writable.getWriter();
+          await writer.write(new Uint8Array([0x01]));
+          writer.releaseLock();
+          console.log("已发送 0x01 命令（氮氧检测）");
+        } catch (err) {
+          console.error("发送 0x01 命令失败：", err);
+        }
+      }
       setSerialPort(port);
       setStep("preheating");
     } catch (error) {
