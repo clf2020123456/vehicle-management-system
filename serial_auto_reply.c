@@ -115,12 +115,51 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     printf("[INFO] Listening on %s @9600 8N1, Ctrl+C to quit.\n", port_name);
+
+    // 新增：滑动窗口缓冲区，自动组包
+    uint8_t fa_buf[22] = {0};
+    int fa_buf_len = 0;
+
     while (keep_running) {
         uint8_t rx;
         ssize_t nRead = read(fd, &rx, 1);
         if (nRead < 0) { perror("[ERR] Read error"); break; }
         if (nRead == 0) continue;
         printf("[RX ] 0x%02X\n", rx);
+
+        // 滑动窗口组包
+        if (fa_buf_len == 0 && rx != 0xFA) {
+            // 非FA包头，直接走原有逻辑
+        } else {
+            // 推入缓冲区
+            if (fa_buf_len == 0 && rx == 0xFA) {
+                fa_buf[0] = rx;
+                fa_buf_len = 1;
+            } else if (fa_buf_len > 0 && fa_buf_len < 22) {
+                fa_buf[fa_buf_len++] = rx;
+            }
+            // 检查是否组满22字节
+            if (fa_buf_len == 22) {
+                // 打印17~20字节
+                printf("[FA包] 17~20字节(HEX): %02X %02X %02X %02X\n",
+                    fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
+                printf("[FA包] 17~20字节(DEC): %u %u %u %u\n",
+                    fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
+                uint32_t val = ((uint32_t)fa_buf[16] << 24) |
+                               ((uint32_t)fa_buf[17] << 16) |
+                               ((uint32_t)fa_buf[18] << 8)  |
+                               ((uint32_t)fa_buf[19]);
+                printf("[FA包] 拼接后十进制值: %u\n", val);
+                double dan_yang_zhi = val * 0.01;
+                printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
+                fa_buf_len = 0; // 清空缓冲区，准备下一个包
+                continue; // 不再走原有switch逻辑
+            }
+            // 未满22字节，继续收集
+            continue;
+        }
+
+        // 原有协议处理
         const uint8_t *reply = NULL;
         size_t len = 0;
         uint8_t dynFrame[FRAME_LEN];
@@ -143,31 +182,6 @@ int main(int argc, char *argv[]) {
                 break;
             default:
                 printf("[WARN] Unhandled byte, ignore.\n");
-                // 新增：监听FA开头的22字节数据包
-                if (rx == 0xFA) {
-                    uint8_t buf[22];
-                    buf[0] = 0xFA;
-                    ssize_t total = 1;
-                    while (total < 22) {
-                        ssize_t n = read(fd, buf + total, 22 - total);
-                        if (n <= 0) break;
-                        total += n;
-                    }
-                    if (total == 22) {
-                        // 打印17,18,19,20字节（下标16~19）
-                        printf("[FA包] 17~20字节(HEX): %02X %02X %02X %02X\n",
-                            buf[16], buf[17], buf[18], buf[19]);
-                        // 拼成32位无符号整数
-                        uint32_t val = ((uint32_t)buf[16] << 24) |
-                                       ((uint32_t)buf[17] << 16) |
-                                       ((uint32_t)buf[18] << 8)  |
-                                       ((uint32_t)buf[19]);
-                        double dan_yang_zhi = val * 0.01;
-                        printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
-                    } else {
-                        printf("[FA包] 数据长度不足22字节，忽略\n");
-                    }
-                }
                 break;
         }
         if (reply && write(fd, reply, len) == (ssize_t)len) {
