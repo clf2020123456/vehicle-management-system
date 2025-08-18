@@ -1673,7 +1673,7 @@ const InspectionList = () => {
           }
         `}
                         >
-                          烟度测量
+                          {detectionType === "nox" ? "氮氧检测" : "烟度测量"}
                         </span>
                         <span
                           className={`px-3 py-1 rounded-full text-white text-sm cursor-default select-none ${
