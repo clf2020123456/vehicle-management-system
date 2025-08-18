@@ -908,6 +908,10 @@ const InspectionList = () => {
 
   // 原有 handleDieselStartDetection 无监听逻辑，补充如下：
   async function handleDieselStartDetection() {
+    // 如果是氮氧检测，不发送A1 5F命令
+    if (detectionType === "nox") {
+      return;
+    }
     if (serialPort) {
       try {
         // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
