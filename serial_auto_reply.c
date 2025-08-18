@@ -145,22 +145,31 @@ int main(int argc, char *argv[]) {
             printf("\n");
         }
         // 检查缓冲区是否为完整FA包
-        if (fa_buf_len == 22 && fa_buf[0] == 0xFA) {
-            // 打印17~20字节
-            printf("[FA包] 19~22字节(HEX): %02X %02X %02X %02X\n",
-                fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
-            printf("[FA包] 19~22字节(DEC): %u %u %u %u\n",
-                fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
-            uint32_t val = ((uint32_t)fa_buf[18] << 24) |
-                           ((uint32_t)fa_buf[19] << 16) |
-                           ((uint32_t)fa_buf[20] << 8)  |
-                           ((uint32_t)fa_buf[21]);
-            printf("[FA包] 拼接后十进制值: %u\n", val);
-            double dan_yang_zhi = val * 0.01;
-            printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
+        while (fa_buf_len >= 22) {
+            if (fa_buf[0] == 0xFA) {
+                // 打印19~22字节
+                printf("[FA包] 19~22字节(HEX): %02X %02X %02X %02X\n",
+                    fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
+                printf("[FA包] 19~22字节(DEC): %u %u %u %u\n",
+                    fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
+                uint32_t val = ((uint32_t)fa_buf[18] << 24) |
+                               ((uint32_t)fa_buf[19] << 16) |
+                               ((uint32_t)fa_buf[20] << 8)  |
+                               ((uint32_t)fa_buf[21]);
+                printf("[FA包] 拼接后十进制值: %u\n", val);
+                double dan_yang_zhi = val * 0.01;
+                printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
 
-            // 继续滑动窗口，允许粘包
-            // 不清空fa_buf_len，继续推进
+                // 处理完后，缓冲区后移22字节
+                if (fa_buf_len > 22) {
+                    memmove(fa_buf, fa_buf + 22, fa_buf_len - 22);
+                }
+                fa_buf_len -= 22;
+            } else {
+                // 如果不是FA包头，丢弃第一个字节，继续检查
+                memmove(fa_buf, fa_buf + 1, fa_buf_len - 1);
+                fa_buf_len -= 1;
+            }
         }
 
         // 原有协议处理
