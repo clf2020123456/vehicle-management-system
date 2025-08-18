@@ -36,8 +36,33 @@ const DieselPreCheckPanel = ({
           await writer.write(new Uint8Array([0x01]));
           writer.releaseLock();
           console.log("已发送 0x01 命令（氮氧检测）");
+
+          // 监听FA开头的22字节数据并打印
+          const reader = port.readable.getReader();
+          let found = false;
+          while (!found) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value && value.length >= 22) {
+              // 查找FA开头的22字节包
+              for (let i = 0; i <= value.length - 22; i++) {
+                if (value[i] === 0xfa) {
+                  const packet = value.slice(i, i + 22);
+                  if (packet.length === 22) {
+                    const hexStr = Array.from(packet)
+                      .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
+                      .join(" ");
+                    console.log("收到FA开头的22字节包：", hexStr);
+                    found = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          reader.releaseLock();
         } catch (err) {
-          console.error("发送 0x01 命令失败：", err);
+          console.error("发送 0x01 命令或监听FA包失败：", err);
         }
       }
       setSerialPort(port);
