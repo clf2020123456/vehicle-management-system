@@ -147,14 +147,14 @@ int main(int argc, char *argv[]) {
         // 检查缓冲区是否为完整FA包
         if (fa_buf_len == 22 && fa_buf[0] == 0xFA) {
             // 打印17~20字节
-            printf("[FA包] 17~20字节(HEX): %02X %02X %02X %02X\n",
-                fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
-            printf("[FA包] 17~20字节(DEC): %u %u %u %u\n",
-                fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
-            uint32_t val = ((uint32_t)fa_buf[16] << 24) |
-                           ((uint32_t)fa_buf[17] << 16) |
-                           ((uint32_t)fa_buf[18] << 8)  |
-                           ((uint32_t)fa_buf[19]);
+            printf("[FA包] 19~22字节(HEX): %02X %02X %02X %02X\n",
+                fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
+            printf("[FA包] 19~22字节(DEC): %u %u %u %u\n",
+                fa_buf[18], fa_buf[19], fa_buf[20], fa_buf[21]);
+            uint32_t val = ((uint32_t)fa_buf[18] << 24) |
+                           ((uint32_t)fa_buf[19] << 16) |
+                           ((uint32_t)fa_buf[20] << 8)  |
+                           ((uint32_t)fa_buf[21]);
             printf("[FA包] 拼接后十进制值: %u\n", val);
             double dan_yang_zhi = val * 0.01;
             printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
