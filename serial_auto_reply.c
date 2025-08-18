@@ -116,7 +116,7 @@ int main(int argc, char *argv[]) {
     }
     printf("[INFO] Listening on %s @9600 8N1, Ctrl+C to quit.\n", port_name);
 
-    // 新增：滑动窗口缓冲区，自动组包
+    // 新增：循环缓冲区，自动检测FA包
     uint8_t fa_buf[22] = {0};
     int fa_buf_len = 0;
 
@@ -127,36 +127,32 @@ int main(int argc, char *argv[]) {
         if (nRead == 0) continue;
         printf("[RX ] 0x%02X\n", rx);
 
-        // 滑动窗口组包
-        if (fa_buf_len == 0 && rx != 0xFA) {
-            // 非FA包头，直接走原有逻辑
+        // 推入循环缓冲区
+        if (fa_buf_len < 22) {
+            fa_buf[fa_buf_len++] = rx;
         } else {
-            // 推入缓冲区
-            if (fa_buf_len == 0 && rx == 0xFA) {
-                fa_buf[0] = rx;
-                fa_buf_len = 1;
-            } else if (fa_buf_len > 0 && fa_buf_len < 22) {
-                fa_buf[fa_buf_len++] = rx;
-            }
-            // 检查是否组满22字节
-            if (fa_buf_len == 22) {
-                // 打印17~20字节
-                printf("[FA包] 17~20字节(HEX): %02X %02X %02X %02X\n",
-                    fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
-                printf("[FA包] 17~20字节(DEC): %u %u %u %u\n",
-                    fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
-                uint32_t val = ((uint32_t)fa_buf[16] << 24) |
-                               ((uint32_t)fa_buf[17] << 16) |
-                               ((uint32_t)fa_buf[18] << 8)  |
-                               ((uint32_t)fa_buf[19]);
-                printf("[FA包] 拼接后十进制值: %u\n", val);
-                double dan_yang_zhi = val * 0.01;
-                printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
-                fa_buf_len = 0; // 清空缓冲区，准备下一个包
-                continue; // 不再走原有switch逻辑
-            }
-            // 未满22字节，继续收集
-            continue;
+            // 左移一位，推入新字节
+            memmove(fa_buf, fa_buf + 1, 21);
+            fa_buf[21] = rx;
+        }
+
+        // 检查缓冲区是否为完整FA包
+        if (fa_buf_len == 22 && fa_buf[0] == 0xFA) {
+            // 打印17~20字节
+            printf("[FA包] 17~20字节(HEX): %02X %02X %02X %02X\n",
+                fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
+            printf("[FA包] 17~20字节(DEC): %u %u %u %u\n",
+                fa_buf[16], fa_buf[17], fa_buf[18], fa_buf[19]);
+            uint32_t val = ((uint32_t)fa_buf[16] << 24) |
+                           ((uint32_t)fa_buf[17] << 16) |
+                           ((uint32_t)fa_buf[18] << 8)  |
+                           ((uint32_t)fa_buf[19]);
+            printf("[FA包] 拼接后十进制值: %u\n", val);
+            double dan_yang_zhi = val * 0.01;
+            printf("[FA包] 氮氧制值: %.2f\n", dan_yang_zhi);
+
+            // 继续滑动窗口，允许粘包
+            // 不清空fa_buf_len，继续推进
         }
 
         // 原有协议处理
