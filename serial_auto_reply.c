@@ -136,6 +136,14 @@ int main(int argc, char *argv[]) {
             fa_buf[21] = rx;
         }
 
+        // 调试：每当缓冲区满22字节，打印当前窗口内容
+        if (fa_buf_len == 22) {
+            printf("[DEBUG] 当前22字节窗口: ");
+            for (int i = 0; i < 22; ++i) {
+                printf("%02X ", fa_buf[i]);
+            }
+            printf("\n");
+        }
         // 检查缓冲区是否为完整FA包
         if (fa_buf_len == 22 && fa_buf[0] == 0xFA) {
             // 打印17~20字节
