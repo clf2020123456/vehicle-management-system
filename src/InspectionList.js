@@ -147,36 +147,7 @@ const InspectionList = () => {
   // 新增：WebSocket实例引用
   const wsRef = React.useRef(null);
   // 屏蔽特定串口选择对话框干扰日志
-  React.useEffect(() => {
-    const originalLog = console.log;
-    const originalWarn = console.warn;
-    const originalError = console.error;
 
-    const filterMessage = (msg) =>
-      typeof msg === "string" &&
-      msg.includes(
-        "Chooser dialog is not displaying a port blocked by the Serial blocklist"
-      );
-
-    console.log = (...args) => {
-      if (args.some(filterMessage)) return;
-      originalLog.apply(console, args);
-    };
-    console.warn = (...args) => {
-      if (args.some(filterMessage)) return;
-      originalWarn.apply(console, args);
-    };
-    console.error = (...args) => {
-      if (args.some(filterMessage)) return;
-      originalError.apply(console, args);
-    };
-
-    return () => {
-      console.log = originalLog;
-      console.warn = originalWarn;
-      console.error = originalError;
-    };
-  }, []);
   // 新增：使用轮询方式替代WebSocket，定时fetch后端AI诊断结果
   React.useEffect(() => {
     let intervalId = null;
@@ -941,9 +912,9 @@ const InspectionList = () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     // 如果是氮氧检测，不发送A1 5F命令
     console.log("执行handleDieselStartDetection");
-    if (detectionType === "nox") {
+    /*   if (detectionType === "nox") {
       return;
-    }
+    } */
     if (serialPort) {
       try {
         // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
