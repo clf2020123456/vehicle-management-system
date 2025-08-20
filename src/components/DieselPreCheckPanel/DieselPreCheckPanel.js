@@ -108,12 +108,6 @@ const DieselPreCheckPanel = ({
         >
           返回
         </button>
-        <button
-          onClick={handleCalibrate}
-          className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-        >
-          校准
-        </button>
       </div>
     </div>
   );

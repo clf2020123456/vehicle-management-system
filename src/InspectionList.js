@@ -912,16 +912,16 @@ const InspectionList = () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     // 如果是氮氧检测，不发送A1 5F命令
     console.log("执行handleDieselStartDetection");
-    /*   if (detectionType === "nox") {
-      return;
-    } */
+
     if (serialPort) {
       try {
-        // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
-        const writer = await getWriter();
-        await writer.write(new Uint8Array([0xa1, 0x5f]));
-        releaseWriter();
-        console.log("已发送 A1 5F 到串口设备");
+        // 🚀 第一步：只有非氮氧检测才发送 A1 5F（在倒计时结束立即执行）
+        if (detectionType !== "nox") {
+          const writer = await getWriter();
+          await writer.write(new Uint8Array([0xa1, 0x5f]));
+          releaseWriter();
+          console.log("已发送 A1 5F 到串口设备");
+        }
 
         // 第二步：监听串口是否返回 A1005F 或 A1FF60
         const reader = getReader();
@@ -1406,16 +1406,15 @@ const InspectionList = () => {
         reader = getReader();
         if (!reader) {
           console.error("无法获取串口读取器");
-          return;
         }
         while (!isCancelled) {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
-            console.log("串口收到数据:", value);
             const hexStr = Array.from(value)
               .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
               .join("");
+            console.log("串口收到数据:", hexStr);
             if (hexStr.includes("A1005F")) {
               setModalStatus("preheating");
               setShowModal(true);
@@ -1759,10 +1758,12 @@ const InspectionList = () => {
                 </div>
                 {modalStatus === "preheating" && (
                   <>
-                    <h3 className="text-xl font-bold mb-4 text-center">
-                      进行预热准备,请稍等...
+                    <h3 className="text-xl font-bold text-center mb-[100px]">
+                      正在预热...
                     </h3>
-                    <div className="flex justify-center mb-4">
+                    <div>仪器正在预热中，请稍后尝试</div>
+
+                    {/*         <div className="flex justify-center mb-4">
                       <svg
                         className="animate-spin h-10 w-10 text-blue-600"
                         xmlns="http://www.w3.org/2000/svg"
@@ -1783,16 +1784,23 @@ const InspectionList = () => {
                           d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
                         ></path>
                       </svg>
-                    </div>
+                    </div> */}
                     <div className="flex justify-center">
                       <button
                         onClick={() => {
                           resetAll();
                           navigate("/inspection-list");
                         }}
-                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                        className="px-6 py-2 mr-[50px] bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
                       >
                         返回
+                      </button>
+
+                      <button
+                        onClick={handleDieselStartDetection}
+                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+                      >
+                        再次校准
                       </button>
                     </div>
                   </>
@@ -3111,6 +3119,8 @@ const InspectionList = () => {
                             setModalStatus("dieselPreCheck");
                             setShowModal(true);
                             setDetectionType("nox");
+                            // 新增：氮氧检测也执行handleDieselStartDetection
+                            await handleDieselStartDetection();
                           } catch (error) {
                             console.error("串口选择或打开失败:", error);
                             const errorMessage = error?.message || "未知错误";
