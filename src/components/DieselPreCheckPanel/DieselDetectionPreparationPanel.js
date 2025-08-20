@@ -1,6 +1,5 @@
 /**
- * 柴油检测准备页面
- * DieselPreCheckPanel 组件
+ * 柴油检测准备页面组件（DieselDetectionPreparationPanel）
  * 主要功能：
  * - 作为柴油车检测准备的面板组件，管理检测准备的步骤状态
  * - 提供校准功能，向串口发送命令并监听设备反馈
@@ -25,7 +24,7 @@ import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
  * @param {Function} props.setModalStatus
  */
 
-const DieselPreCheckPanel = ({
+const DieselDetectionPreparationPanel = ({
   resetAll,
   navigate,
   setModalStatus,
@@ -141,4 +140,4 @@ const DieselPreCheckPanel = ({
   );
 };
 
-export default DieselPreCheckPanel;
+export default DieselDetectionPreparationPanel;
