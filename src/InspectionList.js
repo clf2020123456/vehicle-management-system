@@ -933,13 +933,6 @@ const InspectionList = () => {
         }
         let gotResponse = false;
 
-        const timeoutId = setTimeout(() => {
-          console.warn("监听超时：未收到 A1005F 或 A1FF60");
-
-          setShowModal(true);
-          releaseReader();
-        }, 5000);
-
         while (true) {
           if (!reader) {
             console.error("读取器已释放或不存在，停止读取");
@@ -957,13 +950,11 @@ const InspectionList = () => {
                 .join("")
                 .toUpperCase();
               if (hex === "A1005F") {
-                clearTimeout(timeoutId);
                 setModalStatus("preheating");
                 setShowModal(true);
                 gotResponse = true;
                 break;
               } else if (hex === "A1FF60") {
-                clearTimeout(timeoutId);
                 setShowModal(true);
                 gotResponse = true;
                 break;
