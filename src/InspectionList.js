@@ -1430,10 +1430,12 @@ const InspectionList = () => {
               .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
               .join("");
             console.log("串口收到数据:", hexStr);
+
             if (hexStr.includes("A1005F")) {
               setModalStatus("preheating");
               setShowModal(true);
             } else if (hexStr.includes("A1FF60")) {
+              setModalStatus("dieselPreCheck");
               setShowModal(true);
             }
           }
