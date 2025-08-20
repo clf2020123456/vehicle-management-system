@@ -117,6 +117,7 @@ const DieselPreheatingPanel = ({
           console.warn("WritableStream 已锁定，跳过本次写入，防止并发冲突");
           return;
         }
+        let reader;
         try {
           const writer = serialPort.writable.getWriter();
           console.log("准备写入命令 A1 5F");
@@ -134,7 +135,7 @@ const DieselPreheatingPanel = ({
           console.log("Sent preheat command A1 5E to serial port");
 
           // 监听返回 A1 FF 60
-          const reader = serialPort.readable.getReader();
+          reader = serialPort.readable.getReader();
           let gotResponse = false;
           const timeoutId = setTimeout(() => {
             if (!gotResponse) {
@@ -483,9 +484,20 @@ const DieselPreheatingPanel = ({
               }
             }
           }
-          reader.releaseLock();
+          try {
+            reader.releaseLock();
+          } catch (e) {
+            console.warn("释放 reader 锁时出错，可能已释放", e);
+          }
         } catch (error) {
           console.error("Failed to send preheat command:", error);
+          if (reader) {
+            try {
+              reader.releaseLock();
+            } catch (e) {
+              console.warn("释放 reader 锁时出错，可能已释放", e);
+            }
+          }
         }
       }
     };

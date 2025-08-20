@@ -1,4 +1,28 @@
-// InspectionList.js
+/**
+ * InspectionList 组件
+ * 主要功能：
+ * - 管理尾气检测诊断的整个流程和状态
+ * - 处理车牌选择、检测数据采集、AI诊断结果展示
+ * - 控制串口通信，发送和接收检测命令及数据
+ * - 生成并下载尾气检测诊断报告 PDF
+ * - 管理检测各阶段的倒计时和状态切换
+ * - 处理柴油车和非柴油车的不同检测流程
+ *
+ * 主要函数说明：
+ * - handleDeviceZeroing: 发送调零命令到串口设备，处理响应
+ * - handleClosePump: 发送关泵命令并重置检测状态
+ * - resetAll: 重置所有检测相关状态和数据
+ * - handleSubmitDiagnosis: 提交检测数据到后端，获取AI诊断结果并生成报告
+ * - handleDieselStartDetection: 柴油检测开始，发送启动命令并监听串口响应
+ * - handleCalibrateDevice: 设备校准，发送校准命令并监听反馈
+ * - fetchInspectionDataAndSave: 读取串口数据，解析并保存检测数据
+ * - getIdleCheckResult: 根据检测数据判断是否合格及不合格原因
+ * - generateExhaustReportPdf: 生成尾气检测诊断报告PDF文件
+ * - isSelfCheckQualified: 判断自检数据是否合格
+ * - getSelfCheckIssues: 获取自检不合格的具体原因
+ * - handlePlateChange: 处理车牌输入变化，更新相关字段
+ * - handleTabChange: 切换治理前后检测标签页
+ */
 import React, { useState, useEffect, useRef } from "react";
 import API_BASE, { WS_BASE_URL } from "./env/apiBase";
 
@@ -1754,28 +1778,6 @@ const InspectionList = () => {
                     </h3>
                     <div>仪器正在预热中，请稍后尝试</div>
 
-                    {/*         <div className="flex justify-center mb-4">
-                      <svg
-                        className="animate-spin h-10 w-10 text-blue-600"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                        ></path>
-                      </svg>
-                    </div> */}
                     <div className="flex justify-center">
                       <button
                         onClick={() => {
