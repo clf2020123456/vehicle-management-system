@@ -2961,35 +2961,8 @@ const InspectionList = () => {
                             // 其他能源类型可在此扩展
                           }
                         } catch (error) {
-                          console.error("串口选择或打开失败:", error);
-                          const errorMessage = error?.message || "未知错误";
-                          let userMessage = "串口选择或打开失败。";
-
-                          if (errorMessage.includes("NotFoundError")) {
-                            userMessage +=
-                              " 未检测到串口设备，请确认设备已连接。";
-                          } else if (errorMessage.includes("SecurityError")) {
-                            userMessage +=
-                              " 权限被拒绝，请允许浏览器访问串口设备。";
-                          } else if (errorMessage.includes("NetworkError")) {
-                            userMessage +=
-                              " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
-                          } else if (
-                            errorMessage.includes("InvalidStateError")
-                          ) {
-                            userMessage += " 串口设备状态无效，可能已被占用。";
-                          } else if (
-                            errorMessage.includes(
-                              "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
-                            )
-                          ) {
-                            userMessage +=
-                              " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
-                          } else {
-                            userMessage += ` 错误信息：${errorMessage}`;
-                          }
-
-                          alert(userMessage);
+                          console.error("串口打开失败:", error);
+                          alert(error);
                           resetAll();
                         }
                       }}
@@ -3081,32 +3054,8 @@ const InspectionList = () => {
                             setDetectionType("smoke");
                             await handleDieselStartDetection();
                           } catch (error) {
-                            console.error("串口选择或打开失败:", error);
-                            const msg = error?.message || "未知错误";
-                            let userMessage = "串口选择或打开失败。";
-
-                            if (msg.includes("NotFoundError")) {
-                              userMessage += " 未检测到设备，请确认已连接。";
-                            } else if (msg.includes("SecurityError")) {
-                              userMessage +=
-                                " 权限被拒绝，请允许浏览器访问串口。";
-                            } else if (msg.includes("NetworkError")) {
-                              userMessage +=
-                                " 设备可能被占用或异常，请关闭其他程序后重试。";
-                            } else if (msg.includes("InvalidStateError")) {
-                              userMessage += " 串口状态无效，可能已被占用。";
-                            } else if (
-                              msg.includes(
-                                "Failed to execute 'open' on 'SerialPort'"
-                              )
-                            ) {
-                              userMessage +=
-                                " 无法打开串口，可能未连接、被占用、权限不足或波特率错误。";
-                            } else {
-                              userMessage += ` 错误信息：${msg}`;
-                            }
-
-                            alert(userMessage);
+                            console.error("串口打开失败:", error);
+                            alert(error);
                             resetAll();
                           }
                         }}
