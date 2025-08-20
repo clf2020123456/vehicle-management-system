@@ -71,7 +71,6 @@ const InspectionList = () => {
   // 新增：是否处于“油门踩到底”阶段，true为踩到底，false为松开油门
   const [isThrottleDownPhase, setIsThrottleDownPhase] = useState(true);
 
-  // 新增：柴油车烟度检测三次取值
   const [smokeKValues, setSmokeKValues] = useState([null, null, null]);
 
   const handleDeviceZeroing = async () => {
@@ -147,7 +146,37 @@ const InspectionList = () => {
 
   // 新增：WebSocket实例引用
   const wsRef = React.useRef(null);
+  // 屏蔽特定串口选择对话框干扰日志
+  React.useEffect(() => {
+    const originalLog = console.log;
+    const originalWarn = console.warn;
+    const originalError = console.error;
 
+    const filterMessage = (msg) =>
+      typeof msg === "string" &&
+      msg.includes(
+        "Chooser dialog is not displaying a port blocked by the Serial blocklist"
+      );
+
+    console.log = (...args) => {
+      if (args.some(filterMessage)) return;
+      originalLog.apply(console, args);
+    };
+    console.warn = (...args) => {
+      if (args.some(filterMessage)) return;
+      originalWarn.apply(console, args);
+    };
+    console.error = (...args) => {
+      if (args.some(filterMessage)) return;
+      originalError.apply(console, args);
+    };
+
+    return () => {
+      console.log = originalLog;
+      console.warn = originalWarn;
+      console.error = originalError;
+    };
+  }, []);
   // 新增：使用轮询方式替代WebSocket，定时fetch后端AI诊断结果
   React.useEffect(() => {
     let intervalId = null;
@@ -908,7 +937,10 @@ const InspectionList = () => {
 
   // 原有 handleDieselStartDetection 无监听逻辑，补充如下：
   async function handleDieselStartDetection() {
+    // 延时200ms，确保串口ready
+    await new Promise((resolve) => setTimeout(resolve, 200));
     // 如果是氮氧检测，不发送A1 5F命令
+    console.log("执行handleDieselStartDetection");
     if (detectionType === "nox") {
       return;
     }
@@ -3039,6 +3071,8 @@ const InspectionList = () => {
                             setModalStatus("dieselPreCheck");
                             setShowModal(true);
                             setDetectionType("smoke");
+                            // 新增：点击烟度检测后调用发送命令函数
+                            await handleDieselStartDetection();
                           } catch (error) {
                             console.error("串口选择或打开失败:", error);
                             const errorMessage = error?.message || "未知错误";
