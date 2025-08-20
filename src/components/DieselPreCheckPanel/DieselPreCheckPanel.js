@@ -1,3 +1,17 @@
+/**
+ * DieselPreCheckPanel 组件
+ * 主要功能：
+ * - 作为柴油车检测准备的面板组件，管理检测准备的步骤状态
+ * - 提供校准功能，向串口发送命令并监听设备反馈
+ * - 根据检测类型（如氮氧检测）发送特定命令并处理响应数据
+ * - 控制检测准备流程的步骤切换（init, preheating, standardComplete）
+ *
+ * 主要函数说明：
+ * - handleBack: 返回初始步骤，重置步骤状态
+ * - handleCalibrate: 异步执行校准操作，发送命令并监听串口数据包
+ * - handlePreheatSuccess: 处理预热成功，重置步骤状态
+ */
+
 import React, { useState } from "react";
 import DieselPreheatingPanel from "./DieselPreheatingPanel";
 import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
@@ -9,6 +23,7 @@ import DieselStandardCompletePanel from "./DieselStandardCompletePanel";
  * @param {Function} props.navigate
  * @param {Function} props.setModalStatus
  */
+
 const DieselPreCheckPanel = ({
   resetAll,
   navigate,
@@ -16,16 +31,22 @@ const DieselPreCheckPanel = ({
   detectionType,
   serialPort, // 新增：由父组件传入
 }) => {
-  const [step, setStep] = useState("init"); // init, preheating, standardComplete
+  // 组件内部状态，表示当前检测准备步骤，可能值：init（初始）、preheating（预热中）、standardComplete（标准完成）
+  const [step, setStep] = useState("init");
 
+  // handleBack 函数：处理返回操作，将步骤重置为初始状态，不重置串口对象
   const handleBack = () => {
     setStep("init");
     // 不再重置serialPort
   };
 
+  // handleCalibrate 函数：异步执行校准操作
+  // 1. 如果串口已打开且检测类型为氮氧检测，发送 0x01 命令启动校准
+  // 2. 监听串口返回的以 FA 开头的 22 字节数据包，并打印日志
+  // 3. 捕获并打印发送或监听过程中的异常
+  // 4. 校准完成后，将步骤状态切换为 preheating（预热中）
   const handleCalibrate = async () => {
     try {
-      // 仅保留数据收发功能，串口选择和打开串口功能已迁移
       if (serialPort && detectionType === "nox") {
         try {
           const writer = serialPort.writable.getWriter();
@@ -33,14 +54,13 @@ const DieselPreCheckPanel = ({
           writer.releaseLock();
           console.log("已发送 0x01 命令（氮氧检测）");
 
-          // 监听FA开头的22字节数据并打印
+          // 监听串口数据，查找以 FA 开头的 22 字节包
           const reader = serialPort.readable.getReader();
           let found = false;
           while (!found) {
             const { value, done } = await reader.read();
             if (done) break;
             if (value && value.length >= 22) {
-              // 查找FA开头的22字节包
               for (let i = 0; i <= value.length - 22; i++) {
                 if (value[i] === 0xfa) {
                   const packet = value.slice(i, i + 22);
@@ -67,6 +87,7 @@ const DieselPreCheckPanel = ({
     }
   };
 
+  // handlePreheatSuccess 函数：处理预热成功事件，重置步骤状态为初始
   const handlePreheatSuccess = () => {
     setStep("init");
   };
