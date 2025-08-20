@@ -41,7 +41,7 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import DieselMeasurementCompletePanel from "./components/DieselMeasurementCompletePanel";
-import DieselPreCheckPanel from "./components/DieselPreCheckPanel/DieselPreCheckPanel";
+import DieselDetectionPreparationPanel from "./components/DieselPreCheckPanel/DieselDetectionPreparationPanel";
 import DieselStandardCompletePanel from "./components/DieselPreCheckPanel/DieselStandardCompletePanel";
 
 const InspectionList = () => {
@@ -2850,7 +2850,7 @@ const InspectionList = () => {
                   </div>
                 )}
                 {modalStatus === "dieselPreCheck" && (
-                  <DieselPreCheckPanel
+                  <DieselDetectionPreparationPanel
                     resetAll={resetAll}
                     navigate={navigate}
                     setModalStatus={setModalStatus}
