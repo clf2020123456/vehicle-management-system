@@ -923,11 +923,61 @@ const InspectionList = () => {
           console.log("已发送 A1 5F 到串口设备");
         }
 
-        // 监听串口返回的逻辑已删除
+        // 第二步：监听串口是否返回 A1005F 或 A1FF60
+        const reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+
+          setShowModal(true);
+          return;
+        }
+        let gotResponse = false;
+
+        const timeoutId = setTimeout(() => {
+          console.warn("监听超时：未收到 A1005F 或 A1FF60");
+
+          setShowModal(true);
+          releaseReader();
+        }, 5000);
+
+        while (true) {
+          if (!reader) {
+            console.error("读取器已释放或不存在，停止读取");
+            break;
+          }
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 2) {
+            for (let i = 0; i < value.length - 2; i++) {
+              const a = value[i];
+              const b = value[i + 1];
+              const c = value[i + 2];
+              const hex = [a, b, c]
+                .map((v) => v.toString(16).padStart(2, "0"))
+                .join("")
+                .toUpperCase();
+              if (hex === "A1005F") {
+                clearTimeout(timeoutId);
+                setModalStatus("preheating");
+                setShowModal(true);
+                gotResponse = true;
+                break;
+              } else if (hex === "A1FF60") {
+                clearTimeout(timeoutId);
+                setShowModal(true);
+                gotResponse = true;
+                break;
+              }
+            }
+          }
+          if (gotResponse) break;
+        }
+
+        releaseReader();
       } catch (e) {
         console.error("发送或监听 A1 5F 失败", e);
 
-        // setShowModal(true); // 删除显示模态框逻辑
+        setShowModal(true);
       }
     }
   }
@@ -1344,7 +1394,51 @@ const InspectionList = () => {
       });
   }, []);
 
-  /* 监听串口返回，检查 A1005F 和 A1FF60 监听逻辑已删除 */
+  // 新增：监听串口返回，检查 A1005F 和 A1FF60
+  useEffect(() => {
+    if (!serialPort) return;
+
+    let isCancelled = false;
+    let reader = null;
+
+    const readLoop = async () => {
+      try {
+        reader = getReader();
+        if (!reader) {
+          console.error("无法获取串口读取器");
+        }
+        while (!isCancelled) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value && value.length > 0) {
+            const hexStr = Array.from(value)
+              .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
+              .join("");
+            console.log("串口收到数据:", hexStr);
+            if (hexStr.includes("A1005F")) {
+              setModalStatus("preheating");
+              setShowModal(true);
+            } else if (hexStr.includes("A1FF60")) {
+              setShowModal(true);
+            }
+          }
+        }
+      } catch (err) {
+        console.error("串口读取失败:", err);
+      } finally {
+        releaseReader();
+      }
+    };
+
+    readLoop();
+
+    return () => {
+      isCancelled = true;
+      if (reader) {
+        reader.cancel().catch(() => {});
+      }
+    };
+  }, [serialPort]);
 
   const renderFields = (fields, tab) => (
     <div className="space-y-4">
