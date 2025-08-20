@@ -2851,6 +2851,7 @@ const InspectionList = () => {
                     navigate={navigate}
                     setModalStatus={setModalStatus}
                     detectionType={detectionType}
+                    serialPort={serialPort}
                   />
                 )}
                 {modalStatus === "dieselStandardComplete" && (
@@ -3016,9 +3017,61 @@ const InspectionList = () => {
                             return;
                           }
                           setStartedDetection(true);
-                          setModalStatus("dieselPreCheck");
-                          setShowModal(true);
-                          setDetectionType("smoke");
+                          try {
+                            // 如果已有打开的串口，先关闭并释放资源
+                            if (serialPort) {
+                              try {
+                                await releaseReader();
+                                await releaseWriter();
+                                await serialPort.close();
+                                console.log("已关闭之前打开的串口");
+                              } catch (closeError) {
+                                console.warn("关闭之前串口失败:", closeError);
+                              }
+                              setSerialPort(null);
+                            }
+                            // 请求用户选择串口
+                            const port = await navigator.serial.requestPort();
+                            // 打开串口，设置波特率等参数
+                            await port.open({ baudRate: 9600 });
+                            console.log("串口已打开:", port);
+                            setSerialPort(port);
+                            setModalStatus("dieselPreCheck");
+                            setShowModal(true);
+                            setDetectionType("smoke");
+                          } catch (error) {
+                            console.error("串口选择或打开失败:", error);
+                            const errorMessage = error?.message || "未知错误";
+                            let userMessage = "串口选择或打开失败。";
+
+                            if (errorMessage.includes("NotFoundError")) {
+                              userMessage +=
+                                " 未检测到串口设备，请确认设备已连接。";
+                            } else if (errorMessage.includes("SecurityError")) {
+                              userMessage +=
+                                " 权限被拒绝，请允许浏览器访问串口设备。";
+                            } else if (errorMessage.includes("NetworkError")) {
+                              userMessage +=
+                                " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                            } else if (
+                              errorMessage.includes("InvalidStateError")
+                            ) {
+                              userMessage +=
+                                " 串口设备状态无效，可能已被占用。";
+                            } else if (
+                              errorMessage.includes(
+                                "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                              )
+                            ) {
+                              userMessage +=
+                                " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
+                            } else {
+                              userMessage += ` 错误信息：${errorMessage}`;
+                            }
+
+                            alert(userMessage);
+                            resetAll();
+                          }
                         }}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
                       >

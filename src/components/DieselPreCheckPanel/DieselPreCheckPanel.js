@@ -14,31 +14,27 @@ const DieselPreCheckPanel = ({
   navigate,
   setModalStatus,
   detectionType,
+  serialPort, // 新增：由父组件传入
 }) => {
   const [step, setStep] = useState("init"); // init, preheating, standardComplete
-  const [serialPort, setSerialPort] = useState(null);
 
   const handleBack = () => {
     setStep("init");
-    setSerialPort(null);
+    // 不再重置serialPort
   };
 
   const handleCalibrate = async () => {
     try {
-      const port = await navigator.serial.requestPort();
-      console.log("Selected port:", port);
-      await port.open({ baudRate: 9600 });
-      console.log("Serial port opened with baudRate 9600");
-      // 新增：氮氧检测时发送 0x01 命令
-      if (detectionType === "nox") {
+      // 仅保留数据收发功能，串口选择和打开串口功能已迁移
+      if (serialPort && detectionType === "nox") {
         try {
-          const writer = port.writable.getWriter();
+          const writer = serialPort.writable.getWriter();
           await writer.write(new Uint8Array([0x01]));
           writer.releaseLock();
           console.log("已发送 0x01 命令（氮氧检测）");
 
           // 监听FA开头的22字节数据并打印
-          const reader = port.readable.getReader();
+          const reader = serialPort.readable.getReader();
           let found = false;
           while (!found) {
             const { value, done } = await reader.read();
@@ -65,10 +61,9 @@ const DieselPreCheckPanel = ({
           console.error("发送 0x01 命令或监听FA包失败：", err);
         }
       }
-      setSerialPort(port);
       setStep("preheating");
     } catch (error) {
-      console.error("Serial port selection was cancelled or failed:", error);
+      console.error("handleCalibrate执行失败:", error);
     }
   };
 
