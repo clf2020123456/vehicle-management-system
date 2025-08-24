@@ -1579,12 +1579,18 @@ app.post("/api/diesel-smoke-diagnosis", async (req, res) => {
   try {
     const { a9Values, detectionResult } = req.body;
     const summary = `
-      这是汽车尾气排放检测中的烟度检测项目，测量了三次烟度值，单位为m-1。
+      这是汽车尾气排放检测中的烟度检测项目，测量了三次烟度值，单位为光吸收系数（m⁻¹）。
       请根据以下烟度检测数据，对检测结果进行评价和分析：
 
-      第一次取值：${a9Values[0] !== null ? a9Values[0] + " m-1" : "_"}
-      第二次取值：${a9Values[1] !== null ? a9Values[1] + " m-1" : "_"}
-      第三次取值：${a9Values[2] !== null ? a9Values[2] + " m-1" : "_"}
+      第一次取值：${
+        a9Values[0] !== null ? a9Values[0] + " 光吸收系数（m⁻¹）" : "_"
+      }
+      第二次取值：${
+        a9Values[1] !== null ? a9Values[1] + " 光吸收系数（m⁻¹）" : "_"
+      }
+      第三次取值：${
+        a9Values[2] !== null ? a9Values[2] + " 光吸收系数（m⁻¹）" : "_"
+      }
 
       请给出专业、友好的诊断说明。
     `.trim();
