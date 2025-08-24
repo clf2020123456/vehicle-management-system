@@ -69,11 +69,7 @@ const DieselPreCheckPanel = ({
               const kRaw = (value[3] << 8) | value[4];
               const kValue = kRaw * 0.01;
               console.log("K值（十进制）:", kValue);
-              //       if (kValue < 0.3) {
-              if (
-                kValue <
-                0.0000000000000000000000000000000000000000000000000000000000000000000000001
-              ) {
+              if (kValue < 0.3) {
                 setStep("dataError");
               } else {
                 setStep("blow3Times");
