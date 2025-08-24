@@ -338,10 +338,20 @@ const DieselMeasurementCompletePanel = ({
               );
               const data = response.data;
               if (data.success) {
+                // 计算烟度平均值
+                let highSmokeValue = "--";
+                if (
+                  Array.isArray(a9Values) &&
+                  a9Values.length === 3 &&
+                  a9Values.every((v) => typeof v === "number")
+                ) {
+                  const avg = (a9Values[0] + a9Values[1] + a9Values[2]) / 3;
+                  highSmokeValue = avg.toFixed(3);
+                }
                 const reportData = {
                   obdResult: "合格/不合格", // 可根据实际数据替换
                   exhaustResult: "合格/不合格", // 可根据实际数据替换
-                  highSmokeValue: highInputs?.CO || "--",
+                  highSmokeValue,
                   highSmokeLimit: "<=0.8",
                   noxValue: highInputs?.NO || "--",
                   noxLimit: "<=1200",
