@@ -114,19 +114,19 @@ const DieselMeasurementCompletePanel = ({
                   .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                   .join(" ");
                 console.log("Recv: " + hexStr);
-                // 打印第2、3字节
-                if (value.length >= 3) {
-                  const b2 = value[1]
+                // 打印第4、5字节
+                if (value.length >= 5) {
+                  const b4 = value[3]
                     .toString(16)
                     .toUpperCase()
                     .padStart(2, "0");
-                  const b3 = value[2]
+                  const b5 = value[4]
                     .toString(16)
                     .toUpperCase()
                     .padStart(2, "0");
-                  console.log(`${b2} ${b3}`);
+                  console.log(`${b4} ${b5}`);
                   // 打印十进制
-                  const b2Dec = value[1] * 256 + value[2];
+                  const b2Dec = (value[3] * 256 + value[4]) * 0.01;
                   console.log(`十进制：${b2Dec}`);
                   setB2Dec(b2Dec);
                 }
@@ -137,17 +137,17 @@ const DieselMeasurementCompletePanel = ({
                   .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                   .join(" ");
                 console.log("Recv: " + hexStr);
-                if (value.length >= 3) {
-                  const b2 = value[1]
+                if (value.length >= 5) {
+                  const b4 = value[3]
                     .toString(16)
                     .toUpperCase()
                     .padStart(2, "0");
-                  const b3 = value[2]
+                  const b5 = value[4]
                     .toString(16)
                     .toUpperCase()
                     .padStart(2, "0");
-                  console.log(`A9数据高低位: ${b2} ${b3}`);
-                  const b2Dec = value[1] * 256 + value[2];
+                  console.log(`A9数据高低位: ${b4} ${b5}`);
+                  const b2Dec = (value[3] * 256 + value[4]) * 0.01;
                   console.log(`A9十进制：${b2Dec}`);
                   // 每收到一次A9包，依次填写到a9Values
                   setA9Values((prev) => {
