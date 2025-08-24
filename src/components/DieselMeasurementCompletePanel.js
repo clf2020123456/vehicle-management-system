@@ -285,30 +285,6 @@ const DieselMeasurementCompletePanel = ({
           <div>合格/不合格</div>
           <div className="font-semibold">检测限值</div>
           <div>_</div>
-          <button
-            onClick={async () => {
-              try {
-                const response = await apiBase.post(
-                  "/api/diesel-smoke-diagnosis",
-                  {
-                    a9Values,
-                    detectionResult: "合格/不合格",
-                  }
-                );
-                const data = response.data;
-                if (data.success) {
-                  //    alert("诊断结果：" + data.diagnosis);
-                } else {
-                  //     alert("诊断失败");
-                }
-              } catch (error) {
-                //      alert("请求失败：" + error.message);
-              }
-            }}
-            className="col-span-2 mt-4 px-4 py-2 bg-green-600 rounded hover:bg-green-700 transition"
-          >
-            发送诊断请求
-          </button>
         </div>
       )}
       {detectionType === "nox" && (
@@ -347,24 +323,24 @@ const DieselMeasurementCompletePanel = ({
           重新检测
         </button>
         <button
-          onClick={() => {
-            if (!selectedPlate) {
-              alert("请选择车牌号后再开始检测");
-              return;
+          onClick={async () => {
+            try {
+              const response = await apiBase.post(
+                "/api/diesel-smoke-diagnosis",
+                {
+                  a9Values,
+                  detectionResult: "合格/不合格",
+                }
+              );
+              const data = response.data;
+              if (data.success) {
+                //    alert("诊断结果：" + data.diagnosis);
+              } else {
+                //     alert("诊断失败");
+              }
+            } catch (error) {
+              //   alert("请求失败：" + error.message);
             }
-            // 组装传递给新页面的诊断数据
-            const reportData = {
-              obdResult: "合格/不合格", // 这里可根据实际数据替换
-              exhaustResult: "合格/不合格", // 这里可根据实际数据替换
-              highSmokeValue: highInputs?.CO || "--",
-              highSmokeLimit: "<=0.8",
-              noxValue: highInputs?.NO || "--",
-              noxLimit: "<=1200",
-              aiDiagnosis: result || "无诊断结果",
-            };
-            navigate("/diesel-ai-diagnosis", {
-              state: { reportData },
-            });
           }}
           className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
         >
