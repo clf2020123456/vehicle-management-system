@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import apiBase from "../env/apiBase";
 
 /**
  * 柴油检测完成阶段面板
@@ -287,24 +288,21 @@ const DieselMeasurementCompletePanel = ({
           <button
             onClick={async () => {
               try {
-                const response = await fetch("/api/diesel-smoke-diagnosis", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify({
+                const response = await apiBase.post(
+                  "/api/diesel-smoke-diagnosis",
+                  {
                     a9Values,
                     detectionResult: "合格/不合格",
-                  }),
-                });
-                const data = await response.json();
+                  }
+                );
+                const data = response.data;
                 if (data.success) {
-                  alert("诊断结果：" + data.diagnosis);
+                  //    alert("诊断结果：" + data.diagnosis);
                 } else {
-                  alert("诊断失败");
+                  //     alert("诊断失败");
                 }
               } catch (error) {
-                alert("请求失败：" + error.message);
+                //      alert("请求失败：" + error.message);
               }
             }}
             className="col-span-2 mt-4 px-4 py-2 bg-green-600 rounded hover:bg-green-700 transition"
