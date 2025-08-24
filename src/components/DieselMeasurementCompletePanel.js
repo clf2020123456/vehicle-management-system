@@ -249,6 +249,9 @@ const DieselMeasurementCompletePanel = ({
     setPhaseRound,
   ]);
 
+  // 新增loading状态
+  const [aiLoading, setAiLoading] = useState(false);
+
   return (
     <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
       <h3 className="text-2xl font-bold text-white">
@@ -324,6 +327,7 @@ const DieselMeasurementCompletePanel = ({
         </button>
         <button
           onClick={async () => {
+            setAiLoading(true);
             try {
               const response = await apiBase.post(
                 "/api/diesel-smoke-diagnosis",
@@ -334,17 +338,31 @@ const DieselMeasurementCompletePanel = ({
               );
               const data = response.data;
               if (data.success) {
-                //    alert("诊断结果：" + data.diagnosis);
+                const reportData = {
+                  obdResult: "合格/不合格", // 可根据实际数据替换
+                  exhaustResult: "合格/不合格", // 可根据实际数据替换
+                  highSmokeValue: highInputs?.CO || "--",
+                  highSmokeLimit: "<=0.8",
+                  noxValue: highInputs?.NO || "--",
+                  noxLimit: "<=1200",
+                  aiDiagnosis: data.diagnosis || "无诊断结果",
+                };
+                navigate("/diesel-ai-diagnosis", { state: { reportData } });
               } else {
-                //     alert("诊断失败");
+                alert("诊断失败");
               }
             } catch (error) {
               //   alert("请求失败：" + error.message);
+            } finally {
+              setAiLoading(false);
             }
           }}
-          className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
+          className={`px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300 ${
+            aiLoading ? "opacity-60 cursor-not-allowed" : ""
+          }`}
+          disabled={aiLoading}
         >
-          柴油车AI诊断
+          {aiLoading ? "AI诊断中..." : "柴油车AI诊断"}
         </button>
       </div>
     </div>
