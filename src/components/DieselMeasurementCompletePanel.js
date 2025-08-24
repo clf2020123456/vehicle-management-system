@@ -70,28 +70,36 @@ const DieselMeasurementCompletePanel = ({
 
     let portRef = null;
     let writerRef = null;
+    let readerRef = null;
     let timerRef = null;
     let sendCount = 0;
     let isUnmounted = false;
 
     async function connectAndSend() {
-      if (!("serial" in navigator)) {
-        alert("当前浏览器不支持 Web Serial API，请使用最新版 Chrome 或 Edge。");
+      // 直接使用缓存的串口
+      const port = window.serialPortValue?.port;
+      if (!port) {
+        alert("未检测到已连接的串口，请先连接串口设备！");
+        return;
+      }
+      if (!port.readable || !port.writable) {
+        alert("串口不可用，请重新连接！");
+        return;
+      }
+      if (port.readable.locked) {
+        alert("串口流已被其他reader锁定，请先完成上一步操作或刷新页面后重试。");
         return;
       }
       try {
-        // 用户授权串口
-        portRef = await navigator.serial.requestPort();
-        await portRef.open({ baudRate: 9600 });
-        writerRef = portRef.writable.getWriter();
+        writerRef = port.writable.getWriter();
+        readerRef = port.readable.getReader();
 
         // 监听串口返回
-        const reader = portRef.readable.getReader();
         let readActive = true;
         (async function readLoop() {
           try {
             while (readActive) {
-              const { value, done } = await reader.read();
+              const { value, done } = await readerRef.read();
               if (done || !value) break;
               // 调试：打印所有收到的原始数据（16进制显示）
               const rawHexStr = Array.from(value)
@@ -177,11 +185,10 @@ const DieselMeasurementCompletePanel = ({
 
         // 等待A9包返回
         await new Promise((res) => setTimeout(res, 200));
-        // 关闭串口
+        // 不关闭串口
         readActive = false;
-        reader.releaseLock();
-        writerRef.releaseLock();
-        await portRef.close();
+        if (readerRef) readerRef.releaseLock();
+        if (writerRef) writerRef.releaseLock();
       } catch (err) {
         console.log("串口异常", err);
         console.log("串口连接失败: " + err.message);
@@ -193,9 +200,8 @@ const DieselMeasurementCompletePanel = ({
     return () => {
       isUnmounted = true;
       if (timerRef) clearInterval(timerRef);
-      // 关闭读取
-      // 由于readActive和reader在作用域内，已在上面处理
       if (writerRef) writerRef.releaseLock();
+      if (readerRef) readerRef.releaseLock();
       if (portRef) portRef.close();
     };
   }, []);

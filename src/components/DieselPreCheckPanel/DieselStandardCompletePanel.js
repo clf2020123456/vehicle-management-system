@@ -11,18 +11,26 @@ import React from "react";
 const DieselStandardCompletePanel = ({
   setModalStatus,
   detectionType,
-  serialPort,
   dieselCompleteCountdown,
 }) => {
   // 烟度/氮氧检测按钮点击
   const handleDetectClick = async () => {
-    if (serialPort) {
+    console.log("window.serialPortValue: ", window.serialPortValue);
+    const port = window.serialPortValue?.port;
+    if (port) {
+      if (port.readable.locked) {
+        console.warn(
+          "串口流已被其他reader锁定，请先完成上一步操作或刷新页面后重试。"
+        );
+        alert("串口流已被其他reader锁定，请先完成上一步操作或刷新页面后重试。");
+        return;
+      }
       try {
-        const writer = serialPort.writable.getWriter();
+        const writer = port.writable.getWriter();
         await writer.write(new Uint8Array([0xa8, 0x58]));
         writer.releaseLock();
         // 监听返回 A8 58
-        const reader = serialPort.readable.getReader();
+        const reader = port.readable.getReader();
         let gotResponse = false;
         const timeoutId = setTimeout(() => {
           if (!gotResponse) {
@@ -57,7 +65,7 @@ const DieselStandardCompletePanel = ({
 
   return (
     <div className="flex flex-col items-center justify-center space-y-4 text-center p-6">
-      <h3 className="text-xl font-bold mb-4 text-white">校准完成</h3>
+      {/*   <h3 className="text-xl font-bold mb-4 text-white">校准完成</h3> */}
       <div className="whitespace-pre-line text-white text-base leading-relaxed">
         将取样枪插入排气管
       </div>

@@ -1,28 +1,4 @@
-/**
- * InspectionList 组件
- * 主要功能：
- * - 管理尾气检测诊断的整个流程和状态
- * - 处理车牌选择、检测数据采集、AI诊断结果展示
- * - 控制串口通信，发送和接收检测命令及数据
- * - 生成并下载尾气检测诊断报告 PDF
- * - 管理检测各阶段的倒计时和状态切换
- * - 处理柴油车和非柴油车的不同检测流程
- *
- * 主要函数说明：
- * - handleDeviceZeroing: 发送调零命令到串口设备，处理响应
- * - handleClosePump: 发送关泵命令并重置检测状态
- * - resetAll: 重置所有检测相关状态和数据
- * - handleSubmitDiagnosis: 提交检测数据到后端，获取AI诊断结果并生成报告
- * - handleDieselStartDetection: 柴油检测开始，发送启动命令并监听串口响应
- * - handleCalibrateDevice: 设备校准，发送校准命令并监听反馈
- * - fetchInspectionDataAndSave: 读取串口数据，解析并保存检测数据
- * - getIdleCheckResult: 根据检测数据判断是否合格及不合格原因
- * - generateExhaustReportPdf: 生成尾气检测诊断报告PDF文件
- * - isSelfCheckQualified: 判断自检数据是否合格
- * - getSelfCheckIssues: 获取自检不合格的具体原因
- * - handlePlateChange: 处理车牌输入变化，更新相关字段
- * - handleTabChange: 切换治理前后检测标签页
- */
+// InspectionList.js
 import React, { useState, useEffect, useRef } from "react";
 import API_BASE, { WS_BASE_URL } from "./env/apiBase";
 
@@ -32,7 +8,7 @@ import autoTable from "jspdf-autotable";
 import { createRadarChart } from "./utils/chartUtils";
 import Chart from "chart.js/auto";
 import notoFont from "../src/fonts/NotoSansSC-VariableFont_wght.ttf";
-
+import DieselPreCheckPanel from "./components/DieselPreCheckPanel/DieselPreCheckPanel";
 import {
   descriptions,
   defaultFields,
@@ -41,10 +17,23 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import DieselMeasurementCompletePanel from "./components/DieselMeasurementCompletePanel";
-import DieselDetectionPreparationPanel from "./components/DieselPreCheckPanel/DieselDetectionPreparationPanel";
 import DieselStandardCompletePanel from "./components/DieselPreCheckPanel/DieselStandardCompletePanel";
+import HandleCalibrate from "./components/DieselPreCheckPanel/handleCalibrate";
 
 const InspectionList = () => {
+  /**
+   * 通过Web Serial API连接串口设备，进行校准操作。
+   * 如果检测类型为氮氧检测（nox），发送特定命令0x01并监听特定格式的数据包。
+   * 成功后进入预热步骤。
+   */
+  const [step, setStep] = useState("init"); // init, preheating, standardComplete
+
+  const [serialPort, setSerialPort] = useState(null);
+
+  /** 柴油车检测步骤： */
+
+  // handleCalibrateClick 已废弃，校准流程由DieselPreCheckPanel组件负责
+
   const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState("before");
   const [plateOptions, setPlateOptions] = useState([]);
@@ -95,6 +84,7 @@ const InspectionList = () => {
   // 新增：是否处于“油门踩到底”阶段，true为踩到底，false为松开油门
   const [isThrottleDownPhase, setIsThrottleDownPhase] = useState(true);
 
+  // 新增：柴油车烟度检测三次取值
   const [smokeKValues, setSmokeKValues] = useState([null, null, null]);
 
   const handleDeviceZeroing = async () => {
@@ -170,7 +160,6 @@ const InspectionList = () => {
 
   // 新增：WebSocket实例引用
   const wsRef = React.useRef(null);
-  // 屏蔽特定串口选择对话框干扰日志
 
   // 新增：使用轮询方式替代WebSocket，定时fetch后端AI诊断结果
   React.useEffect(() => {
@@ -223,9 +212,6 @@ const InspectionList = () => {
   const filteredPlateOptions = plateOptions.filter(({ plate }) =>
     plate.toLowerCase().includes(selectedPlate.toLowerCase())
   );
-
-  // 新增：保存打开的串口对象
-  const [serialPort, setSerialPort] = useState(null);
 
   // 新增：reader 和 writer 的引用，避免重复锁定
   const readerRef = useRef(null);
@@ -932,20 +918,17 @@ const InspectionList = () => {
 
   // 原有 handleDieselStartDetection 无监听逻辑，补充如下：
   async function handleDieselStartDetection() {
-    // 延时200ms，确保串口ready
-    await new Promise((resolve) => setTimeout(resolve, 200));
     // 如果是氮氧检测，不发送A1 5F命令
-    console.log("执行handleDieselStartDetection");
-
+    if (detectionType === "nox") {
+      return;
+    }
     if (serialPort) {
       try {
-        // 🚀 第一步：只有非氮氧检测才发送 A1 5F（在倒计时结束立即执行）
-        if (detectionType !== "nox") {
-          const writer = await getWriter();
-          await writer.write(new Uint8Array([0xa1, 0x5f]));
-          releaseWriter();
-          console.log("已发送 A1 5F 到串口设备");
-        }
+        // 🚀 第一步：直接发送 A1 5F（在倒计时结束立即执行）
+        const writer = await getWriter();
+        await writer.write(new Uint8Array([0xa1, 0x5f]));
+        releaseWriter();
+        console.log("已发送 A1 5F 到串口设备");
 
         // 第二步：监听串口是否返回 A1005F 或 A1FF60
         const reader = getReader();
@@ -956,6 +939,13 @@ const InspectionList = () => {
           return;
         }
         let gotResponse = false;
+
+        const timeoutId = setTimeout(() => {
+          console.warn("监听超时：未收到 A1005F 或 A1FF60");
+
+          setShowModal(true);
+          releaseReader();
+        }, 5000);
 
         while (true) {
           if (!reader) {
@@ -974,11 +964,13 @@ const InspectionList = () => {
                 .join("")
                 .toUpperCase();
               if (hex === "A1005F") {
+                clearTimeout(timeoutId);
                 setModalStatus("preheating");
                 setShowModal(true);
                 gotResponse = true;
                 break;
               } else if (hex === "A1FF60") {
+                clearTimeout(timeoutId);
                 setShowModal(true);
                 gotResponse = true;
                 break;
@@ -1421,21 +1413,20 @@ const InspectionList = () => {
         reader = getReader();
         if (!reader) {
           console.error("无法获取串口读取器");
+          return;
         }
         while (!isCancelled) {
           const { value, done } = await reader.read();
           if (done) break;
           if (value && value.length > 0) {
+            console.log("串口收到数据:", value);
             const hexStr = Array.from(value)
               .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
               .join("");
-            console.log("串口收到数据:", hexStr);
-
             if (hexStr.includes("A1005F")) {
               setModalStatus("preheating");
               setShowModal(true);
             } else if (hexStr.includes("A1FF60")) {
-              setModalStatus("dieselPreCheck");
               setShowModal(true);
             }
           }
@@ -1514,15 +1505,6 @@ const InspectionList = () => {
       )}
     </div>
   );
-
-  useEffect(() => {
-    console.log(
-      "当前 startedDetection:",
-      startedDetection,
-      "selectedTab:",
-      selectedTab
-    );
-  }, [startedDetection, selectedTab]);
 
   return (
     <div className="flex flex-col h-screen bg-[#080532] text-white">
@@ -1775,27 +1757,40 @@ const InspectionList = () => {
                 </div>
                 {modalStatus === "preheating" && (
                   <>
-                    <h3 className="text-xl font-bold text-center mb-[100px]">
-                      正在预热...
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      进行预热准备,请稍等...
                     </h3>
-                    <div>仪器正在预热中，请稍后尝试</div>
-
+                    <div className="flex justify-center mb-4">
+                      <svg
+                        className="animate-spin h-10 w-10 text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                        ></path>
+                      </svg>
+                    </div>
                     <div className="flex justify-center">
                       <button
                         onClick={() => {
                           resetAll();
                           navigate("/inspection-list");
                         }}
-                        className="px-6 py-2 mr-[50px] bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
+                        className="px-6 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition duration-300"
                       >
                         返回
-                      </button>
-
-                      <button
-                        onClick={handleDieselStartDetection}
-                        className="px-6 py-2 bg-gradient-to-br from-[#4FD1C5] to-[#319795] text-white rounded hover:bg-white transition duration-300"
-                      >
-                        再次校准
                       </button>
                     </div>
                   </>
@@ -2112,631 +2107,39 @@ const InspectionList = () => {
                     </h3>
                     <div className="flex justify-center">
                       <button
-                        onClick={async () => {
-                          if (!selectedPlate)
-                            return alert("请选择车牌号后再开始检测");
-                          setStartedDetection(true);
-
-                          try {
-                            if (serialPort) {
-                              try {
-                                await releaseReader();
-                                await releaseWriter();
-                                await serialPort.close();
-                              } catch (e) {
-                                console.warn("关闭串口失败:", e);
-                              }
-                              setSerialPort(null);
-                            }
-
-                            const port = await navigator.serial.requestPort();
-                            await port.open({ baudRate: 9600 });
-                            setSerialPort(port);
-
-                            setModalStatus("dieselPreCheck");
-                            setShowModal(true);
-                            setDetectionType("smoke");
-
-                            // 迁移sendPreheatCommand逻辑到这里
-                            if (port && port.writable) {
-                              if (port.writable.locked) {
-                                console.warn(
-                                  "WritableStream 已锁定，跳过本次写入，防止并发冲突"
-                                );
-                              } else {
-                                let reader;
-                                try {
-                                  const writer = port.writable.getWriter();
-                                  console.log("准备写入命令 A1 5F");
-                                  try {
-                                    await writer.write(
-                                      new Uint8Array([0xa1, 0x5f])
-                                    );
-                                    console.log("写入命令 A1 5F 完成");
-                                  } finally {
-                                    try {
-                                      writer.releaseLock();
-                                      console.log("WritableStream 锁已释放");
-                                    } catch (e) {
-                                      console.warn(
-                                        "释放 WritableStream 锁时出错，可能已释放",
-                                        e
-                                      );
-                                    }
-                                  }
-                                  console.log(
-                                    "Sent preheat command A1 5E to serial port"
-                                  );
-
-                                  // 监听返回 A1 FF 60
-                                  reader = port.readable.getReader();
-                                  let gotResponse = false;
-                                  const timeoutId = setTimeout(() => {
-                                    if (!gotResponse) {
-                                      console.warn(
-                                        "监听超时：未收到 A1 FF 60 返回"
-                                      );
-                                      setModalStatus("preheatFailed");
-                                      try {
-                                        reader.releaseLock();
-                                      } catch (e) {
-                                        console.warn(
-                                          "reader.releaseLock() 出错，可能已释放",
-                                          e
-                                        );
-                                      }
-                                    }
-                                  }, 10000);
-
-                                  while (!gotResponse) {
-                                    const { value, done } = await reader.read();
-                                    if (done) break;
-                                    if (value && value.length > 2) {
-                                      console.log(
-                                        "收到数据:",
-                                        Array.from(value)
-                                          .map((b) =>
-                                            b.toString(16).padStart(2, "0")
-                                          )
-                                          .join(" ")
-                                      );
-                                      for (
-                                        let i = 0;
-                                        i < value.length - 2;
-                                        i++
-                                      ) {
-                                        const isA1005F =
-                                          value[i] === 0xa1 &&
-                                          value[i + 1] === 0x00 &&
-                                          value[i + 2] === 0x5f;
-                                        const isA1015E =
-                                          value[i] === 0xa1 &&
-                                          value[i + 1] === 0x01 &&
-                                          value[i + 2] === 0x5e;
-                                        const isA1FF60 =
-                                          value[i] === 0xa1 &&
-                                          value[i + 1] === 0xff &&
-                                          value[i + 2] === 0x60;
-                                        if (isA1FF60) {
-                                          console.log("收到 A1 FF 60 返回");
-                                          gotResponse = true;
-                                          clearTimeout(timeoutId);
-                                          console.log(
-                                            "收到 A1 FF 60 返回，发送 A0 01 5F"
-                                          );
-                                          try {
-                                            if (port.writable.locked) {
-                                              console.warn(
-                                                "WritableStream 已锁定，等待解锁"
-                                              );
-                                              await new Promise((resolve) =>
-                                                setTimeout(resolve, 100)
-                                              );
-                                            }
-                                            const writer2 =
-                                              port.writable.getWriter();
-                                            console.log(
-                                              "准备写入命令 A0 01 5F"
-                                            );
-                                            try {
-                                              await writer2.write(
-                                                new Uint8Array([
-                                                  0xa0, 0x01, 0x5f,
-                                                ])
-                                              );
-                                              console.log(
-                                                "写入命令 A0 01 5F 完成"
-                                              );
-                                            } finally {
-                                              writer2.releaseLock();
-                                            }
-                                            console.log(
-                                              "Sent command A0 01 5F to serial port"
-                                            );
-
-                                            // 继续监听 A0 60，超时2秒
-                                            let gotSecondResponse = false;
-                                            const secondTimeoutId = setTimeout(
-                                              () => {
-                                                if (!gotSecondResponse) {
-                                                  console.warn(
-                                                    "监听超时：未收到 A0 60 返回，实时检测失败"
-                                                  );
-                                                  setModalStatus(
-                                                    "preheatFailed"
-                                                  );
-                                                  try {
-                                                    reader.releaseLock();
-                                                  } catch (e) {
-                                                    console.warn(
-                                                      "reader.releaseLock() 出错，可能已释放",
-                                                      e
-                                                    );
-                                                  }
-                                                }
-                                              },
-                                              2000
-                                            );
-
-                                            while (!gotSecondResponse) {
-                                              const {
-                                                value: val2,
-                                                done: done2,
-                                              } = await reader.read();
-                                              if (done2) break;
-                                              if (val2 && val2.length > 1) {
-                                                console.log(
-                                                  "收到数据:",
-                                                  Array.from(val2)
-                                                    .map((b) =>
-                                                      b
-                                                        .toString(16)
-                                                        .padStart(2, "0")
-                                                    )
-                                                    .join(" ")
-                                                );
-                                                let foundA0 = false;
-                                                let foundA2 = false;
-                                                for (
-                                                  let j = 0;
-                                                  j < val2.length - 1;
-                                                  j++
-                                                ) {
-                                                  if (
-                                                    val2[j] === 0xa0 &&
-                                                    val2[j + 1] === 0x60
-                                                  ) {
-                                                    // 收到A0 60，立即发送A2 5E
-                                                    foundA0 = true;
-                                                    gotSecondResponse = true;
-                                                    clearTimeout(
-                                                      secondTimeoutId
-                                                    );
-                                                    console.log(
-                                                      "收到 A0 60 返回，立即发送 A2 5E"
-                                                    );
-                                                    // 发送A2 5E
-                                                    try {
-                                                      if (
-                                                        port.writable.locked
-                                                      ) {
-                                                        console.warn(
-                                                          "WritableStream 已锁定，等待解锁"
-                                                        );
-                                                        await new Promise(
-                                                          (resolve) =>
-                                                            setTimeout(
-                                                              resolve,
-                                                              100
-                                                            )
-                                                        );
-                                                      }
-                                                      const writerA2 =
-                                                        port.writable.getWriter();
-                                                      try {
-                                                        await writerA2.write(
-                                                          new Uint8Array([
-                                                            0xa2, 0x5e,
-                                                          ])
-                                                        );
-                                                        console.log(
-                                                          "写入命令 A2 5E 完成"
-                                                        );
-                                                      } finally {
-                                                        writerA2.releaseLock();
-                                                      }
-                                                      // 监听A2 5E反馈，2秒超时
-                                                      let gotA2Response = false;
-                                                      const a2TimeoutId =
-                                                        setTimeout(() => {
-                                                          if (!gotA2Response) {
-                                                            console.warn(
-                                                              "监听超时：未收到 A2 5E 返回，实时检测失败"
-                                                            );
-                                                            setModalStatus(
-                                                              "preheatFailed"
-                                                            );
-                                                            try {
-                                                              reader.releaseLock();
-                                                            } catch (e) {
-                                                              console.warn(
-                                                                "reader.releaseLock() 出错，可能已释放",
-                                                                e
-                                                              );
-                                                            }
-                                                          }
-                                                        }, 2000);
-
-                                                      while (!gotA2Response) {
-                                                        const {
-                                                          value: val3,
-                                                          done: done3,
-                                                        } = await reader.read();
-                                                        if (done3) break;
-                                                        if (
-                                                          val3 &&
-                                                          val3.length > 1
-                                                        ) {
-                                                          console.log(
-                                                            "收到数据:",
-                                                            Array.from(val3)
-                                                              .map((b) =>
-                                                                b
-                                                                  .toString(16)
-                                                                  .padStart(
-                                                                    2,
-                                                                    "0"
-                                                                  )
-                                                              )
-                                                              .join(" ")
-                                                          );
-                                                          for (
-                                                            let k = 0;
-                                                            k < val3.length - 1;
-                                                            k++
-                                                          ) {
-                                                            if (
-                                                              val3[k] ===
-                                                                0xa2 &&
-                                                              val3[k + 1] ===
-                                                                0x5e
-                                                            ) {
-                                                              gotA2Response = true;
-                                                              clearTimeout(
-                                                                a2TimeoutId
-                                                              );
-                                                              setModalStatus(
-                                                                "preheatSuccess"
-                                                              );
-                                                              console.log(
-                                                                "收到 A2 5E 返回，立即发送 A8 58"
-                                                              );
-                                                              // 发送A8 58
-                                                              console.log(
-                                                                "准备发送命令 A8 58"
-                                                              );
-                                                              try {
-                                                                if (
-                                                                  port.writable
-                                                                    .locked
-                                                                ) {
-                                                                  console.warn(
-                                                                    "WritableStream 已锁定，等待解锁"
-                                                                  );
-                                                                  await new Promise(
-                                                                    (resolve) =>
-                                                                      setTimeout(
-                                                                        resolve,
-                                                                        100
-                                                                      )
-                                                                  );
-                                                                }
-                                                                const writerA8 =
-                                                                  port.writable.getWriter();
-                                                                try {
-                                                                  await writerA8.write(
-                                                                    new Uint8Array(
-                                                                      [
-                                                                        0xa8,
-                                                                        0x58,
-                                                                      ]
-                                                                    )
-                                                                  );
-                                                                  console.log(
-                                                                    "写入命令 A8 58 完成，开始监听返回 A8 58"
-                                                                  );
-                                                                } finally {
-                                                                  writerA8.releaseLock();
-                                                                }
-                                                                // 监听A8 58
-                                                                // 这里可以调用等待函数，或省略
-                                                              } catch (error) {
-                                                                console.error(
-                                                                  "Failed to send command A8 58:",
-                                                                  error
-                                                                );
-                                                              }
-                                                              break;
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    } catch (error) {
-                                                      console.error(
-                                                        "Failed to send command A2 5E:",
-                                                        error
-                                                      );
-                                                    }
-                                                    break;
-                                                  }
-                                                  if (
-                                                    val2[j] === 0xa2 &&
-                                                    val2[j + 1] === 0x5e
-                                                  ) {
-                                                    // 收到A2 5E，立即发送A8 58
-                                                    foundA2 = true;
-                                                    gotSecondResponse = true;
-                                                    clearTimeout(
-                                                      secondTimeoutId
-                                                    );
-                                                    setModalStatus(
-                                                      "preheatSuccess"
-                                                    );
-                                                    console.log(
-                                                      "收到 A2 5E 返回，立即发送 A8 58"
-                                                    );
-                                                    try {
-                                                      if (
-                                                        port.writable.locked
-                                                      ) {
-                                                        console.warn(
-                                                          "WritableStream 已锁定，等待解锁"
-                                                        );
-                                                        await new Promise(
-                                                          (resolve) =>
-                                                            setTimeout(
-                                                              resolve,
-                                                              100
-                                                            )
-                                                        );
-                                                      }
-                                                      const writerA8 =
-                                                        port.writable.getWriter();
-                                                      try {
-                                                        await writerA8.write(
-                                                          new Uint8Array([
-                                                            0xa8, 0x58,
-                                                          ])
-                                                        );
-                                                        console.log(
-                                                          "写入命令 A8 58 完成，开始监听返回 A8 58"
-                                                        );
-                                                      } finally {
-                                                        writerA8.releaseLock();
-                                                      }
-                                                      // 监听A8 58
-                                                      // 这里可以调用等待函数，或省略
-                                                    } catch (error) {
-                                                      console.error(
-                                                        "Failed to send command A8 58:",
-                                                        error
-                                                      );
-                                                    }
-                                                    break;
-                                                  }
-                                                }
-                                                if (!foundA0 && !foundA2) {
-                                                  gotSecondResponse = true;
-                                                  clearTimeout(secondTimeoutId);
-                                                  setModalStatus(
-                                                    "preheatFailed"
-                                                  );
-                                                  console.warn(
-                                                    "反馈值不是A0 60/A2 5E，实时检测失败"
-                                                  );
-                                                }
-                                              }
-                                            }
-                                          } catch (error) {
-                                            console.error(
-                                              "Failed to send command A0 01 5F:",
-                                              error
-                                            );
-                                          }
-                                          break;
-                                        } else if (isA1015E) {
-                                          console.log("收到 A1 01 5E 返回");
-                                          gotResponse = true;
-                                          clearTimeout(timeoutId);
-                                          console.log(
-                                            "收到 A1 01 5E 返回，发送 A2 5E"
-                                          );
-                                          try {
-                                            if (port.writable.locked) {
-                                              console.warn(
-                                                "WritableStream 已锁定，等待解锁"
-                                              );
-                                              await new Promise((resolve) =>
-                                                setTimeout(resolve, 100)
-                                              );
-                                            }
-                                            const writer2 =
-                                              port.writable.getWriter();
-                                            console.log("准备写入命令 A2 5E");
-                                            try {
-                                              await writer2.write(
-                                                new Uint8Array([0xa2, 0x5e])
-                                              );
-                                              console.log(
-                                                "写入命令 A2 5E 完成"
-                                              );
-                                            } finally {
-                                              writer2.releaseLock();
-                                            }
-                                            console.log(
-                                              "Sent command A2 5E to serial port"
-                                            );
-
-                                            // 监听A2 5E反馈，2秒超时
-                                            let gotA2Response = false;
-                                            const a2TimeoutId = setTimeout(
-                                              () => {
-                                                if (!gotA2Response) {
-                                                  console.warn(
-                                                    "监听超时：未收到 A2 5E 返回，实时检测失败"
-                                                  );
-                                                  setModalStatus(
-                                                    "preheatFailed"
-                                                  );
-                                                  try {
-                                                    reader.releaseLock();
-                                                  } catch (e) {
-                                                    console.warn(
-                                                      "reader.releaseLock() 出错，可能已释放",
-                                                      e
-                                                    );
-                                                  }
-                                                }
-                                              },
-                                              2000
-                                            );
-
-                                            while (!gotA2Response) {
-                                              const {
-                                                value: val3,
-                                                done: done3,
-                                              } = await reader.read();
-                                              if (done3) break;
-                                              if (val3 && val3.length > 1) {
-                                                console.log(
-                                                  "收到数据:",
-                                                  Array.from(val3)
-                                                    .map((b) =>
-                                                      b
-                                                        .toString(16)
-                                                        .padStart(2, "0")
-                                                    )
-                                                    .join(" ")
-                                                );
-                                                for (
-                                                  let j = 0;
-                                                  j < val3.length - 1;
-                                                  j++
-                                                ) {
-                                                  if (
-                                                    val3[j] === 0xa2 &&
-                                                    val3[j + 1] === 0x5e
-                                                  ) {
-                                                    gotA2Response = true;
-                                                    clearTimeout(a2TimeoutId);
-                                                    setModalStatus(
-                                                      "preheatSuccess"
-                                                    );
-                                                    console.log(
-                                                      "收到 A2 5E 返回，立即发送 A8 58"
-                                                    );
-                                                    // 发送A8 58
-                                                    console.log(
-                                                      "准备发送命令 A8 58"
-                                                    );
-                                                    try {
-                                                      if (
-                                                        port.writable.locked
-                                                      ) {
-                                                        console.warn(
-                                                          "WritableStream 已锁定，等待解锁"
-                                                        );
-                                                        await new Promise(
-                                                          (resolve) =>
-                                                            setTimeout(
-                                                              resolve,
-                                                              100
-                                                            )
-                                                        );
-                                                      }
-                                                      const writerA8 =
-                                                        port.writable.getWriter();
-                                                      try {
-                                                        await writerA8.write(
-                                                          new Uint8Array([
-                                                            0xa8, 0x58,
-                                                          ])
-                                                        );
-                                                        console.log(
-                                                          "写入命令 A8 58 完成，开始监听返回 A8 58"
-                                                        );
-                                                      } finally {
-                                                        writerA8.releaseLock();
-                                                      }
-                                                      // 监听A8 58
-                                                      // 这里可以调用等待函数，或省略
-                                                    } catch (error) {
-                                                      console.error(
-                                                        "Failed to send command A8 58:",
-                                                        error
-                                                      );
-                                                    }
-                                                    break;
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          } catch (error) {
-                                            console.error(
-                                              "Failed to send command A2 5E:",
-                                              error
-                                            );
-                                          }
-                                          break;
-                                        } else if (isA1005F) {
-                                          console.log("收到 A1 00 5F 返回");
-                                          gotResponse = true;
-                                          clearTimeout(timeoutId);
-                                          console.log(
-                                            "收到 A1 00 5F 返回，无需发送命令"
-                                          );
-                                          break;
-                                        }
-                                      }
-                                    }
-                                  }
-                                  try {
-                                    reader.releaseLock();
-                                  } catch (e) {
-                                    console.warn(
-                                      "释放 reader 锁时出错，可能已释放",
-                                      e
-                                    );
-                                  }
-                                } catch (error) {
-                                  console.error(
-                                    "Failed to send preheat command:",
-                                    error
-                                  );
-                                  if (reader) {
-                                    try {
-                                      reader.releaseLock();
-                                    } catch (e) {
-                                      console.warn(
-                                        "释放 reader 锁时出错，可能已释放",
-                                        e
-                                      );
-                                    }
-                                  }
-                                }
-                              }
-                            }
-
-                            await handleDieselStartDetection();
-                          } catch (error) {
-                            console.error("串口打开失败:", error);
-                            alert(error);
-                            resetAll();
-                          }
+                        onClick={() => {
+                          setModalStatus("normal");
                         }}
-                        className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
                       >
-                        烟度检测
+                        确认
+                      </button>
+                    </div>
+                  </>
+                )}
+                {modalStatus === "viewingDeviceValue" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center">
+                      查看设备数值
+                    </h3>
+                    <div className="text-center text-gray-600 mb-4">
+                      已请求设备数据，请稍候…
+                    </div>
+                  </>
+                )}
+                {modalStatus === "pumpOpenFailed" && (
+                  <>
+                    <h3 className="text-xl font-bold mb-4 text-center text-red-600">
+                      打开泵失败
+                    </h3>
+                    <div className="flex justify-center">
+                      <button
+                        onClick={() => {
+                          setModalStatus("normal");
+                        }}
+                        className="px-4 py-2 bg-gray-300 text-white rounded hover:bg-gray-400"
+                      >
+                        确认
                       </button>
                     </div>
                   </>
@@ -3444,14 +2847,16 @@ const InspectionList = () => {
                   </div>
                 )}
                 {modalStatus === "dieselPreCheck" && (
-                  <DieselDetectionPreparationPanel
+                  <DieselPreCheckPanel
                     resetAll={resetAll}
                     navigate={navigate}
                     setModalStatus={setModalStatus}
                     detectionType={detectionType}
-                    serialPort={serialPort}
+                    step={step}
+                    setStep={setStep}
                   />
                 )}
+
                 {modalStatus === "dieselStandardComplete" && (
                   <DieselStandardCompletePanel
                     setModalStatus={setModalStatus}
@@ -3555,8 +2960,35 @@ const InspectionList = () => {
                             // 其他能源类型可在此扩展
                           }
                         } catch (error) {
-                          console.error("串口打开失败:", error);
-                          alert(error);
+                          console.error("串口选择或打开失败:", error);
+                          const errorMessage = error?.message || "未知错误";
+                          let userMessage = "串口选择或打开失败。";
+
+                          if (errorMessage.includes("NotFoundError")) {
+                            userMessage +=
+                              " 未检测到串口设备，请确认设备已连接。";
+                          } else if (errorMessage.includes("SecurityError")) {
+                            userMessage +=
+                              " 权限被拒绝，请允许浏览器访问串口设备。";
+                          } else if (errorMessage.includes("NetworkError")) {
+                            userMessage +=
+                              " 设备可能被占用或连接异常，请关闭其他占用程序后重试。";
+                          } else if (
+                            errorMessage.includes("InvalidStateError")
+                          ) {
+                            userMessage += " 串口设备状态无效，可能已被占用。";
+                          } else if (
+                            errorMessage.includes(
+                              "Failed to execute 'open' on 'SerialPort': Failed to open serial port"
+                            )
+                          ) {
+                            userMessage +=
+                              " 无法打开串口，可能原因包括：设备未连接、被其他程序占用、权限不足或波特率设置不正确。请确认设备连接正常，关闭占用串口的程序，允许浏览器权限，并检查波特率设置。";
+                          } else {
+                            userMessage += ` 错误信息：${errorMessage}`;
+                          }
+
+                          alert(userMessage);
                           resetAll();
                         }
                       }}
@@ -3581,82 +3013,24 @@ const InspectionList = () => {
                     ? fieldsBefore.energy
                     : fieldsAfter.energy) === "柴油车" && (
                     <>
-                      <button
-                        onClick={async () => {
-                          if (!selectedPlate)
-                            return alert("请选择车牌号后再开始检测");
+                      <HandleCalibrate
+                        detectionType="smoke"
+                        onPreheating={() => {
+                          setDetectionType("smoke");
                           setStartedDetection(true);
-
-                          try {
-                            if (serialPort) {
-                              try {
-                                await releaseReader();
-                                await releaseWriter();
-                                await serialPort.close();
-                              } catch (e) {
-                                console.warn("关闭串口失败:", e);
-                              }
-                              setSerialPort(null);
-                            }
-
-                            const port = await navigator.serial.requestPort();
-                            await port.open({ baudRate: 9600 });
-                            setSerialPort(port);
-
-                            setModalStatus("dieselPreCheck");
-                            setShowModal(true);
-                            setDetectionType("smoke");
-                            await handleDieselStartDetection();
-                          } catch (error) {
-                            console.error("串口打开失败:", error);
-                            alert(error);
-                            resetAll();
-                          }
+                          setShowModal(true);
+                          setModalStatus("dieselPreCheck");
                         }}
+                        onOtherCommand={() => {
+                          setDetectionType("smoke");
+                          setStartedDetection(true);
+                          setShowModal(true);
+                          setModalStatus("dieselPreCheck");
+                        }}
+                        step={step}
+                        setStep={setStep}
                         className="flex flex-col items-center justify-center bg-gradient-to-br from-[#34D399] to-[#059669] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                      >
-                        烟度检测
-                      </button>
-
-                      <button
-                        onClick={async () => {
-                          if (!selectedPlate) {
-                            alert("请选择车牌号后再开始检测");
-                            return;
-                          }
-                          setStartedDetection(true);
-
-                          try {
-                            if (serialPort) {
-                              try {
-                                await releaseReader();
-                                await releaseWriter();
-                                await serialPort.close();
-                                console.log("已关闭之前打开的串口");
-                              } catch (closeError) {
-                                console.warn("关闭串口失败:", closeError);
-                              }
-                              setSerialPort(null);
-                            }
-
-                            const port = await navigator.serial.requestPort();
-                            await port.open({ baudRate: 9600 });
-                            setSerialPort(port);
-
-                            setModalStatus("dieselPreCheck");
-                            setShowModal(true);
-                            setDetectionType("smoke");
-                            await handleDieselStartDetection();
-                          } catch (error) {
-                            console.error("串口打开失败:", error);
-                            alert(error);
-                            resetAll();
-                          }
-                        }}
-                        className="flex flex-col items-center justify-center bg-gradient-to-br from-[#F87171] to-[#EF4444] text-white py-4 px-2 rounded-xl hover:brightness-110 transition duration-300 shadow w-full h-[140px]"
-                      >
-                        氮氧检测
-                      </button>
+                      />
                     </>
                   )}
                 </>
