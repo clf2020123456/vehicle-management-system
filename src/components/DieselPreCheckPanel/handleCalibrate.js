@@ -39,6 +39,8 @@ export default function HandleCalibrate({
 
           const reader = port.readable.getReader();
           let received = false;
+          // 增加buffer缓存，处理分包
+          let buffer = [];
           while (!received) {
             const { value, done } = await reader.read();
             if (done) break;
@@ -48,14 +50,19 @@ export default function HandleCalibrate({
                 .join(" ");
               console.log("串口接收(smoke):", hexRecv);
               window.serialPortValue = { port, hexRecv }; // 缓存最新串口数据
-            }
-            if (value && value.length >= 3) {
+
+              // 拼接到buffer
+              buffer = buffer.concat(Array.from(value));
+              // 只保留最近20字节，防止无限增长
+              if (buffer.length > 20) buffer = buffer.slice(-20);
+
+              // 检查buffer中是否包含A1 00 5F
               let isA1005F = false;
-              for (let i = 0; i <= value.length - 3; i++) {
+              for (let i = 0; i <= buffer.length - 3; i++) {
                 if (
-                  value[i] === 0xa1 &&
-                  value[i + 1] === 0x00 &&
-                  value[i + 2] === 0x5f
+                  buffer[i] === 0xa1 &&
+                  buffer[i + 1] === 0x00 &&
+                  buffer[i + 2] === 0x5f
                 ) {
                   isA1005F = true;
                   break;
@@ -65,12 +72,15 @@ export default function HandleCalibrate({
                 setStep("preheating");
                 if (onPreheating) onPreheating();
                 if (onSerialPort) onSerialPort(port);
-              } else {
+                buffer = [];
+                received = true;
+              } else if (buffer.length >= 3) {
                 setStep("prepare");
                 if (onOtherCommand) onOtherCommand();
                 if (onSerialPort) onSerialPort(port);
+                buffer = [];
+                received = true;
               }
-              received = true;
             }
           }
           reader.releaseLock();

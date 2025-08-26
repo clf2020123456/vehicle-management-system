@@ -31,6 +31,8 @@ const DieselPreCheckPanel = ({
   useEffect(() => {
     let reader;
     let cancelled = false;
+    // 增加串口数据缓存buffer
+    let buffer = [];
     async function listenSerial() {
       const port = window.serialPortValue?.port;
       if (!port || !port.readable) return;
@@ -45,13 +47,18 @@ const DieselPreCheckPanel = ({
               .join(" ");
             console.log("串口收到数据:", hexStr);
 
-            // 检查是否包含 A1 00 5F
+            // 拼接到buffer
+            buffer = buffer.concat(Array.from(value));
+            // 只保留最近20字节，防止无限增长
+            if (buffer.length > 20) buffer = buffer.slice(-20);
+
+            // 检查buffer中是否包含A1 00 5F
             let isA1005F = false;
-            for (let i = 0; i <= value.length - 3; i++) {
+            for (let i = 0; i <= buffer.length - 3; i++) {
               if (
-                value[i] === 0xa1 &&
-                value[i + 1] === 0x00 &&
-                value[i + 2] === 0x5f
+                buffer[i] === 0xa1 &&
+                buffer[i + 1] === 0x00 &&
+                buffer[i + 2] === 0x5f
               ) {
                 isA1005F = true;
                 break;
@@ -59,11 +66,14 @@ const DieselPreCheckPanel = ({
             }
             if (isA1005F) {
               setStep("preheating");
+              // 匹配到后清空buffer，防止重复触发
+              buffer = [];
             } else {
               setStep("prepare");
             }
 
             // 检查是否为A9开头的数据包并解析K值
+            // 这里只处理本次value，保持原逻辑
             if (value.length >= 8 && value[0] === 0xa9) {
               // 取第4、5位字节（下标3和4），拼成16位无符号整数
               const kRaw = (value[3] << 8) | value[4];
