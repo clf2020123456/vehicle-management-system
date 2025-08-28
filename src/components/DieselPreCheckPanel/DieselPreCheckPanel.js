@@ -95,7 +95,14 @@ const DieselPreCheckPanel = ({
       } catch (err) {
         console.log("串口监听出错:", err);
       } finally {
-        if (reader) reader.releaseLock();
+        // 只在未被取消时释放锁，避免重复释放
+        if (reader && !cancelled) {
+          try {
+            reader.releaseLock();
+          } catch (e) {
+            console.log("释放串口reader出错:", e);
+          }
+        }
       }
     }
     // 只有在step为"prepare"、"preheating"、"blow3Times"、"dataError"时才监听串口
@@ -109,7 +116,14 @@ const DieselPreCheckPanel = ({
     }
     return () => {
       cancelled = true;
-      if (reader) reader.releaseLock();
+      // 只在reader存在时尝试释放，且加try-catch防止重复释放报错
+      if (reader) {
+        try {
+          reader.releaseLock();
+        } catch (e) {
+          console.log("清理串口reader出错:", e);
+        }
+      }
     };
   }, [window.serialPortValue?.port, step]);
 
