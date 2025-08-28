@@ -99,64 +99,86 @@ const DieselMeasurementCompletePanel = ({
         let readActive = true;
         (async function readLoop() {
           try {
+            // 增加buffer缓存，处理分包/粘包
+            let buffer = [];
             while (readActive) {
               const { value, done } = await readerRef.read();
               if (done || !value) break;
-              // 调试：打印所有收到的原始数据（16进制显示）
+              // 拼接到buffer
+              buffer = buffer.concat(Array.from(value));
+              // 只保留最近40字节，防止无限增长
+              if (buffer.length > 40) buffer = buffer.slice(-40);
+
+              // 打印所有收到的原始数据（16进制显示）
               const rawHexStr = Array.from(value)
                 .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                 .join(" ");
               console.log("Raw Recv:", rawHexStr);
               console.log("Raw Recv length:", value.length);
-              // 检查A6开头
-              if (value[0] === 0xa6) {
-                // 打印16进制
-                const hexStr = Array.from(value)
-                  .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
-                  .join(" ");
-                console.log("Recv: " + hexStr);
-                // 打印第4、5字节
-                if (value.length >= 5) {
-                  const b4 = value[3]
-                    .toString(16)
-                    .toUpperCase()
-                    .padStart(2, "0");
-                  const b5 = value[4]
-                    .toString(16)
-                    .toUpperCase()
-                    .padStart(2, "0");
-                  console.log(`${b4} ${b5}`);
-                  // 打印十进制
-                  const b2Dec = (value[3] * 256 + value[4]) * 0.01;
-                  console.log(`十进制：${b2Dec}`);
-                  setB2Dec(b2Dec);
+
+              // 检查buffer中A6开头的包（假设A6包长度为5字节，可根据实际协议调整）
+              for (let i = 0; i <= buffer.length - 5; i++) {
+                if (buffer[i] === 0xa6) {
+                  // 取A6包
+                  const a6Packet = buffer.slice(i, i + 5);
+                  // 打印16进制
+                  const hexStr = a6Packet
+                    .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+                    .join(" ");
+                  console.log("Recv: " + hexStr);
+                  // 打印第4、5字节
+                  if (a6Packet.length >= 5) {
+                    const b4 = a6Packet[3]
+                      .toString(16)
+                      .toUpperCase()
+                      .padStart(2, "0");
+                    const b5 = a6Packet[4]
+                      .toString(16)
+                      .toUpperCase()
+                      .padStart(2, "0");
+                    console.log(`${b4} ${b5}`);
+                    // 打印十进制
+                    const b2Dec = (a6Packet[3] * 256 + a6Packet[4]) * 0.01;
+                    console.log(`十进制：${b2Dec}`);
+                    setB2Dec(b2Dec);
+                  }
+                  // 匹配到后清空buffer，防止重复触发
+                  buffer = [];
+                  break;
                 }
               }
-              // 检查A9开头
-              if (value[0] === 0xa9) {
-                const hexStr = Array.from(value)
-                  .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
-                  .join(" ");
-                console.log("Recv: " + hexStr);
-                if (value.length >= 5) {
-                  const b4 = value[3]
-                    .toString(16)
-                    .toUpperCase()
-                    .padStart(2, "0");
-                  const b5 = value[4]
-                    .toString(16)
-                    .toUpperCase()
-                    .padStart(2, "0");
-                  console.log(`A9数据高低位: ${b4} ${b5}`);
-                  const b2Dec = (value[3] * 256 + value[4]) * 0.01;
-                  console.log(`A9十进制：${b2Dec}`);
-                  // 每收到一次A9包，依次填写到a9Values
-                  setA9Values((prev) => {
-                    const next = [...prev];
-                    const idx = next.findIndex((v) => v === null);
-                    if (idx !== -1) next[idx] = b2Dec;
-                    return next;
-                  });
+
+              // 检查buffer中A9开头的包（假设A9包长度为5字节）
+              for (let i = 0; i <= buffer.length - 5; i++) {
+                if (buffer[i] === 0xa9) {
+                  const a9Packet = buffer.slice(i, i + 5);
+                  const hexStr = a9Packet
+                    .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+                    .join(" ");
+                  console.log("Recv: " + hexStr);
+                  if (a9Packet.length >= 5) {
+                    const b4 = a9Packet[3]
+                      .toString(16)
+                      .toUpperCase()
+                      .padStart(2, "0");
+                    const b5 = a9Packet[4]
+                      .toString(16)
+                      .toUpperCase()
+                      .padStart(2, "0");
+                    console.log(`A9数据高低位: ${b4} ${b5}`);
+                    const b2Dec = (a9Packet[3] * 256 + a9Packet[4]) * 0.01;
+                    console.log(`A9十进制：${b2Dec}`);
+                    // 每收到一次A9包，依次填写到a9Values
+                    setA9Values((prev) => {
+                      const next = [...prev];
+                      const idx = next.findIndex((v) => v === null);
+                      if (idx !== -1) next[idx] = b2Dec;
+                      return next;
+                    });
+                  }
+                  // 匹配到后清空buffer，防止重复触发
+                  buffer = [];
+                  break;
                 }
               }
             }
