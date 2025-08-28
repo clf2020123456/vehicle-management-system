@@ -72,17 +72,21 @@ const DieselPreCheckPanel = ({
               setStep("prepare");
             }
 
-            // 检查是否为A9开头的数据包并解析K值
-            // 这里只处理本次value，保持原逻辑
-            if (value.length >= 8 && value[0] === 0xa9) {
-              // 取第4、5位字节（下标3和4），拼成16位无符号整数
-              const kRaw = (value[3] << 8) | value[4];
-              const kValue = kRaw * 0.01;
-              console.log("K值（十进制）:", kValue);
-              if (kValue < 0.3) {
-                setStep("dataError");
-              } else {
-                setStep("blow3Times");
+            // 用buffer查找A9开头的8字节包并解析K值
+            for (let i = 0; i <= buffer.length - 8; i++) {
+              if (buffer[i] === 0xa9) {
+                // 取第4、5位字节（下标i+3和i+4），拼成16位无符号整数
+                const kRaw = (buffer[i + 3] << 8) | buffer[i + 4];
+                const kValue = kRaw * 0.01;
+                console.log("K值（十进制）:", kValue);
+                if (kValue < 0.3) {
+                  setStep("dataError");
+                } else {
+                  setStep("blow3Times");
+                }
+                // 匹配到后清空buffer，防止重复触发
+                buffer = [];
+                break;
               }
             }
           }
