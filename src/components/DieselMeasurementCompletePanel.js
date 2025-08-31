@@ -139,8 +139,9 @@ const DieselMeasurementCompletePanel = ({
                     console.log(`${b4} ${b5}`);
                     // 打印十进制
                     const b2Dec = (a6Packet[3] * 256 + a6Packet[4]) * 0.01;
-                    console.log(`十进制：${b2Dec}`);
-                    setB2Dec(b2Dec);
+                    const b2DecFixed = Number(b2Dec.toFixed(3));
+                    console.log(`十进制：${b2DecFixed}`);
+                    setB2Dec(b2DecFixed);
                   }
                   // 匹配到后清空buffer，防止重复触发
                   buffer = [];
@@ -167,12 +168,13 @@ const DieselMeasurementCompletePanel = ({
                       .padStart(2, "0");
                     console.log(`A9数据高低位: ${b4} ${b5}`);
                     const b2Dec = (a9Packet[3] * 256 + a9Packet[4]) * 0.01;
-                    console.log(`A9十进制：${b2Dec}`);
+                    const b2DecFixed = Number(b2Dec.toFixed(3));
+                    console.log(`A9十进制：${b2DecFixed}`);
                     // 每收到一次A9包，依次填写到a9Values
                     setA9Values((prev) => {
                       const next = [...prev];
                       const idx = next.findIndex((v) => v === null);
-                      if (idx !== -1) next[idx] = b2Dec;
+                      if (idx !== -1) next[idx] = b2DecFixed;
                       return next;
                     });
                   }
@@ -283,18 +285,18 @@ const DieselMeasurementCompletePanel = ({
           ? "油门踩到底"
           : "松开油门"}
       </h3>
-      {!dieselMeasurementDone && (
-        <>
-          <div className="text-6xl font-bold text-blue-400">
-            {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+      {/*       {!dieselMeasurementDone && ( */}
+      <>
+        <div className="text-6xl font-bold text-blue-400">
+          {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+        </div>
+        {b2Dec !== null && (
+          <div className="text-5xl font-bold text-red-500 mt-2">
+            实时值：{b2Dec}
           </div>
-          {b2Dec !== null && (
-            <div className="text-5xl font-bold text-red-500 mt-2">
-              实时值：{b2Dec}
-            </div>
-          )}
-        </>
-      )}
+        )}
+      </>
+      {/*       )} */}
       {/* 新增2列3行文案 */}
       {detectionType === "smoke" && (
         <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
@@ -307,7 +309,11 @@ const DieselMeasurementCompletePanel = ({
           <div className="font-semibold">第三次取值</div>
           <div>{a9Values[2] !== null ? a9Values[2] : "_"}</div>
           <div className="font-semibold">检测结果</div>
-          <div>合格/不合格</div>
+          <div>
+            {a9Values.every((v) => v !== null)
+              ? ((a9Values[0] + a9Values[1] + a9Values[2]) / 3).toFixed(3)
+              : "_"}
+          </div>
           <div className="font-semibold">检测限值</div>
           <div>_</div>
         </div>
@@ -328,7 +334,6 @@ const DieselMeasurementCompletePanel = ({
           <div>_</div>
         </div>
       )}
-
       <div className="flex space-x-4">
         <button
           onClick={() => {
