@@ -215,14 +215,33 @@ const DieselMeasurementCompletePanel = ({
         setDieselMeasurementCountdown(3);
       } else if (isThrottleDownPhase) {
         setIsThrottleDownPhase(false);
-        // 发送一次 A9 57 指令
-        // if (writerRef) {
-        //   const commandA9 = new Uint8Array([0xa9, 0x57]);
-        //   writerRef.write(commandA9).then(() => {
-        //     console.log("已发送: A9 57");
-        //   });
-        // }
-        setDieselMeasurementCountdown(10);
+        // 发送三次 A9 57，每次后延时发送一次 A8 58
+        (async () => {
+          const port = window.serialPortValue?.port;
+          if (!port || !port.writable) {
+            alert("串口不可用，请重新连接！");
+            setDieselMeasurementCountdown(10);
+            return;
+          }
+          const writer = port.writable.getWriter();
+          try {
+            for (let i = 0; i < 3; i++) {
+              const commandA9 = new Uint8Array([0xa9, 0x57]);
+              const commandA8 = new Uint8Array([0xa8, 0x58]);
+              await writer.write(commandA9);
+              console.log("已发送: A9 57");
+              await new Promise((res) => setTimeout(res, 150)); // 150ms延时
+              await writer.write(commandA8);
+              console.log("已发送: A8 58");
+              await new Promise((res) => setTimeout(res, 150)); // 150ms间隔
+            }
+          } catch (e) {
+            console.log("A9/A8发送异常", e);
+          } finally {
+            writer.releaseLock();
+            setDieselMeasurementCountdown(10);
+          }
+        })();
       } else {
         if (phaseRound < 3) {
           setPhaseRound((r) => r + 1);
