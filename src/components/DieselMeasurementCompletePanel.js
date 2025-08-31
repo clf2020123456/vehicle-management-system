@@ -196,7 +196,7 @@ const DieselMeasurementCompletePanel = ({
         // 用循环压缩指令发送
         for (let round = 0; round < 3; round++) {
           console.log(`第${round + 1}轮开始`);
-          for (let i = 0; i < 12; i++) {
+          for (let i = 0; i < 65; i++) {
             await writerRef.write(command);
             console.log("已发送: A6 5A");
             await new Promise((res) => setTimeout(res, 200));
@@ -255,7 +255,7 @@ const DieselMeasurementCompletePanel = ({
         if (phaseRound < 3) {
           setPhaseRound((r) => r + 1);
           setIsThrottleDownPhase(true);
-          setDieselMeasurementCountdown(3);
+          setDieselMeasurementCountdown(10);
         } else {
           setDieselMeasurementDone(true);
         }
