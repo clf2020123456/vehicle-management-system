@@ -249,13 +249,13 @@ const DieselMeasurementCompletePanel = ({
       if (isThrottleDownPhase) {
         // 从“油门踩到底”切到“松开油门”
         setIsThrottleDownPhase(false);
-        setDieselMeasurementCountdown(3);
+        setDieselMeasurementCountdown(10);
       } else {
         // “松开油门”倒计时结束
         if (phaseRound < 3) {
           setPhaseRound((r) => r + 1);
           setIsThrottleDownPhase(true);
-          setDieselMeasurementCountdown(10);
+          setDieselMeasurementCountdown(3);
         } else {
           setDieselMeasurementDone(true);
         }
