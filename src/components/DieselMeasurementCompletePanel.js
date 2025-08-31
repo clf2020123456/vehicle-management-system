@@ -45,7 +45,7 @@ const DieselMeasurementCompletePanel = ({
   // A9十进制值依次填入
   const [a9Values, setA9Values] = useState([null, null, null]);
   // 阶段流程轮数
-  const [phaseRound, setPhaseRound] = useState(1);
+  const [phaseRound, setPhaseRound] = useState(0);
   // 记录A9返回计数
   const a9CountRef = useRef(0);
 
@@ -246,10 +246,15 @@ const DieselMeasurementCompletePanel = ({
       return () => clearInterval(timer);
     } else {
       // 当前阶段倒计时结束
-      if (isThrottleDownPhase) {
+      if (phaseRound === 0) {
+        // 初始倒计时结束，进入油门踩到底阶段
+        setIsThrottleDownPhase(true);
+        setDieselMeasurementCountdown(3);
+        setPhaseRound(1);
+      } else if (isThrottleDownPhase) {
         // 从“油门踩到底”切到“松开油门”
         setIsThrottleDownPhase(false);
-        setDieselMeasurementCountdown(3);
+        setDieselMeasurementCountdown(10);
       } else {
         // “松开油门”倒计时结束
         if (phaseRound < 3) {
