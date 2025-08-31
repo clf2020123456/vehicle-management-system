@@ -193,43 +193,43 @@ const DieselMeasurementCompletePanel = ({
         const command = new Uint8Array([0xa6, 0x5a]);
         const commandA9 = new Uint8Array([0xa9, 0x57]);
 
-        // 用循环压缩指令发送
-        for (let round = 0; round < 3; round++) {
-          console.log(`第${round + 1}轮开始`);
-          for (let i = 0; i < 12; i++) {
-            await writerRef.write(command);
-            console.log("已发送: A6 5A");
-            await new Promise((res) => setTimeout(res, 200));
-          }
-          await writerRef.write(commandA9);
-          console.log("已发送: A9 57");
-          // 每轮A9 57后等待1秒，确保A9包能收到
-          await new Promise((res) => setTimeout(res, 1000));
-          console.log(`第${round + 1}轮结束`);
-        }
+/*         // 用循环压缩指令发送
+-      for (let round = 0; round < 3; round++) {
+-        console.log(`第${round + 1}轮开始`);
+-        for (let i = 0; i < 12; i++) {
+-          await writerRef.write(command);
+-          console.log("已发送: A6 5A");
+-          await new Promise((res) => setTimeout(res, 200));
+-        }
+-        await writerRef.write(commandA9);
+-        console.log("已发送: A9 57");
+-        // 每轮A9 57后等待1秒，确保A9包能收到
+-        await new Promise((res) => setTimeout(res, 1000));
+-        console.log(`第${round + 1}轮结束`);
+-      }
+-
+-      // 等待A9包返回
+-      await new Promise((res) => setTimeout(res, 200));
+-      // 不关闭串口
+-      readActive = false;
+-      if (readerRef) readerRef.releaseLock();
+-      if (writerRef) writerRef.releaseLock(); */
+   // 持续发送A6 5A指令直到流程结束
+   while (!isUnmounted && !dieselMeasurementDone) {
+     await writerRef.write(command);
+     console.log("已发送: A6 5A");
+     await new Promise((res) => setTimeout(res, 200));
+   }
 
-        // 等待A9包返回
-        await new Promise((res) => setTimeout(res, 200));
-        // 不关闭串口
-        readActive = false;
-        if (readerRef) readerRef.releaseLock();
-        if (writerRef) writerRef.releaseLock();
-      } catch (err) {
-        console.log("串口异常", err);
-        console.log("串口连接失败: " + err.message);
-      }
-    }
-
-    connectAndSend();
-
-    return () => {
-      isUnmounted = true;
-      if (timerRef) clearInterval(timerRef);
-      if (writerRef) writerRef.releaseLock();
-      if (readerRef) readerRef.releaseLock();
-      if (portRef) portRef.close();
-    };
-  }, []);
+   // 发送完成后释放资源
+   readActive = false;
+   if (readerRef) readerRef.releaseLock();
+   if (writerRef) writerRef.releaseLock();
+     } catch (err) {
+       console.log("串口异常", err);
+       console.log("串口连接失败: " + err.message);
+     }
+   }
   // 迁移倒计时与阶段切换逻辑
   useEffect(() => {
     if (dieselMeasurementDone) return; // 已完成则不再倒计时
@@ -254,6 +254,13 @@ const DieselMeasurementCompletePanel = ({
       } else if (isThrottleDownPhase) {
         // 从“油门踩到底”切到“松开油门”
         setIsThrottleDownPhase(false);
+        // 发送一次 A9 57 指令
+        if (writerRef) {
+          const commandA9 = new Uint8Array([0xa9, 0x57]);
+          writerRef.write(commandA9).then(() => {
+            console.log("已发送: A9 57");
+          });
+        }
         setDieselMeasurementCountdown(10);
       } else {
         // “松开油门”倒计时结束
@@ -266,7 +273,7 @@ const DieselMeasurementCompletePanel = ({
         }
       }
     }
-    // eslint-disable-next-line
+  // eslint-disable-next-line
   }, [
     dieselMeasurementCountdown,
     isThrottleDownPhase,
@@ -290,18 +297,18 @@ const DieselMeasurementCompletePanel = ({
           ? "油门踩到底"
           : "松开油门"}
       </h3>
-      {/*       {!dieselMeasurementDone && ( */}
-      <>
-        <div className="text-6xl font-bold text-blue-400">
-          {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
-        </div>
-        {b2Dec !== null && (
-          <div className="text-5xl font-bold text-red-500 mt-2">
-            实时值：{b2Dec}
+      {!dieselMeasurementDone && (
+        <>
+          <div className="text-6xl font-bold text-blue-400">
+            {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
           </div>
-        )}
-      </>
-      {/*       )} */}
+          {b2Dec !== null && (
+            <div className="text-5xl font-bold text-red-500 mt-2">
+              实时值：{b2Dec}
+            </div>
+          )}
+        </>
+      )}
       {/* 新增2列3行文案 */}
       {detectionType === "smoke" && (
         <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
