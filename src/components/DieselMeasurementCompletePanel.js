@@ -249,28 +249,26 @@ const DieselMeasurementCompletePanel = ({
       if (phaseRound === 0) {
         // 初始倒计时结束，进入油门踩到底阶段
         setIsThrottleDownPhase(true);
+      setDieselMeasurementCountdown(3);
+    } else if (isThrottleDownPhase) {
+      // 从“油门踩到底”切到“松开油门”
+      setIsThrottleDownPhase(false);
+      // 发送一次 A9 57 指令
+      if (writerRef) {
+        const commandA9 = new Uint8Array([0xa9, 0x57]);
+        writerRef.write(commandA9).then(() => {
+          console.log("已发送: A9 57");
+        });
+      }
+      setDieselMeasurementCountdown(10);
+    } else {
+      // “松开油门”倒计时结束
+      if (phaseRound < 3) {
+        setPhaseRound((r) => r + 1);
+        setIsThrottleDownPhase(true);
         setDieselMeasurementCountdown(3);
-        setPhaseRound(1);
-      } else if (isThrottleDownPhase) {
-        // 从“油门踩到底”切到“松开油门”
-        setIsThrottleDownPhase(false);
-        // 发送一次 A9 57 指令
-        if (writerRef) {
-          const commandA9 = new Uint8Array([0xa9, 0x57]);
-          writerRef.write(commandA9).then(() => {
-            console.log("已发送: A9 57");
-          });
-        }
-        setDieselMeasurementCountdown(10);
       } else {
-        // “松开油门”倒计时结束
-        if (phaseRound < 3) {
-          setPhaseRound((r) => r + 1);
-          setIsThrottleDownPhase(true);
-          setDieselMeasurementCountdown(3);
-        } else {
-          setDieselMeasurementDone(true);
-        }
+        setDieselMeasurementDone(true);
       }
     }
   // eslint-disable-next-line
