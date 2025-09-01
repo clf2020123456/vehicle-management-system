@@ -45,12 +45,13 @@ const DieselMeasurementCompletePanel = ({
   // A9十进制值依次填入
   const [a9Values, setA9Values] = useState([null, null, null]);
   // 阶段流程轮数
-  const [phaseRound, setPhaseRound] = useState(0);
+  const [phaseRound, setPhaseRound] = useState(1);
   // 记录A9返回计数
   const a9CountRef = useRef(0);
 
   // 进入页面时自动通过 Web Serial API 发送 A6 5A 指令
   useEffect(() => {
+    // 进入页面先关闭所有已打开的串口，防止端口占用
     (async () => {
       if ("serial" in navigator) {
         try {
@@ -76,6 +77,7 @@ const DieselMeasurementCompletePanel = ({
     let isUnmounted = false;
 
     async function connectAndSend() {
+      // 直接使用缓存的串口
       const port = window.serialPortValue?.port;
       if (!port) {
         alert("未检测到已连接的串口，请先连接串口设备！");
@@ -93,30 +95,38 @@ const DieselMeasurementCompletePanel = ({
         writerRef = port.writable.getWriter();
         readerRef = port.readable.getReader();
 
+        // 监听串口返回
         let readActive = true;
         (async function readLoop() {
           try {
+            // 增加buffer缓存，处理分包/粘包
             let buffer = [];
             while (readActive) {
               const { value, done } = await readerRef.read();
               if (done || !value) break;
+              // 拼接到buffer
               buffer = buffer.concat(Array.from(value));
+              // 只保留最近40字节，防止无限增长
               if (buffer.length > 40) buffer = buffer.slice(-40);
 
+              // 打印所有收到的原始数据（16进制显示）
               const rawHexStr = Array.from(value)
                 .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                 .join(" ");
               console.log("Raw Recv:", rawHexStr);
               console.log("Raw Recv length:", value.length);
 
-              // 处理A6包
+              // 检查buffer中A6开头的包（假设A6包长度为5字节，可根据实际协议调整）
               for (let i = 0; i <= buffer.length - 5; i++) {
                 if (buffer[i] === 0xa6) {
+                  // 取A6包
                   const a6Packet = buffer.slice(i, i + 5);
+                  // 打印16进制
                   const hexStr = a6Packet
                     .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
                     .join(" ");
                   console.log("Recv: " + hexStr);
+                  // 打印第4、5字节
                   if (a6Packet.length >= 5) {
                     const b4 = a6Packet[3]
                       .toString(16)
@@ -127,17 +137,19 @@ const DieselMeasurementCompletePanel = ({
                       .toUpperCase()
                       .padStart(2, "0");
                     console.log(`${b4} ${b5}`);
+                    // 打印十进制
                     const b2Dec = (a6Packet[3] * 256 + a6Packet[4]) * 0.01;
                     const b2DecFixed = Number(b2Dec.toFixed(3));
                     console.log(`十进制：${b2DecFixed}`);
                     setB2Dec(b2DecFixed);
                   }
+                  // 匹配到后清空buffer，防止重复触发
                   buffer = [];
                   break;
                 }
               }
 
-              // 处理A9包
+              // 检查buffer中A9开头的包（假设A9包长度为5字节）
               for (let i = 0; i <= buffer.length - 5; i++) {
                 if (buffer[i] === 0xa9) {
                   const a9Packet = buffer.slice(i, i + 5);
@@ -158,6 +170,7 @@ const DieselMeasurementCompletePanel = ({
                     const b2Dec = (a9Packet[3] * 256 + a9Packet[4]) * 0.01;
                     const b2DecFixed = Number(b2Dec.toFixed(3));
                     console.log(`A9十进制：${b2DecFixed}`);
+                    // 每收到一次A9包，依次填写到a9Values
                     setA9Values((prev) => {
                       const next = [...prev];
                       const idx = next.findIndex((v) => v === null);
@@ -165,6 +178,7 @@ const DieselMeasurementCompletePanel = ({
                       return next;
                     });
                   }
+                  // 匹配到后清空buffer，防止重复触发
                   buffer = [];
                   break;
                 }
@@ -175,10 +189,10 @@ const DieselMeasurementCompletePanel = ({
           }
         })();
 
+        // 指令 A6 5A
         const command = new Uint8Array([0xa6, 0x5a]);
         const commandA9 = new Uint8Array([0xa9, 0x57]);
 
- 
         // 用循环压缩指令发送
         for (let round = 0; round < 3; round++) {
           console.log(`第${round + 1}轮开始`);
@@ -192,9 +206,11 @@ const DieselMeasurementCompletePanel = ({
           // 每轮A9 57后等待1秒，确保A9包能收到
           await new Promise((res) => setTimeout(res, 1000));
           console.log(`第${round + 1}轮结束`);
- 
         }
 
+        // 等待A9包返回
+        await new Promise((res) => setTimeout(res, 200));
+        // 不关闭串口
         readActive = false;
         if (readerRef) readerRef.releaseLock();
         if (writerRef) writerRef.releaseLock();
@@ -203,12 +219,20 @@ const DieselMeasurementCompletePanel = ({
         console.log("串口连接失败: " + err.message);
       }
     }
-    // connectAndSend(); // 如需自动连接请取消注释
-  }, [dieselMeasurementDone]);
 
+    connectAndSend();
+
+    return () => {
+      isUnmounted = true;
+      if (timerRef) clearInterval(timerRef);
+      if (writerRef) writerRef.releaseLock();
+      if (readerRef) readerRef.releaseLock();
+      if (portRef) portRef.close();
+    };
+  }, []);
   // 迁移倒计时与阶段切换逻辑
   useEffect(() => {
-    if (dieselMeasurementDone) return;
+    if (dieselMeasurementDone) return; // 已完成则不再倒计时
     if (dieselMeasurementCountdown > 0) {
       const timer = setInterval(() => {
         setDieselMeasurementCountdown((prev) => {
@@ -226,8 +250,8 @@ const DieselMeasurementCompletePanel = ({
         // 从“油门踩到底”切到“松开油门”
         setIsThrottleDownPhase(false);
         setDieselMeasurementCountdown(10);
- 
       } else {
+        // “松开油门”倒计时结束
         if (phaseRound < 3) {
           setPhaseRound((r) => r + 1);
           setIsThrottleDownPhase(true);
@@ -237,6 +261,7 @@ const DieselMeasurementCompletePanel = ({
         }
       }
     }
+    // eslint-disable-next-line
   }, [
     dieselMeasurementCountdown,
     isThrottleDownPhase,
@@ -254,24 +279,24 @@ const DieselMeasurementCompletePanel = ({
   return (
     <div className="flex flex-col items-center justify-center space-y-6 text-center p-6">
       <h3 className="text-2xl font-bold text-white">
-        {(() => {
-          if (dieselMeasurementDone) return "检测完成:请拔出取样枪";
-          if (isThrottleDownPhase) return "油门踩到底";
-          return "松开油门";
-        })()}
+        {dieselMeasurementDone
+          ? "检测完成:请拔出取样枪"
+          : isThrottleDownPhase
+          ? "油门踩到底"
+          : "松开油门"}
       </h3>
-      {!dieselMeasurementDone && (
-        <>
-          <div className="text-6xl font-bold text-blue-400">
-            {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+      {/*       {!dieselMeasurementDone && ( */}
+      <>
+        <div className="text-6xl font-bold text-blue-400">
+          {dieselMeasurementCountdown > 0 ? dieselMeasurementCountdown : null}
+        </div>
+        {b2Dec !== null && (
+          <div className="text-5xl font-bold text-red-500 mt-2">
+            实时值：{b2Dec}
           </div>
-          {b2Dec !== null && (
-            <div className="text-5xl font-bold text-red-500 mt-2">
-              实时值：{b2Dec}
-            </div>
-          )}
-        </>
-      )}
+        )}
+      </>
+      {/*       )} */}
       {/* 新增2列3行文案 */}
       {detectionType === "smoke" && (
         <div className="grid grid-cols-2 gap-8 mt-4 text-white text-left w-full max-w-md">
@@ -340,6 +365,7 @@ const DieselMeasurementCompletePanel = ({
               );
               const data = response.data;
               if (data.success) {
+                // 计算烟度平均值
                 let highSmokeValue = "--";
                 if (
                   Array.isArray(a9Values) &&
@@ -350,8 +376,8 @@ const DieselMeasurementCompletePanel = ({
                   highSmokeValue = avg.toFixed(3);
                 }
                 const reportData = {
-                  obdResult: "合格/不合格",
-                  exhaustResult: "合格/不合格",
+                  obdResult: "合格/不合格", // 可根据实际数据替换
+                  exhaustResult: "合格/不合格", // 可根据实际数据替换
                   highSmokeValue,
                   highSmokeLimit: "<=0.8",
                   noxValue: highInputs?.NO || "--",
@@ -363,7 +389,7 @@ const DieselMeasurementCompletePanel = ({
                 alert("诊断失败");
               }
             } catch (error) {
-              // alert("请求失败：" + error.message);
+              //   alert("请求失败：" + error.message);
             } finally {
               setAiLoading(false);
             }
