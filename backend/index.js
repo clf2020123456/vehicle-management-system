@@ -31,10 +31,10 @@ const Util = require("@alicloud/tea-util");
 const smsCodeStore = new Map();
 
 // 阿里云短信配置
-const accessKeyId = "LTAI5tGKKr2FDoD1g4qPFHuY";
-const accessKeySecret = "whudvpRfKJuItwA5mfx9Cxauu4tQ6s";
-const signName = "宁波云治汇科技";
-const templateCode = "SMS_487390417";
+const accessKeyId = "";
+const accessKeySecret = "";
+const signName = "";
+const templateCode = "";
 
 // 初始化短信客户端
 function createClient() {
